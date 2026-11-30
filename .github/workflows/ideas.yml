@@ -71,10 +71,13 @@ jobs:
           cd engine && python ideas_job.py /tmp/ideas_cache.json
 
       - name: Save ideas cache
+        if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           STORE_KEY: ${{ secrets.STORE_KEY }}
         run: |
+          # runs even if the build failed, so paid-for fingerprints are never lost
+          [ -s /tmp/ideas_cache.json ] || { echo "no cache to save"; exit 0; }
           openssl enc -aes-256-cbc -pbkdf2 -pass env:STORE_KEY -in /tmp/ideas_cache.json -out /tmp/ideas_cache.json.enc
           gh release upload data /tmp/ideas_cache.json.enc --clobber
 

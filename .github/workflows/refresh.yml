@@ -49,7 +49,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install deps
-        run: pip install --quiet requests flask cryptography
+        run: pip install --quiet requests flask cryptography pillow
 
       - name: Restore store
         env:
@@ -69,6 +69,7 @@ jobs:
           SHORTIMIZE_API_KEY: ${{ secrets.SHORTIMIZE_API_KEY }}
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           NOTION_GUARD_CREATORS_DB: ${{ secrets.NOTION_GUARD_CREATORS_DB }}
+          SCRAPECREATORS_API_KEY: ${{ secrets.SCRAPECREATORS_API_KEY }}
         working-directory: engine
         run: python pull.py
 

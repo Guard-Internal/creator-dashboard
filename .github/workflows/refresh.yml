@@ -16,6 +16,8 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    env:
+      HAS_ROSTER_KEY: ${{ secrets.ROSTER_DEPLOY_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -25,6 +27,22 @@ jobs:
           repository: Guard-Internal/guard-creator-performance-dashboard
           ssh-key: ${{ secrets.CODE_DEPLOY_KEY }}
           path: engine
+
+      - name: Fetch roster feed (master sheet export)
+        id: feed
+        if: ${{ env.HAS_ROSTER_KEY == 'true' }}
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: Guard-Internal/creator_pipeline_playbook
+          ssh-key: ${{ secrets.ROSTER_DEPLOY_KEY }}
+          path: feed
+          sparse-checkout: data/creators.json
+          sparse-checkout-cone-mode: false
+
+      - name: Use live roster feed
+        if: ${{ steps.feed.outcome == 'success' }}
+        run: cp feed/data/creators.json engine/data/roster_feed.json && echo "live roster feed in place"
 
       - uses: actions/setup-python@v5
         with:

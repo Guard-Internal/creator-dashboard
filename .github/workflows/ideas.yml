@@ -1,0 +1,92 @@
+name: Idea Comparison
+on:
+  schedule:
+    # daily, after the 02:05 UTC dashboard refresh has saved the store
+    - cron: "35 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write  # GitHub OIDC token -> Claude access via workload identity federation, no stored key
+
+concurrency:
+  group: ideas
+  cancel-in-progress: false
+
+jobs:
+  ideas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checkout engine (private)
+        uses: actions/checkout@v4
+        with:
+          repository: Guard-Internal/guard-creator-performance-dashboard
+          ssh-key: ${{ secrets.CODE_DEPLOY_KEY }}
+          path: engine
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install deps
+        run: pip install --quiet requests flask cryptography pillow anthropic
+
+      - name: Restore store and ideas cache
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STORE_KEY: ${{ secrets.STORE_KEY }}
+        run: |
+          mkdir -p engine/data
+          gh release download data --pattern store.json.enc --dir /tmp
+          openssl enc -d -aes-256-cbc -pbkdf2 -pass env:STORE_KEY -in /tmp/store.json.enc -out engine/data/store.json
+          if gh release download data --pattern ideas_cache.json.enc --dir /tmp; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -pass env:STORE_KEY -in /tmp/ideas_cache.json.enc -out /tmp/ideas_cache.json
+            echo "ideas cache restored"
+          else
+            echo "no ideas cache yet: seeding from the pilot"
+          fi
+
+      - name: Build ideas
+        env:
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+          SCRAPECREATORS_API_KEY: ${{ secrets.SCRAPECREATORS_API_KEY }}
+          ANTHROPIC_FEDERATION_RULE_ID: fdrl_01T18BAUbuVhkXYuSRfrSu1W
+          ANTHROPIC_ORGANIZATION_ID: 9add6306-6674-4b71-a585-31205015f56e
+          ANTHROPIC_SERVICE_ACCOUNT_ID: svac_01LqEv4uZgaU8JuggRVGmeRq
+          ANTHROPIC_WORKSPACE_ID: wrkspc_016zXV2iNp2M3XptaRBZhKkv
+          ANTHROPIC_IDENTITY_TOKEN_FILE: /tmp/oidc.jwt
+        run: |
+          # GitHub's OIDC tokens live ~5 minutes; keep a fresh one in the file the SDK reads
+          fetch() {
+            curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" \
+              | python3 -c 'import sys, json; print(json.load(sys.stdin)["value"], end="")' > /tmp/oidc.jwt.tmp \
+              && mv /tmp/oidc.jwt.tmp /tmp/oidc.jwt
+          }
+          fetch
+          ( while true; do sleep 150; fetch || true; done ) &
+          cd engine && python ideas_job.py /tmp/ideas_cache.json
+
+      - name: Save ideas cache
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STORE_KEY: ${{ secrets.STORE_KEY }}
+        run: |
+          openssl enc -aes-256-cbc -pbkdf2 -pass env:STORE_KEY -in /tmp/ideas_cache.json -out /tmp/ideas_cache.json.enc
+          gh release upload data /tmp/ideas_cache.json.enc --clobber
+
+      - name: Publish
+        run: |
+          cp engine/site/ideas.enc ./ideas.enc
+          git config user.name "dashboard-refresh"
+          git config user.email "actions@users.noreply.github.com"
+          git add ideas.enc
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -q -m "ideas $(date -u +%FT%TZ)"
+          for i in 1 2 3; do
+            git push && break
+            git pull --rebase -X theirs origin main
+          done

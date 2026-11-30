@@ -5,12 +5,18 @@ on:
     # per-video daily gains to calendar days
     - cron: "5 22,2,6,10,14,18 * * *"
   workflow_dispatch:
+    inputs:
+      code_only:
+        description: "Code only: rebuild the site from the last saved data, skip the Shortimize pull (~2 min)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 concurrency:
-  group: refresh
+  # code-only publishes don't wait behind a 15-minute data pull
+  group: ${{ inputs.code_only && 'code' || 'refresh' }}
   cancel-in-progress: false
 
 jobs:
@@ -65,6 +71,7 @@ jobs:
           fi
 
       - name: Pull Shortimize + Notion
+        if: ${{ !inputs.code_only }}
         env:
           SHORTIMIZE_API_KEY: ${{ secrets.SHORTIMIZE_API_KEY }}
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
@@ -74,6 +81,7 @@ jobs:
         run: python pull.py
 
       - name: Save store
+        if: ${{ !inputs.code_only }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           STORE_KEY: ${{ secrets.STORE_KEY }}

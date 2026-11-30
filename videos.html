@@ -58,6 +58,8 @@ label.tog { display: flex; gap: 6px; align-items: center; font: 600 12.5px syste
 .gain { font: 600 11.5px system-ui; color: var(--up); background: var(--up-bg); border-radius: 999px; padding: 1px 7px; }
 .cap { font-size: 11.5px; color: var(--ink2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .term { font-size: 10.5px; color: var(--down); font-weight: 600; }
+.seg { display: inline-flex; gap: 4px; }
+.note { font-size: 12px; color: var(--muted); margin: -6px 0 14px; }
 #more { display: none; margin: 22px auto 0; font: 700 13px system-ui; background: var(--ink); color: var(--card);
   border: none; border-radius: 8px; padding: 10px 22px; cursor: pointer; }
 .empty { color: var(--muted); padding: 40px 0; text-align: center; }
@@ -78,29 +80,38 @@ label.tog { display: flex; gap: 6px; align-items: center; font: 600 12.5px syste
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Top Videos</h1><div id="status">loading…</div><div class="sub">build 2026-11-30 09:57</div></header>
+<header><h1>Top Videos</h1><div id="status">loading…</div><div class="sub">build 2026-11-30 10:02</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
   <a href="#" class="on">Top Videos</a>
 </nav>
 
+<div class="controls" id="rangebar">
+  <button class="chip" data-r="yesterday">Yesterday</button>
+  <button class="chip active" data-r="last7">Last 7 days</button>
+  <button class="chip" data-r="last14">Last 14 days</button>
+  <button class="chip" data-r="last30">Last 30 days</button>
+  <button class="chip" data-r="thismonth">This month</button>
+  <button class="chip" data-r="lastmonth">Last month</button>
+  <button class="chip" data-r="all">All time</button>
+  <span class="fld">From <input type="date" id="from"></span>
+  <span class="fld">To <input type="date" id="to"></span>
+</div>
 <div class="controls" id="sortbar">
-  <button class="chip" data-s="i1">Yesterday</button>
-  <button class="chip active" data-s="i7">Last 7 days</button>
-  <button class="chip" data-s="i30">Last 30 days</button>
-  <button class="chip" data-s="v">All time</button>
-  <button class="chip" data-s="u">Newest</button>
+  <span class="seg"><button class="chip md active" data-m="all" title="Views each video gained during the period, whenever it was posted">All videos</button><button class="chip md" data-m="new" title="Views to date on videos POSTED within the period (how the monthly report counts)">Posted in period</button></span>
   <span class="sep"></span>
   <button class="chip pf active" data-p="-1">All platforms</button>
   <button class="chip pf" data-p="0">Instagram</button>
   <button class="chip pf" data-p="1">Facebook</button>
   <button class="chip pf" data-p="2">TikTok</button>
   <span class="sep"></span>
+  <span class="fld">Sort <select id="sort"><option value="top">Most views</option><option value="new">Newest</option></select></span>
   <span class="fld">Creator <select id="creator"><option value="-1">All</option></select></span>
   <span class="fld">Search <input id="q" placeholder="caption" size="12"></span>
   <label class="tog"><input type="checkbox" id="active" checked> Active creators only</label>
 </div>
+<div class="note" id="rnote"></div>
 <div class="grid" id="grid"></div>
 <div class="empty" id="empty" style="display:none">No videos match these filters.</div>
 <button id="more">Show more</button>
@@ -108,8 +119,8 @@ label.tog { display: flex; gap: 6px; align-items: center; font: 600 12.5px syste
 
 <script>
 const $ = s => document.querySelector(s);
-let BUNDLE = null, THUMBS = {}, SORT = "i7", PLAT = -1, SHOWN = 60;
-const LABEL = { i1: "yesterday", i7: "last 7 days", i30: "last 30 days" };
+let BUNDLE = null, CORE = null, THUMBS = {}, RANGE = "last7", MODE = "all", PLAT = -1, SHOWN = 60;
+let START = null, END = null, VALS = null, NOTE = "";
 const PN = ["Instagram", "Facebook", "TikTok"];
 
 function fmt(n) {
@@ -119,39 +130,101 @@ function fmt(n) {
   return String(Math.round(n));
 }
 function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+function isoAdd(d, n) { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+function todayIso() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }
+
+// same presets as the main dashboard: windows end yesterday
+function presetRange(r) {
+  const t = todayIso(), y = isoAdd(t, -1);
+  if (r === "yesterday") return [y, y];
+  if (r === "last7") return [isoAdd(t, -7), y];
+  if (r === "last14") return [isoAdd(t, -14), y];
+  if (r === "last30") return [isoAdd(t, -30), y];
+  if (r === "thismonth") { const f = t.slice(0, 8) + "01"; return [f, f === t ? t : y]; }
+  if (r === "lastmonth") { const l = isoAdd(t.slice(0, 8) + "01", -1); return [l.slice(0, 8) + "01", l]; }
+  return [null, null];
+}
+
+// per-video value for the window, mirroring the main page's buildCustom():
+// "All videos" = views gained in the window (exact from daily snapshots when
+// covered, otherwise estimated from Shortimize growth); "Posted in period" =
+// views to date on videos posted in the window
+function computeVals(start, end, mode) {
+  const C = CORE, out = new Map();
+  if (!start) { C.videos.forEach((v, i) => out.set(i, v.v || 0)); NOTE = "All-time views per video."; return out; }
+  if (mode === "new") {
+    C.videos.forEach((v, i) => { if (v.u && v.u >= start && v.u <= end) out.set(i, v.v || 0); });
+    NOTE = `Views to date on videos posted ${start} → ${end}. Recent videos are still growing, so they read low at first.`;
+    return out;
+  }
+  const t = todayIso();
+  const winDays = C.all_days.filter(d => d >= start && d <= end);
+  const n = Math.max(1, winDays.length);
+  const liveClose = C.snap_first && start >= C.snap_first && end >= C.snap_last && end >= t;
+  const exactOk = C.snap_first && start >= C.snap_first && (end < C.snap_last || liveClose);
+  if (exactOk) {
+    winDays.forEach(d => { const g = C.daygains[d]; if (g) for (const k in g) { const i = +k; out.set(i, (out.get(i) || 0) + g[k]); } });
+    if (liveClose) C.videos.forEach((v, i) => {
+      const sv = (v.sv != null) ? v.sv : (((v.u || "") >= C.snap_last) ? 0 : v.v);
+      const g = v.v - sv; if (g > 0) out.set(i, (out.get(i) || 0) + g);
+    });
+    NOTE = `Views each video gained ${start} → ${end}, from daily snapshots (exact). Small daily gains under 500 aren't stored, so quiet videos can read a bit low.`;
+  } else {
+    const span = n <= 1 ? "i1" : n <= 7 ? "i7" : n <= 14 ? "i14" : "i30";
+    const recentEnd = end >= isoAdd(t, -2);
+    C.videos.forEach((v, i) => {
+      if (!v.v) return;
+      if (recentEnd && v.u && v.u >= start) { out.set(i, v.v); return; }
+      const inc = v[span];
+      if (inc && inc > 0) { const g = v.v * inc / (100 + inc); if (g > 0) out.set(i, g); }
+    });
+    NOTE = `Views gained ${start} → ${end}, estimated from Shortimize's ${({ i1: "1-day", i7: "7-day", i14: "14-day", i30: "30-day" })[span]} growth (this range is outside the exact snapshot history).`;
+  }
+  return out;
+}
+
+function recompute() {
+  if (RANGE === "custom") { START = $("#from").value; END = $("#to").value; if (START > END) [START, END] = [END, START]; }
+  else { [START, END] = presetRange(RANGE); $("#from").value = START || ""; $("#to").value = END || ""; }
+  VALS = computeVals(START, END, MODE);
+  SHOWN = 60; render();
+}
 
 function rows() {
-  const C = BUNDLE.core.creators, cr = Number($("#creator").value), q = $("#q").value.trim().toLowerCase();
+  const C = CORE.creators, cr = Number($("#creator").value), q = $("#q").value.trim().toLowerCase();
   const act = $("#active").checked;
-  let r = BUNDLE.core.videos.filter(v => {
-    const c = C[v.c];
-    if (!c || c.key === "guard_brand") return false;
-    if (act && c.term) return false;
-    if (PLAT >= 0 && v.p !== PLAT) return false;
-    if (cr >= 0 && v.c !== cr) return false;
-    if (q && !(v.t || "").toLowerCase().includes(q)) return false;
-    return SORT === "u" || SORT === "v" || (v[SORT] || 0) > 0;
+  const r = [];
+  VALS.forEach((val, i) => {
+    const v = CORE.videos[i], c = C[v.c];
+    if (!c || c.key === "guard_brand" || v.x || !(val > 0)) return;
+    if (act && c.term) return;
+    if (PLAT >= 0 && v.p !== PLAT) return;
+    if (cr >= 0 && v.c !== cr) return;
+    if (q && !(v.t || "").toLowerCase().includes(q)) return;
+    r.push([i, val]);
   });
-  if (SORT === "u") r.sort((a, b) => (b.u || "").localeCompare(a.u || "") || b.v - a.v);
-  else r.sort((a, b) => (b[SORT] || 0) - (a[SORT] || 0));
+  if ($("#sort").value === "new") r.sort((a, b) => (CORE.videos[b[0]].u || "").localeCompare(CORE.videos[a[0]].u || "") || b[1] - a[1]);
+  else r.sort((a, b) => b[1] - a[1]);
   return r;
 }
 
 function render() {
-  const r = rows(), C = BUNDLE.core.creators;
-  const g = $("#grid");
-  g.innerHTML = r.slice(0, SHOWN).map((v, i) => {
-    const c = C[v.c], img = THUMBS[v.l];
-    const gain = LABEL[SORT] ? `<span class="gain">+${fmt(v[SORT])} ${LABEL[SORT]}</span>` : "";
+  const r = rows(), C = CORE.creators;
+  const lbl = !START ? "" : MODE === "new" ? "views to date" : "gained in period";
+  $("#rnote").textContent = NOTE + "  ·  " + r.length.toLocaleString() + " videos";
+  $("#grid").innerHTML = r.slice(0, SHOWN).map(([i, val], k) => {
+    const v = CORE.videos[i], c = C[v.c], img = THUMBS[v.l];
+    const big = START && MODE !== "new" ? `<span class="big">+${fmt(val)}</span><span class="gain">${fmt(v.v)} total</span>`
+                                        : `<span class="big">${fmt(val)}</span>${lbl ? `<span class="gain">${lbl}</span>` : ""}`;
     return `<div class="card">
       <a class="thumb" href="${esc(v.l)}" target="_blank" rel="noopener">
         ${img ? `<img loading="lazy" alt="" src="data:image/jpeg;base64,${img}">`
               : `<div class="noimg">${PN[v.p]} video<br>open to view</div>`}
-        <span class="rank">#${i + 1}</span><span class="plat p${v.p}" title="${PN[v.p]}"></span>
+        <span class="rank">#${k + 1}</span><span class="plat p${v.p}" title="${PN[v.p]}"></span>
       </a>
       <div class="meta">
         <div class="who"><span>${esc(c.name)}</span><span class="d">${esc(v.u)}</span></div>
-        <div class="nums"><span class="big">${fmt(v.v)}</span>${gain}</div>
+        <div class="nums">${big}</div>
         ${c.term ? `<span class="term">terminated</span>` : ""}
         <div class="cap">${esc(v.t)}</div>
       </div></div>`;
@@ -160,13 +233,24 @@ function render() {
   $("#more").style.display = r.length > SHOWN ? "block" : "none";
 }
 
+$("#rangebar").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  RANGE = b.dataset.r;
+  document.querySelectorAll("[data-r]").forEach(x => x.classList.toggle("active", x === b));
+  recompute();
+});
+["#from", "#to"].forEach(s => $(s).addEventListener("change", () => {
+  if (!$("#from").value || !$("#to").value) return;
+  RANGE = "custom";
+  document.querySelectorAll("[data-r]").forEach(x => x.classList.remove("active"));
+  recompute();
+}));
 $("#sortbar").addEventListener("click", e => {
   const b = e.target.closest(".chip"); if (!b) return;
-  if (b.dataset.s) { SORT = b.dataset.s; document.querySelectorAll("[data-s]").forEach(x => x.classList.toggle("active", x === b)); }
-  if (b.dataset.p) { PLAT = Number(b.dataset.p); document.querySelectorAll(".pf").forEach(x => x.classList.toggle("active", x === b)); }
-  SHOWN = 60; render();
+  if (b.dataset.m) { MODE = b.dataset.m; document.querySelectorAll(".md").forEach(x => x.classList.toggle("active", x === b)); recompute(); return; }
+  if (b.dataset.p) { PLAT = Number(b.dataset.p); document.querySelectorAll(".pf").forEach(x => x.classList.toggle("active", x === b)); SHOWN = 60; render(); }
 });
-["#creator", "#active"].forEach(s => $(s).addEventListener("change", () => { SHOWN = 60; render(); }));
+["#creator", "#active", "#sort"].forEach(s => $(s).addEventListener("change", () => { SHOWN = 60; render(); }));
 $("#q").addEventListener("input", () => { SHOWN = 60; render(); });
 $("#more").addEventListener("click", () => { SHOWN += 60; render(); });
 
@@ -185,12 +269,13 @@ async function unlock(pw) {
   try { BUNDLE = await decryptFile("bundle.enc", pw); } catch (e) { return false; }
   try { localStorage.setItem("gcpd_pw", pw); } catch (e) {}
   $("#gate").style.display = "none";
+  CORE = BUNDLE.core;
   const sel = $("#creator");
   BUNDLE.core.creators.map((c, i) => [c, i]).filter(([c]) => c.key !== "guard_brand")
     .sort((a, b) => a[0].name.localeCompare(b[0].name))
     .forEach(([c, i]) => sel.insertAdjacentHTML("beforeend", `<option value="${i}">${esc(c.name)}${c.term ? " (terminated)" : ""}</option>`));
   $("#status").textContent = "data as of " + BUNDLE.generated_at + " · loading thumbnails…";
-  render();
+  recompute();
   try { THUMBS = await decryptFile("thumbs.enc", pw); } catch (e) { THUMBS = {}; }
   $("#status").textContent = "data as of " + BUNDLE.generated_at + " · auto-refreshes every 4h";
   render();

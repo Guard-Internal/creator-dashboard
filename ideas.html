@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Guard Idea Comparison</title>
+<style>
+:root {
+  --page: #e9e9e7; --card: #f8f8f7; --card2: #efefed;
+  --ink: #101010; --ink2: #4c4b48; --muted: #8a8880;
+  --grid: #dcdbd6; --ring: rgba(16,16,16,0.09);
+  --accent: #1c5cab; --up: #0a7d0a; --up-bg: rgba(12,163,12,0.12); --down: #c43434;
+  --fb: #2a78d6; --ig: #e87ba4; --tt: #1baf7a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 0 18px 70px; }
+.wrap { max-width: 1500px; margin: 0 auto; }
+a { color: var(--accent); }
+header { padding: 26px 0 6px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+h1 { font-size: 21px; margin: 0; letter-spacing: -0.01em; }
+#status, .sub { font-size: 12px; color: var(--muted); }
+nav.tabs { display: flex; gap: 6px; margin: 10px 0 16px; border-bottom: 1px solid var(--grid); }
+nav.tabs a { font: 600 13px system-ui, sans-serif; color: var(--ink2); text-decoration: none;
+  padding: 8px 14px; border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0;
+  position: relative; top: 1px; }
+nav.tabs a:hover { color: var(--accent); }
+nav.tabs a.on { background: var(--card); border-color: var(--ring); border-bottom: 1px solid var(--card); color: var(--ink); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 16px; }
+.chip { font: 600 12.5px system-ui, sans-serif; color: var(--ink2); background: var(--card);
+  border: 1px solid var(--ring); border-radius: 999px; padding: 6px 13px; cursor: pointer; }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.chip.active { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.sep { width: 1px; height: 22px; background: var(--grid); margin: 0 4px; }
+.fld { display: flex; align-items: center; gap: 6px; font: 600 12.5px system-ui; color: var(--ink2);
+  background: var(--card); border: 1px solid var(--ring); border-radius: 999px; padding: 4px 12px; }
+.fld input, .fld select { border: none; background: transparent; font: 12.5px system-ui; color: var(--ink); outline: none; }
+label.tog { display: flex; gap: 6px; align-items: center; font: 600 12.5px system-ui; color: var(--ink2);
+  background: var(--card); border: 1px solid var(--ring); border-radius: 999px; padding: 6px 13px; cursor: pointer; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+.card { background: var(--card); border: 1px solid var(--ring); border-radius: 12px; overflow: hidden;
+  display: flex; flex-direction: column; position: relative; }
+.card a.thumb { display: block; aspect-ratio: 9 / 16; background: var(--card2); position: relative; overflow: hidden; }
+.card a.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card a.thumb .noimg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: var(--muted); font-size: 12px; text-align: center; padding: 10px; }
+.rank { position: absolute; top: 8px; left: 8px; background: rgba(16,16,16,.78); color: #fff;
+  font: 700 12px system-ui; padding: 2px 8px; border-radius: 999px; }
+.plat { position: absolute; top: 8px; right: 8px; width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid #fff; }
+.p0 { background: var(--ig); } .p1 { background: var(--fb); } .p2 { background: var(--tt); }
+.meta { padding: 9px 11px 11px; display: flex; flex-direction: column; gap: 3px; }
+.who { font: 700 13px system-ui; display: flex; justify-content: space-between; gap: 6px; }
+.who .d { font-weight: 500; color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+.nums { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.big { font: 700 16px system-ui; font-variant-numeric: tabular-nums; }
+.gain { font: 600 11.5px system-ui; color: var(--up); background: var(--up-bg); border-radius: 999px; padding: 1px 7px; }
+.cap { font-size: 11.5px; color: var(--ink2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.term { font-size: 10.5px; color: var(--down); font-weight: 600; }
+.seg { display: inline-flex; gap: 4px; }
+.note { font-size: 12px; color: var(--muted); margin: -6px 0 14px; }
+#more { display: none; margin: 22px auto 0; font: 700 13px system-ui; background: var(--ink); color: var(--card);
+  border: none; border-radius: 8px; padding: 10px 22px; cursor: pointer; }
+.empty { color: var(--muted); padding: 40px 0; text-align: center; }
+#gate { position: fixed; inset: 0; background: var(--page); display: none; align-items: center; justify-content: center; z-index: 50; }
+#gate .gbox { background: var(--card); border: 1px solid var(--ring); border-radius: 12px; padding: 28px 30px; width: 330px; }
+#gate h2 { margin: 0 0 4px; font-size: 17px; }
+#gate p { margin: 0 0 14px; color: var(--muted); font-size: 12.5px; }
+#gatePw { width: 100%; font: 14px system-ui, sans-serif; padding: 9px 12px; border: 1px solid var(--grid); border-radius: 8px; background: var(--page); color: var(--ink); }
+#gateGo { margin-top: 10px; width: 100%; font: 700 13.5px system-ui, sans-serif; background: var(--ink); color: var(--card); border: none; border-radius: 8px; padding: 10px; cursor: pointer; }
+#gateErr { color: var(--down); font-size: 12px; min-height: 16px; margin-top: 8px; }
+@media (max-width: 520px) { .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+
+.idea { background: var(--card); border: 1px solid var(--ring); border-radius: 12px; margin: 0 0 12px; overflow: hidden; }
+.idea > summary { list-style: none; cursor: pointer; padding: 14px 18px; display: grid; grid-template-columns: 1fr auto 20px; gap: 18px; align-items: start; }
+.idea > summary::-webkit-details-marker { display: none; }
+.idea > summary:hover { background: var(--card2); }
+.idea h3 { margin: 0 0 8px; font-size: 16px; line-height: 1.3; }
+.facts { display: grid; grid-template-columns: 110px 1fr; gap: 4px 12px; font-size: 13px; line-height: 1.45; max-width: 900px; }
+.facts dt { color: var(--muted); font-weight: 600; font-size: 12px; padding-top: 1px; }
+.facts dd { margin: 0; color: var(--ink2); }
+.facts dd a { color: var(--ink2); }
+.istats { display: flex; gap: 20px; }
+.istat { text-align: right; min-width: 52px; } .istat b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; }
+.istat span { font-size: 11px; color: var(--muted); }
+.istat.on b { color: var(--accent); } .istat.on span { color: var(--accent); font-weight: 700; }
+.chev { font-size: 14px; color: var(--muted); transition: transform .15s; padding-top: 2px; }
+.idea[open] .chev { transform: rotate(90deg); }
+.idea[open] > summary { border-bottom: 1px solid var(--grid); }
+.crow { display: grid; grid-template-columns: 34px 230px 1fr; gap: 14px; padding: 12px 18px; border-bottom: 1px solid var(--grid); align-items: start; }
+.crank { font: 700 13px system-ui; color: var(--muted); padding-top: 2px; }
+.cname { font: 700 13.5px system-ui; } .cname small { display: block; font-weight: 500; color: var(--muted); font-size: 11.5px; margin-top: 1px; }
+.bar { height: 6px; border-radius: 3px; background: var(--card2); margin: 6px 0 6px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--up); }
+.crow.low .bar i { background: var(--down); }
+.chook { font-size: 12px; color: var(--ink2); font-style: italic; line-height: 1.4; }
+.cbest { font: 700 15px system-ui; font-variant-numeric: tabular-nums; }
+.atts { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.att { flex: 0 0 auto; width: 92px; text-decoration: none; color: var(--ink); }
+.att .im { width: 92px; height: 140px; border-radius: 8px; background: var(--card2); overflow: hidden; position: relative; }
+.att .im img { width: 100%; height: 100%; object-fit: cover; }
+.att .im .pl { position: absolute; top: 5px; right: 5px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid #fff; }
+.att .v { font: 700 12.5px system-ui; margin-top: 4px; } .att .d { font-size: 10.5px; color: var(--muted); line-height: 1.3; }
+.nottried { padding: 12px 18px 14px; font-size: 12.5px; color: var(--ink2); background: var(--card2); }
+.nottried b { color: var(--ink); } .nottried small { color: var(--muted); }
+.toggle { font: 600 12px system-ui; color: var(--accent); cursor: pointer; padding: 10px 18px; display: block; background: none; border: none; }
+.expall { font: 600 12.5px system-ui; color: var(--accent); background: none; border: none; cursor: pointer; padding: 0; margin: -8px 0 12px; }
+@media (max-width: 760px) { .idea > summary { grid-template-columns: 1fr 20px; } .istats { grid-column: 1; } .facts { grid-template-columns: 1fr; } .crow { grid-template-columns: 26px 1fr; } .crow .atts { grid-column: 1 / -1; } }
+.tier { display: inline-block; font: 700 11px system-ui; padding: 2px 8px; border-radius: 999px; margin-top: 3px; white-space: nowrap; }
+.t100 { background: #e2e1dc; color: #3b3a36; } .t50 { background: #fbd5b5; color: #8a4510; }
+.t25 { background: #f9ddd2; color: #96432b; } .t10 { background: #f7d0d0; color: #9e2424; }
+.t1 { background: #d3e2f5; color: #1d4b86; } .t0 { background: #d8eed8; color: #276627; }
+.nottried .tier { margin: 2px 2px 2px 0; font-weight: 600; }
+.chip.lf[data-l] { border-left-width: 4px; }
+.chip.lf[data-l="1000000"] { border-left-color: #8fb3e3; } .chip.lf[data-l="10000000"] { border-left-color: #e79a9a; }
+.chip.lf[data-l="25000000"] { border-left-color: #eeb39c; } .chip.lf[data-l="50000000"] { border-left-color: #f2a66a; }
+</style>
+</head>
+<body>
+<div id="gate"><div class="gbox"><h2>Guard Idea Comparison</h2>
+<p>Enter the team password to unlock.</p>
+<input id="gatePw" type="password" placeholder="password" autocomplete="current-password">
+<div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
+
+<div class="wrap">
+<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2026-11-30 14:22</div></header>
+<nav class="tabs">
+  <a href="./">Creator Performance</a>
+  <a href="partnership.html">Partnership Ads</a>
+  <a href="videos.html">Top Videos</a>
+  <a href="#" class="on">Idea Comparison</a>
+</nav>
+<div class="controls" id="rangebar">
+  <button class="chip" data-r="last7">Last 7 days</button>
+  <button class="chip" data-r="last14">Last 14 days</button>
+  <button class="chip" data-r="last30">Last 30 days</button>
+  <button class="chip" data-r="thismonth">This month</button>
+  <button class="chip" data-r="lastmonth">Last month</button>
+  <button class="chip active" data-r="all">All analysed</button>
+  <span class="fld">From <input type="date" id="from"></span>
+  <span class="fld">To <input type="date" id="to"></span>
+</div>
+<div class="controls" id="lifebar">
+  <span class="fld">Creators with lifetime views</span>
+  <button class="chip lf active" data-l="0">Any</button>
+  <button class="chip lf" data-l="1000000">1M+</button>
+  <button class="chip lf" data-l="10000000">10M+</button>
+  <button class="chip lf" data-l="25000000">25M+</button>
+  <button class="chip lf" data-l="50000000">50M+</button>
+  <span class="sep"></span>
+  <span class="fld">Sort <select id="isort"><option value="total">Views</option><option value="avg">Views per attempt</option><option value="best">Best attempt</option><option value="creators">Creators</option><option value="attempts">Attempts</option><option value="recent">Newest first posted</option></select></span>
+  <span class="fld">Search <input id="q" placeholder="idea, hook, creator" size="16"></span>
+  <label class="tog"><input type="checkbox" id="active" checked> Active creators only</label>
+</div>
+<div class="note" id="rnote"></div>
+<button class="expall" id="expall">Expand all</button>
+<div id="list"></div>
+<div class="empty" id="empty" style="display:none">No ideas match these filters.</div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+let BUNDLE = null, CORE = null, IDEAS = null, LIFE = [], RANGE = "all", MINLIFE = 0, START = null, END = null;
+const PN = ["Instagram", "Facebook", "TikTok"], OPEN = new Set(), OPEN_CARDS = new Set(); let SORTKEY = "total";
+function fmt(n) { n = Number(n) || 0; if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + "M"; if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + "K"; return String(Math.round(n)); }
+function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+function isoAdd(d, n) { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+function todayIso() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }
+function presetRange(r) {
+  const t = todayIso(), y = isoAdd(t, -1);
+  if (r === "last7") return [isoAdd(t, -7), y];
+  if (r === "last14") return [isoAdd(t, -14), y];
+  if (r === "last30") return [isoAdd(t, -30), y];
+  if (r === "thismonth") { const f = t.slice(0, 8) + "01"; return [f, f === t ? t : y]; }
+  if (r === "lastmonth") { const l = isoAdd(t.slice(0, 8) + "01", -1); return [l.slice(0, 8) + "01", l]; }
+  return [IDEAS.start, IDEAS.end];
+}
+// lifetime Guard views per creator: max(IG, FB) + TikTok (FB cross-posts duplicate IG), non-Guard personal videos excluded
+function tier(n) {
+  const [c, l] = n >= 1e8 ? ["t100", "100M+"] : n >= 5e7 ? ["t50", "50M+"] : n >= 2.5e7 ? ["t25", "25M+"] : n >= 1e7 ? ["t10", "10M+"] : n >= 1e6 ? ["t1", "1M+"] : ["t0", "Posting"];
+  const exact = n >= 1e6 ? (Math.floor(n / 1e5) / 10).toFixed(1).replace(/\.0$/, "") + "M" : fmt(n);
+  return `<span class="tier ${c}" title="${exact} lifetime Guard views">${exact} · ${l}</span>`;
+}
+function lifetimes() {
+  const s = CORE.creators.map(() => [0, 0, 0]);
+  CORE.videos.forEach(v => { if (!v.x) s[v.c][v.p] += v.v || 0; });
+  return s.map(t => Math.max(t[0], t[1]) + t[2]);
+}
+function render() {
+  const C = CORE.creators, act = $("#active").checked, q = $("#q").value.trim().toLowerCase();
+  const okCreator = ci => (!act || !C[ci].term) && LIFE[ci] >= MINLIFE && C[ci].key !== "guard_brand";
+  const cards = [];
+  IDEAS.ideas.forEach((idea, k) => {
+    const atts = idea.members.map(id => IDEAS.attempts[id]).filter(a => a && a.u >= START && a.u <= END && okCreator(a.c));
+    if (!atts.length) return;
+    const by = new Map();
+    atts.forEach(a => { if (!by.has(a.c)) by.set(a.c, []); by.get(a.c).push(a); });
+    const rows = [...by.entries()].map(([ci, list]) => ({ ci, list: list.sort((a, b) => b.views - a.views), best: Math.max(...list.map(a => a.views)), total: list.reduce((s, a) => s + a.views, 0) }))
+      .sort((a, b) => b.best - a.best);
+    const all = idea.members.map(id => IDEAS.attempts[id]).filter(Boolean).sort((a, b) => a.u.localeCompare(b.u));
+    const text = (idea.name + " " + idea.summary + " " + rows.map(r => C[r.ci].name).join(" ") + " " + atts.map(a => (a.fp && a.fp.hook_text) || "").join(" ")).toLowerCase();
+    if (q && !text.includes(q)) return;
+    const total = atts.reduce((s, a) => s + a.views, 0);
+    cards.push({ k, idea, rows, atts, origin: all[0], total, avg: total / atts.length, best: rows[0].best, creators: rows.length, attempts: atts.length, recent: all[0].u });
+  });
+  const sk = $("#isort").value; SORTKEY = sk;
+  cards.sort((a, b) => sk === "recent" ? b.recent.localeCompare(a.recent) || b.total - a.total : (b[sk] - a[sk]) || (b.total - a.total));
+  const tried = new Set();
+  $("#rnote").textContent = `${cards.length} ideas · attempts posted ${START} → ${END}, views to date · a creator's IG/FB/TikTok copies of one video count as one attempt (views = max(IG, FB) + TikTok)`;
+  $("#list").innerHTML = cards.map(({ k, idea, rows, atts, origin, total }) => {
+    const top = rows[0].best || 1, med = rows.map(r => r.best).sort((a, b) => a - b)[Math.floor(rows.length / 2)];
+    const showAll = OPEN.has(k), shown = showAll ? rows : rows.slice(0, 8);
+    const inIdea = new Set(rows.map(r => r.ci));
+    const notTried = C.map((c, ci) => ci).filter(ci => okCreator(ci) && !inIdea.has(ci) && LIFE[ci] > 0)
+      .sort((a, b) => LIFE[b] - LIFE[a]).map(ci => `<span class="tier ${tier(LIFE[ci]).match(/t\d+/)[0]}" title="${fmt(LIFE[ci])} lifetime">${esc(C[ci].name)}</span>`);
+    const rowHtml = shown.map((r, i) => {
+      const c = C[r.ci], low = rows.length >= 3 && r.best < med / 2;
+      const hk = r.list[0].fp && r.list[0].fp.hook_text ? `<div class="chook">"${esc(r.list[0].fp.hook_text)}"</div>` : "";
+      return `<div class="crow${low ? " low" : ""}"><div class="crank">#${i + 1}</div>
+        <div><div class="cname">${esc(c.name)}${c.term ? "<small>terminated</small>" : ""}</div>${tier(LIFE[r.ci])}
+          <div class="bar"><i style="width:${Math.max(2, 100 * r.best / top)}%"></i></div>
+          <div class="cbest">${fmt(r.best)}<small style="font:500 11px system-ui;color:var(--muted)"> best of ${r.list.length}</small></div>${hk}</div>
+        <div class="atts">${r.list.map(a => {
+          const v0 = a.videos.slice().sort((x, y) => y.v - x.v)[0], img = a.videos.map(x => THUMBS[x.l]).find(Boolean);
+          return `<a class="att" href="${esc(v0.l)}" target="_blank" rel="noopener" title="${esc(a.t)}"><div class="im">${img ? `<img loading="lazy" src="data:image/jpeg;base64,${img}">` : ""}<span class="pl p${v0.p}"></span></div><div class="v">${fmt(a.views)}</div><div class="d">${esc(a.u)}${a.videos.length > 1 ? "<br>" + a.videos.length + " platforms" : ""}</div></a>`;
+        }).join("")}</div></div>`;
+    }).join("");
+    const best = atts.slice().sort((x, y) => y.views - x.views)[0];
+    const bestHook = (best.fp && best.fp.hook_text) || (origin.fp && origin.fp.hook_text) || "";
+    const cap = (best.t || "").replace(/\s+/g, " ").trim();
+    const oLink = origin.videos.slice().sort((x, y) => y.v - x.v)[0].l;
+    return `<details class="idea"${OPEN_CARDS.has(k) ? " open" : ""} data-k="${k}"><summary>
+        <div><h3>${esc(idea.name)}</h3><dl class="facts">
+          <dt>First posted</dt><dd><a href="${esc(oLink)}" target="_blank" rel="noopener">${esc(origin.creator)}</a>, ${esc(origin.u)}</dd>
+          <dt>Concept</dt><dd>${esc(idea.summary)}</dd>
+          ${bestHook ? `<dt>Hook</dt><dd>"${esc(bestHook)}"</dd>` : ""}
+          ${cap ? `<dt>Typical caption</dt><dd>${esc(cap.length > 220 ? cap.slice(0, 220) + "…" : cap)}</dd>` : ""}
+        </dl></div>
+        <div class="istats">${[["total", fmt(total), "views"], ["creators", rows.length, "creators"], ["attempts", atts.length, "attempts"], ["avg", fmt(total / atts.length), "per attempt"], ["best", fmt(rows[0].best), "best"]].map(([key, val, lab]) => `<div class="istat${key === SORTKEY ? " on" : ""}"><b>${val}</b><span>${lab}</span></div>`).join("")}</div>
+        <span class="chev">▶</span></summary>
+      ${rowHtml}${rows.length > 8 ? `<button class="toggle" data-k="${k}">${showAll ? "Show fewer" : "Show all " + rows.length + " creators"}</button>` : ""}
+      <div class="nottried"><b>Not tried yet (${notTried.length}):</b> ${notTried.join(" ") || "everyone in this filter has tried it"}</div></details>`;
+  }).join("");
+  $("#empty").style.display = cards.length ? "none" : "block";
+}
+function recompute() {
+  if (RANGE === "custom") { START = $("#from").value; END = $("#to").value; if (START > END) [START, END] = [END, START]; }
+  else { [START, END] = presetRange(RANGE); $("#from").value = START; $("#to").value = END; }
+  render();
+}
+$("#rangebar").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; RANGE = b.dataset.r; document.querySelectorAll("[data-r]").forEach(x => x.classList.toggle("active", x === b)); recompute(); });
+["#from", "#to"].forEach(s => $(s).addEventListener("change", () => { if (!$("#from").value || !$("#to").value) return; RANGE = "custom"; document.querySelectorAll("[data-r]").forEach(x => x.classList.remove("active")); recompute(); }));
+$("#lifebar").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; MINLIFE = Number(b.dataset.l); document.querySelectorAll(".lf").forEach(x => x.classList.toggle("active", x === b)); render(); });
+$("#active").addEventListener("change", render); $("#isort").addEventListener("change", render); $("#q").addEventListener("input", render);
+$("#list").addEventListener("click", e => { const b = e.target.closest(".toggle"); if (!b) return; const k = +b.dataset.k; OPEN.has(k) ? OPEN.delete(k) : OPEN.add(k); render(); });
+$("#list").addEventListener("toggle", e => { const d = e.target; if (!d.matches || !d.matches("details.idea")) return; const k = +d.dataset.k; d.open ? OPEN_CARDS.add(k) : OPEN_CARDS.delete(k); }, true);
+$("#expall").addEventListener("click", () => { const ds = [...document.querySelectorAll("details.idea")]; const openAll = ds.some(d => !d.open); ds.forEach(d => d.open = openAll); $("#expall").textContent = openAll ? "Collapse all" : "Expand all"; });
+let THUMBS = {};
+async function decryptFile(name, pw) {
+  const buf = new Uint8Array(await (await fetch(name + "?v=" + Date.now())).arrayBuffer());
+  const salt = buf.slice(0, 16), iv = buf.slice(16, 28), ct = buf.slice(28);
+  const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256" }, km, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+  const ds = new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("deflate")));
+  return JSON.parse(await ds.text());
+}
+async function unlock(pw) {
+  try { BUNDLE = await decryptFile("bundle.enc", pw); } catch (e) { return false; }
+  try { localStorage.setItem("gcpd_pw", pw); } catch (e) {}
+  $("#gate").style.display = "none";
+  CORE = BUNDLE.core; LIFE = lifetimes();
+  $("#status").textContent = "loading ideas…";
+  try { const d = await decryptFile("ideas.enc", pw); IDEAS = d.ideas; THUMBS = d.thumbs || {}; }
+  catch (e) { $("#status").textContent = "ideas not built yet"; return true; }
+  $("#status").textContent = "data as of " + BUNDLE.generated_at + " · ideas analysed " + IDEAS.start + " → " + IDEAS.end;
+  recompute();
+  return true;
+}
+async function boot() {
+  let pw = null; try { pw = localStorage.getItem("gcpd_pw"); } catch (e) {}
+  if (pw && await unlock(pw)) return;
+  $("#gate").style.display = "flex";
+  $("#gateGo").addEventListener("click", async () => { $("#gateErr").textContent = ""; if (!(await unlock($("#gatePw").value.trim()))) $("#gateErr").textContent = "wrong password"; });
+  $("#gatePw").addEventListener("keydown", e => { if (e.key === "Enter") $("#gateGo").click(); });
+}
+boot();
+</script>
+</body>
+</html>

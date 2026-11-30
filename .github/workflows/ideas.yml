@@ -4,6 +4,10 @@ on:
     # daily, after the 02:05 UTC dashboard refresh has saved the store
     - cron: "35 3 * * *"
   workflow_dispatch:
+    inputs:
+      parker_max:
+        description: "Max new Parker video analyses this run"
+        default: "120"
 
 permissions:
   contents: write
@@ -53,6 +57,8 @@ jobs:
         env:
           SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
           SCRAPECREATORS_API_KEY: ${{ secrets.SCRAPECREATORS_API_KEY }}
+          PARKER_API_TOKEN: ${{ secrets.PARKER_API_TOKEN }}
+          PARKER_MAX_NEW: ${{ inputs.parker_max || '120' }}
           ANTHROPIC_FEDERATION_RULE_ID: fdrl_01T18BAUbuVhkXYuSRfrSu1W
           ANTHROPIC_ORGANIZATION_ID: 9add6306-6674-4b71-a585-31205015f56e
           ANTHROPIC_SERVICE_ACCOUNT_ID: svac_01LqEv4uZgaU8JuggRVGmeRq

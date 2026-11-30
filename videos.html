@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Guard Top Videos</title>
+<style>
+:root {
+  --page: #e9e9e7; --card: #f8f8f7; --card2: #efefed;
+  --ink: #101010; --ink2: #4c4b48; --muted: #8a8880;
+  --grid: #dcdbd6; --ring: rgba(16,16,16,0.09);
+  --accent: #1c5cab; --up: #0a7d0a; --up-bg: rgba(12,163,12,0.12); --down: #c43434;
+  --fb: #2a78d6; --ig: #e87ba4; --tt: #1baf7a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 0 18px 70px; }
+.wrap { max-width: 1500px; margin: 0 auto; }
+a { color: var(--accent); }
+header { padding: 26px 0 6px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+h1 { font-size: 21px; margin: 0; letter-spacing: -0.01em; }
+#status, .sub { font-size: 12px; color: var(--muted); }
+nav.tabs { display: flex; gap: 6px; margin: 10px 0 16px; border-bottom: 1px solid var(--grid); }
+nav.tabs a { font: 600 13px system-ui, sans-serif; color: var(--ink2); text-decoration: none;
+  padding: 8px 14px; border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0;
+  position: relative; top: 1px; }
+nav.tabs a:hover { color: var(--accent); }
+nav.tabs a.on { background: var(--card); border-color: var(--ring); border-bottom: 1px solid var(--card); color: var(--ink); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 16px; }
+.chip { font: 600 12.5px system-ui, sans-serif; color: var(--ink2); background: var(--card);
+  border: 1px solid var(--ring); border-radius: 999px; padding: 6px 13px; cursor: pointer; }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.chip.active { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.sep { width: 1px; height: 22px; background: var(--grid); margin: 0 4px; }
+.fld { display: flex; align-items: center; gap: 6px; font: 600 12.5px system-ui; color: var(--ink2);
+  background: var(--card); border: 1px solid var(--ring); border-radius: 999px; padding: 4px 12px; }
+.fld input, .fld select { border: none; background: transparent; font: 12.5px system-ui; color: var(--ink); outline: none; }
+label.tog { display: flex; gap: 6px; align-items: center; font: 600 12.5px system-ui; color: var(--ink2);
+  background: var(--card); border: 1px solid var(--ring); border-radius: 999px; padding: 6px 13px; cursor: pointer; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+.card { background: var(--card); border: 1px solid var(--ring); border-radius: 12px; overflow: hidden;
+  display: flex; flex-direction: column; position: relative; }
+.card a.thumb { display: block; aspect-ratio: 9 / 16; background: var(--card2); position: relative; overflow: hidden; }
+.card a.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card a.thumb .noimg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: var(--muted); font-size: 12px; text-align: center; padding: 10px; }
+.rank { position: absolute; top: 8px; left: 8px; background: rgba(16,16,16,.78); color: #fff;
+  font: 700 12px system-ui; padding: 2px 8px; border-radius: 999px; }
+.plat { position: absolute; top: 8px; right: 8px; width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid #fff; }
+.p0 { background: var(--ig); } .p1 { background: var(--fb); } .p2 { background: var(--tt); }
+.meta { padding: 9px 11px 11px; display: flex; flex-direction: column; gap: 3px; }
+.who { font: 700 13px system-ui; display: flex; justify-content: space-between; gap: 6px; }
+.who .d { font-weight: 500; color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+.nums { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.big { font: 700 16px system-ui; font-variant-numeric: tabular-nums; }
+.gain { font: 600 11.5px system-ui; color: var(--up); background: var(--up-bg); border-radius: 999px; padding: 1px 7px; }
+.cap { font-size: 11.5px; color: var(--ink2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.term { font-size: 10.5px; color: var(--down); font-weight: 600; }
+#more { display: none; margin: 22px auto 0; font: 700 13px system-ui; background: var(--ink); color: var(--card);
+  border: none; border-radius: 8px; padding: 10px 22px; cursor: pointer; }
+.empty { color: var(--muted); padding: 40px 0; text-align: center; }
+#gate { position: fixed; inset: 0; background: var(--page); display: none; align-items: center; justify-content: center; z-index: 50; }
+#gate .gbox { background: var(--card); border: 1px solid var(--ring); border-radius: 12px; padding: 28px 30px; width: 330px; }
+#gate h2 { margin: 0 0 4px; font-size: 17px; }
+#gate p { margin: 0 0 14px; color: var(--muted); font-size: 12.5px; }
+#gatePw { width: 100%; font: 14px system-ui, sans-serif; padding: 9px 12px; border: 1px solid var(--grid); border-radius: 8px; background: var(--page); color: var(--ink); }
+#gateGo { margin-top: 10px; width: 100%; font: 700 13.5px system-ui, sans-serif; background: var(--ink); color: var(--card); border: none; border-radius: 8px; padding: 10px; cursor: pointer; }
+#gateErr { color: var(--down); font-size: 12px; min-height: 16px; margin-top: 8px; }
+@media (max-width: 520px) { .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+</style>
+</head>
+<body>
+<div id="gate"><div class="gbox"><h2>Guard Top Videos</h2>
+<p>Enter the team password to unlock.</p>
+<input id="gatePw" type="password" placeholder="password" autocomplete="current-password">
+<div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
+
+<div class="wrap">
+<header><h1>Top Videos</h1><div id="status">loading…</div><div class="sub">build 2026-11-30 09:57</div></header>
+<nav class="tabs">
+  <a href="./">Creator Performance</a>
+  <a href="partnership.html">Partnership Ads</a>
+  <a href="#" class="on">Top Videos</a>
+</nav>
+
+<div class="controls" id="sortbar">
+  <button class="chip" data-s="i1">Yesterday</button>
+  <button class="chip active" data-s="i7">Last 7 days</button>
+  <button class="chip" data-s="i30">Last 30 days</button>
+  <button class="chip" data-s="v">All time</button>
+  <button class="chip" data-s="u">Newest</button>
+  <span class="sep"></span>
+  <button class="chip pf active" data-p="-1">All platforms</button>
+  <button class="chip pf" data-p="0">Instagram</button>
+  <button class="chip pf" data-p="1">Facebook</button>
+  <button class="chip pf" data-p="2">TikTok</button>
+  <span class="sep"></span>
+  <span class="fld">Creator <select id="creator"><option value="-1">All</option></select></span>
+  <span class="fld">Search <input id="q" placeholder="caption" size="12"></span>
+  <label class="tog"><input type="checkbox" id="active" checked> Active creators only</label>
+</div>
+<div class="grid" id="grid"></div>
+<div class="empty" id="empty" style="display:none">No videos match these filters.</div>
+<button id="more">Show more</button>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+let BUNDLE = null, THUMBS = {}, SORT = "i7", PLAT = -1, SHOWN = 60;
+const LABEL = { i1: "yesterday", i7: "last 7 days", i30: "last 30 days" };
+const PN = ["Instagram", "Facebook", "TikTok"];
+
+function fmt(n) {
+  n = Number(n) || 0;
+  if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + "M";
+  if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + "K";
+  return String(Math.round(n));
+}
+function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+
+function rows() {
+  const C = BUNDLE.core.creators, cr = Number($("#creator").value), q = $("#q").value.trim().toLowerCase();
+  const act = $("#active").checked;
+  let r = BUNDLE.core.videos.filter(v => {
+    const c = C[v.c];
+    if (!c || c.key === "guard_brand") return false;
+    if (act && c.term) return false;
+    if (PLAT >= 0 && v.p !== PLAT) return false;
+    if (cr >= 0 && v.c !== cr) return false;
+    if (q && !(v.t || "").toLowerCase().includes(q)) return false;
+    return SORT === "u" || SORT === "v" || (v[SORT] || 0) > 0;
+  });
+  if (SORT === "u") r.sort((a, b) => (b.u || "").localeCompare(a.u || "") || b.v - a.v);
+  else r.sort((a, b) => (b[SORT] || 0) - (a[SORT] || 0));
+  return r;
+}
+
+function render() {
+  const r = rows(), C = BUNDLE.core.creators;
+  const g = $("#grid");
+  g.innerHTML = r.slice(0, SHOWN).map((v, i) => {
+    const c = C[v.c], img = THUMBS[v.l];
+    const gain = LABEL[SORT] ? `<span class="gain">+${fmt(v[SORT])} ${LABEL[SORT]}</span>` : "";
+    return `<div class="card">
+      <a class="thumb" href="${esc(v.l)}" target="_blank" rel="noopener">
+        ${img ? `<img loading="lazy" alt="" src="data:image/jpeg;base64,${img}">`
+              : `<div class="noimg">${PN[v.p]} video<br>open to view</div>`}
+        <span class="rank">#${i + 1}</span><span class="plat p${v.p}" title="${PN[v.p]}"></span>
+      </a>
+      <div class="meta">
+        <div class="who"><span>${esc(c.name)}</span><span class="d">${esc(v.u)}</span></div>
+        <div class="nums"><span class="big">${fmt(v.v)}</span>${gain}</div>
+        ${c.term ? `<span class="term">terminated</span>` : ""}
+        <div class="cap">${esc(v.t)}</div>
+      </div></div>`;
+  }).join("");
+  $("#empty").style.display = r.length ? "none" : "block";
+  $("#more").style.display = r.length > SHOWN ? "block" : "none";
+}
+
+$("#sortbar").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  if (b.dataset.s) { SORT = b.dataset.s; document.querySelectorAll("[data-s]").forEach(x => x.classList.toggle("active", x === b)); }
+  if (b.dataset.p) { PLAT = Number(b.dataset.p); document.querySelectorAll(".pf").forEach(x => x.classList.toggle("active", x === b)); }
+  SHOWN = 60; render();
+});
+["#creator", "#active"].forEach(s => $(s).addEventListener("change", () => { SHOWN = 60; render(); }));
+$("#q").addEventListener("input", () => { SHOWN = 60; render(); });
+$("#more").addEventListener("click", () => { SHOWN += 60; render(); });
+
+/* ---------- gate ---------- */
+async function decryptFile(name, pw) {
+  const buf = new Uint8Array(await (await fetch(name + "?v=" + Date.now())).arrayBuffer());
+  const salt = buf.slice(0, 16), iv = buf.slice(16, 28), ct = buf.slice(28);
+  const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256" },
+    km, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+  const ds = new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("deflate")));
+  return JSON.parse(await ds.text());
+}
+async function unlock(pw) {
+  try { BUNDLE = await decryptFile("bundle.enc", pw); } catch (e) { return false; }
+  try { localStorage.setItem("gcpd_pw", pw); } catch (e) {}
+  $("#gate").style.display = "none";
+  const sel = $("#creator");
+  BUNDLE.core.creators.map((c, i) => [c, i]).filter(([c]) => c.key !== "guard_brand")
+    .sort((a, b) => a[0].name.localeCompare(b[0].name))
+    .forEach(([c, i]) => sel.insertAdjacentHTML("beforeend", `<option value="${i}">${esc(c.name)}${c.term ? " (terminated)" : ""}</option>`));
+  $("#status").textContent = "data as of " + BUNDLE.generated_at + " · loading thumbnails…";
+  render();
+  try { THUMBS = await decryptFile("thumbs.enc", pw); } catch (e) { THUMBS = {}; }
+  $("#status").textContent = "data as of " + BUNDLE.generated_at + " · auto-refreshes every 4h";
+  render();
+  return true;
+}
+async function boot() {
+  let pw = null;
+  try { pw = localStorage.getItem("gcpd_pw"); } catch (e) {}
+  if (pw && await unlock(pw)) return;
+  $("#gate").style.display = "flex";
+  $("#gateGo").addEventListener("click", async () => {
+    $("#gateErr").textContent = "";
+    if (!(await unlock($("#gatePw").value.trim()))) $("#gateErr").textContent = "wrong password";
+  });
+  $("#gatePw").addEventListener("keydown", e => { if (e.key === "Enter") $("#gateGo").click(); });
+}
+boot();
+</script>
+</body>
+</html>

@@ -379,7 +379,7 @@ function render() {
         const cell = (v, lab, tip, na) => `<div${na ? ' class="na"' : ""} title="${tip}"><b>${v}</b><span>${lab}</span></div>`;
         return `<div class="kpis">` +
           cell(np, np === 1 ? "video" : "videos", "unique videos posted in the selected period (cross-posts counted once)") +
-          cell((sn.approx ? "≈" : "") + Math.round(sn.clicks).toLocaleString(), "link clicks", "Social Snowball link clicks · weekly data" + (sn.approx ? ", prorated by day for weeks the range only partly covers" : "")) +
+          cell((sn.approx ? "≈" : "") + Math.round(sn.clicks).toLocaleString(), "link clicks", "Social Snowball unique link clicks, exact per day" + (sn.approx ? " · the newest days come from weekly totals, prorated by day" : "")) +
           cell(money(sn.rev), "revenue", "Social Snowball attributed revenue, exact per day" + (preRev ? " · daily data starts " + SNOW.daily_from + ", earlier days not included" : ""), !sn.revCov) +
           cell(money(sn.com), "commission", "Social Snowball commission on that revenue") +
           cell(sn.ord, sn.ord === 1 ? "order" : "orders", "attributed orders") + `</div>`; })()}
@@ -399,13 +399,14 @@ function render() {
 let SNOW = null;
 function snowFor(key, s, e) {
   const x = SNOW && SNOW.creators && SNOW.creators[key];
-  const r = { rev: 0, ord: 0, com: 0, clicks: 0, approx: false, revCov: !!(SNOW && SNOW.daily_from && e >= SNOW.daily_from), clkCov: !!(SNOW && SNOW.clicks_from) };
+  const r = { rev: 0, ord: 0, com: 0, clicks: 0, approx: false, revCov: !!(SNOW && SNOW.daily_from && e >= SNOW.daily_from), clkCov: !!(SNOW && (SNOW.clicks_daily_from || SNOW.clicks_from)) };
   if (!x) return r;
-  for (const d in x.d) if (d >= s && d <= e) { const t = x.d[d]; r.rev += t[0]; r.ord += t[1]; r.com += t[2]; }
-  const S = new Date(s + "T00:00:00Z"), E = new Date(e + "T00:00:00Z");
-  for (const w in x.w) {
+  for (const d in x.d) if (d >= s && d <= e) { const t = x.d[d]; r.rev += t[0]; r.ord += t[1]; r.com += t[2]; r.clicks += t[3] || 0; }
+  // weekly sheet clicks only cover days after the exact daily history ends
+  const hEnd = SNOW.clicks_daily_to;
+  const S = new Date(((hEnd && s <= hEnd) ? new Date(Date.parse(hEnd + "T00:00:00Z") + 864e5).toISOString().slice(0, 10) : s) + "T00:00:00Z"), E = new Date(e + "T00:00:00Z");
+  if (S <= E) for (const w in x.w) {
     const ws = new Date(w + "T00:00:00Z");
-    // the newest week is still filling up: its clicks cover only the days up to the last pull
     const span = (w === SNOW.clicks_to && SNOW.daily_to) ? Math.min(7, Math.round((new Date(SNOW.daily_to + "T00:00:00Z") - ws) / 864e5) + 1) : 7;
     const we = new Date(ws.getTime() + (span - 1) * 864e5);
     const a = Math.max(ws, S), b = Math.min(we, E);

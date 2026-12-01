@@ -115,6 +115,19 @@ label.tog { display: flex; gap: 6px; align-items: center; font: 600 12.5px syste
 .chip.lf[data-l] { border-left-width: 4px; }
 .chip.lf[data-l="1000000"] { border-left-color: #8fb3e3; } .chip.lf[data-l="10000000"] { border-left-color: #e79a9a; }
 .chip.lf[data-l="25000000"] { border-left-color: #eeb39c; } .chip.lf[data-l="50000000"] { border-left-color: #f2a66a; }
+.why { margin: 0; padding: 14px 18px; border-bottom: 1px solid var(--grid); background: #fbfaf6; }
+.why h4 { margin: 0 0 6px; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); }
+.why .verdict { font: 600 14px/1.45 system-ui; margin: 0 0 10px; max-width: 1000px; }
+.why .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 1100px; }
+.why .cols b { font-size: 12px; display: block; margin-bottom: 4px; }
+.why .cols .w b { color: var(--up); } .why .cols .f b { color: var(--down); }
+.why ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--ink2); }
+.why .fix { margin-top: 10px; font-size: 13px; background: var(--card); border: 1px solid var(--ring); border-radius: 8px; padding: 8px 12px; max-width: 1000px; }
+.why .fix b { color: var(--accent); }
+.tagw, .tagf { position: absolute; left: 5px; bottom: 5px; font: 700 9.5px system-ui; padding: 1px 6px; border-radius: 999px; color: #fff; }
+.tagw { background: var(--up); } .tagf { background: var(--down); }
+.whyflag { font: 600 10.5px system-ui; color: var(--accent); background: rgba(28,92,171,.1); border-radius: 999px; padding: 1px 7px; margin-left: 6px; vertical-align: 2px; }
+@media (max-width: 760px) { .why .cols { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -124,7 +137,7 @@ label.tog { display: flex; gap: 6px; align-items: center; font: 600 12.5px syste
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2026-11-30 14:22</div></header>
+<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2026-12-01 06:44</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -213,6 +226,9 @@ function render() {
     const inIdea = new Set(rows.map(r => r.ci));
     const notTried = C.map((c, ci) => ci).filter(ci => okCreator(ci) && !inIdea.has(ci) && LIFE[ci] > 0)
       .sort((a, b) => LIFE[b] - LIFE[a]).map(ci => `<span class="tier ${tier(LIFE[ci]).match(/t\d+/)[0]}" title="${fmt(LIFE[ci])} lifetime">${esc(C[ci].name)}</span>`);
+    const CMP = { w: new Set((idea.compared || {}).win || []), f: new Set((idea.compared || {}).flop || []) };
+    const W = idea.why;
+    const whyHtml = W ? `<div class="why"><h4>Why the winners win</h4><p class="verdict">${esc(W.verdict)}</p><div class="cols"><div class="w"><b>What the winners do</b><ul>${W.winners_do.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div><div class="f"><b>What the flops did differently</b><ul>${W.flops_miss.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div><div class="fix"><b>Next time:</b> ${esc(W.fix)}</div></div>` : "";
     const rowHtml = shown.map((r, i) => {
       const c = C[r.ci], low = rows.length >= 3 && r.best < med / 2;
       const hk = r.list[0].fp && r.list[0].fp.hook_text ? `<div class="chook">"${esc(r.list[0].fp.hook_text)}"</div>` : "";
@@ -222,7 +238,7 @@ function render() {
           <div class="cbest">${fmt(r.best)}<small style="font:500 11px system-ui;color:var(--muted)"> best of ${r.list.length}</small></div>${hk}</div>
         <div class="atts">${r.list.map(a => {
           const v0 = a.videos.slice().sort((x, y) => y.v - x.v)[0], img = a.videos.map(x => THUMBS[x.l]).find(Boolean);
-          return `<a class="att" href="${esc(v0.l)}" target="_blank" rel="noopener" title="${esc(a.t)}"><div class="im">${img ? `<img loading="lazy" src="data:image/jpeg;base64,${img}">` : ""}<span class="pl p${v0.p}"></span></div><div class="v">${fmt(a.views)}</div><div class="d">${esc(a.u)}${a.videos.length > 1 ? "<br>" + a.videos.length + " platforms" : ""}</div></a>`;
+          return `<a class="att" href="${esc(v0.l)}" target="_blank" rel="noopener" title="${esc(a.t)}"><div class="im">${img ? `<img loading="lazy" src="data:image/jpeg;base64,${img}">` : ""}<span class="pl p${v0.p}"></span>${CMP.w.has(a.id) ? '<span class="tagw">winner</span>' : CMP.f.has(a.id) ? '<span class="tagf">flop</span>' : ""}</div><div class="v">${fmt(a.views)}</div><div class="d">${esc(a.u)}${a.videos.length > 1 ? "<br>" + a.videos.length + " platforms" : ""}</div></a>`;
         }).join("")}</div></div>`;
     }).join("");
     const best = atts.slice().sort((x, y) => y.views - x.views)[0];
@@ -230,7 +246,7 @@ function render() {
     const cap = (best.t || "").replace(/\s+/g, " ").trim();
     const oLink = origin.videos.slice().sort((x, y) => y.v - x.v)[0].l;
     return `<details class="idea"${OPEN_CARDS.has(k) ? " open" : ""} data-k="${k}"><summary>
-        <div><h3>${esc(idea.name)}</h3><dl class="facts">
+        <div><h3>${esc(idea.name)}${idea.why ? '<span class="whyflag">breakdown</span>' : ""}</h3><dl class="facts">
           <dt>First posted</dt><dd><a href="${esc(oLink)}" target="_blank" rel="noopener">${esc(origin.creator)}</a>, ${esc(origin.u)}</dd>
           <dt>Concept</dt><dd>${esc(idea.summary)}</dd>
           ${bestHook ? `<dt>Hook</dt><dd>"${esc(bestHook)}"</dd>` : ""}
@@ -238,7 +254,7 @@ function render() {
         </dl></div>
         <div class="istats">${[["total", fmt(total), "views"], ["creators", rows.length, "creators"], ["attempts", atts.length, "attempts"], ["avg", fmt(total / atts.length), "per attempt"], ["best", fmt(rows[0].best), "best"]].map(([key, val, lab]) => `<div class="istat${key === SORTKEY ? " on" : ""}"><b>${val}</b><span>${lab}</span></div>`).join("")}</div>
         <span class="chev">▶</span></summary>
-      ${rowHtml}${rows.length > 8 ? `<button class="toggle" data-k="${k}">${showAll ? "Show fewer" : "Show all " + rows.length + " creators"}</button>` : ""}
+      ${whyHtml}${rowHtml}${rows.length > 8 ? `<button class="toggle" data-k="${k}">${showAll ? "Show fewer" : "Show all " + rows.length + " creators"}</button>` : ""}
       <div class="nottried"><b>Not tried yet (${notTried.length}):</b> ${notTried.join(" ") || "everyone in this filter has tried it"}</div></details>`;
   }).join("");
   $("#empty").style.display = cards.length ? "none" : "block";

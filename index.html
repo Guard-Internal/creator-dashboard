@@ -36,7 +36,11 @@ h1 { font-size: 21px; margin: 0; letter-spacing: -0.01em; }
 .custom button { border: none; background: var(--ink); color: var(--card); border-radius: 999px;
   padding: 3px 10px; font: 600 12px system-ui; cursor: pointer; }
 .meta { font-size: 12px; color: var(--muted); margin: 2px 0 0; padding-bottom: 16px; border-bottom: 1px solid var(--grid); }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; margin-top: 18px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(370px, 1fr)); gap: 14px; margin-top: 18px; }
+.kpis { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 6px 10px; margin: 6px 0 8px; padding: 7px 10px; background: var(--card2, #efefed); border-radius: 8px; }
+.kpis div { display: flex; flex-direction: column; line-height: 1.2; } .kpis b { font: 700 14px system-ui; font-variant-numeric: tabular-nums; }
+.kpis span { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.kpis .na b { color: var(--muted); font-weight: 600; }
 .card { background: var(--card); border: 1px solid var(--ring); border-radius: 10px; padding: 14px 16px 12px; }
 .card h2 { font-size: 15.5px; margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .rank { color: var(--muted); font-size: 12px; font-weight: 600; margin-right: 6px; }
@@ -370,6 +374,15 @@ function render() {
       <div class="paypanel" hidden></div>
       <div class="loompanel" hidden></div>
       <div class="big">${fmt(c.total)}${nposts}</div>
+      ${(() => { const sn = snowFor(c.key, DATA.start, DATA.end > isoDaysAgo(0) ? isoDaysAgo(0) : DATA.end);
+        const preRev = SNOW && SNOW.daily_from && DATA.start < SNOW.daily_from;
+        const cell = (v, lab, tip, na) => `<div${na ? ' class="na"' : ""} title="${tip}"><b>${v}</b><span>${lab}</span></div>`;
+        return `<div class="kpis">` +
+          cell(np, np === 1 ? "video" : "videos", "unique videos posted in the selected period (cross-posts counted once)") +
+          cell((sn.approx ? "≈" : "") + Math.round(sn.clicks).toLocaleString(), "link clicks", "Social Snowball link clicks · weekly data" + (sn.approx ? ", prorated by day for weeks the range only partly covers" : "")) +
+          cell(money(sn.rev), "revenue", "Social Snowball attributed revenue, exact per day" + (preRev ? " · daily data starts " + SNOW.daily_from + ", earlier days not included" : ""), !sn.revCov) +
+          cell(money(sn.com), "commission", "Social Snowball commission on that revenue") +
+          cell(sn.ord, sn.ord === 1 ? "order" : "orders", "attributed orders") + `</div>`; })()}
       ${(() => { const pl = c.plat || [0, 0, 0]; const ps = pl[0] + pl[1] + pl[2];
         return ps > 0 ? `<div class="psplit">` +
           [["p-ig", "IG", pl[0]], ["p-fb", "FB", pl[1]], ["p-tt", "TT", pl[2]]].filter(x => Math.round(x[2] / ps * 100) >= 1)
@@ -380,6 +393,29 @@ function render() {
     </div>`;
   }).join("");
 }
+
+// Social Snowball for the selected period: revenue/orders/commission are exact per day;
+// link clicks are weekly (Monday weeks), prorated by days when the range cuts a week
+let SNOW = null;
+function snowFor(key, s, e) {
+  const x = SNOW && SNOW.creators && SNOW.creators[key];
+  const r = { rev: 0, ord: 0, com: 0, clicks: 0, approx: false, revCov: !!(SNOW && SNOW.daily_from && e >= SNOW.daily_from), clkCov: !!(SNOW && SNOW.clicks_from) };
+  if (!x) return r;
+  for (const d in x.d) if (d >= s && d <= e) { const t = x.d[d]; r.rev += t[0]; r.ord += t[1]; r.com += t[2]; }
+  const S = new Date(s + "T00:00:00Z"), E = new Date(e + "T00:00:00Z");
+  for (const w in x.w) {
+    const ws = new Date(w + "T00:00:00Z");
+    // the newest week is still filling up: its clicks cover only the days up to the last pull
+    const span = (w === SNOW.clicks_to && SNOW.daily_to) ? Math.min(7, Math.round((new Date(SNOW.daily_to + "T00:00:00Z") - ws) / 864e5) + 1) : 7;
+    const we = new Date(ws.getTime() + (span - 1) * 864e5);
+    const a = Math.max(ws, S), b = Math.min(we, E);
+    if (b < a) continue;
+    const days = Math.round((b - a) / 864e5) + 1;
+    r.clicks += x.w[w] * days / span; if (days < span) r.approx = true;
+  }
+  return r;
+}
+const money = n => "$" + (n >= 1e4 ? (n / 1e3).toFixed(1) + "k" : Math.round(n).toLocaleString());
 
 // posting chart for the SELECTED period (click the "N videos" count)
 function postChart(days, dates) {
@@ -690,6 +726,7 @@ function renderEvents() {
 // ---- program overview: fixed windows, independent of the selected range ----
 async function loadOverview() {
   if (BUNDLE && BUNDLE.overview) renderOverview(BUNDLE.overview);
+  if (BUNDLE && BUNDLE.core && BUNDLE.core.snowball) { SNOW = BUNDLE.core.snowball; if (DATA) render(); }
 }
 function renderOverview(ov) {
   if (!ov || !ov.monthly || !ov.monthly.length) return;

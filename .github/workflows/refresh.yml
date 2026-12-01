@@ -43,12 +43,16 @@ jobs:
           repository: Guard-Internal/creator_pipeline_playbook
           ssh-key: ${{ secrets.ROSTER_DEPLOY_KEY }}
           path: feed
-          sparse-checkout: data/creators.json
+          sparse-checkout: |
+            data/creators.json
+            data/snowball.json
           sparse-checkout-cone-mode: false
 
       - name: Use live roster feed
         if: ${{ steps.feed.outcome == 'success' }}
-        run: cp feed/data/creators.json engine/data/roster_feed.json && echo "live roster feed in place"
+        run: |
+          cp feed/data/creators.json engine/data/roster_feed.json && echo "live roster feed in place"
+          cp feed/data/snowball.json engine/data/snowball_feed.json && echo "daily Snowball revenue in place"
 
       - uses: actions/setup-python@v5
         with:

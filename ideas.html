@@ -137,7 +137,7 @@ label.tog { display: flex; gap: 6px; align-items: center; font: 600 12.5px syste
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2026-12-01 06:44</div></header>
+<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2026-12-01 09:32</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -235,7 +235,7 @@ function render() {
       return `<div class="crow${low ? " low" : ""}"><div class="crank">#${i + 1}</div>
         <div><div class="cname">${esc(c.name)}${c.term ? "<small>terminated</small>" : ""}</div>${tier(LIFE[r.ci])}
           <div class="bar"><i style="width:${Math.max(2, 100 * r.best / top)}%"></i></div>
-          <div class="cbest">${fmt(r.best)}<small style="font:500 11px system-ui;color:var(--muted)"> best of ${r.list.length}</small></div>${hk}</div>
+          <div class="cbest">${fmt(r.best)}<small style="font:500 11px system-ui;color:var(--muted)"> best</small>${r.list.length > 1 ? ` <span style="color:var(--muted);font-weight:400">·</span> ${fmt(r.total)}<small style="font:500 11px system-ui;color:var(--muted)"> total across ${r.list.length}</small>` : ""}</div>${hk}</div>
         <div class="atts">${r.list.map(a => {
           const v0 = a.videos.slice().sort((x, y) => y.v - x.v)[0], img = a.videos.map(x => THUMBS[x.l]).find(Boolean);
           return `<a class="att" href="${esc(v0.l)}" target="_blank" rel="noopener" title="${esc(a.t)}"><div class="im">${img ? `<img loading="lazy" src="data:image/jpeg;base64,${img}">` : ""}<span class="pl p${v0.p}"></span>${CMP.w.has(a.id) ? '<span class="tagw">winner</span>' : CMP.f.has(a.id) ? '<span class="tagf">flop</span>' : ""}</div><div class="v">${fmt(a.views)}</div><div class="d">${esc(a.u)}${a.videos.length > 1 ? "<br>" + a.videos.length + " platforms" : ""}</div></a>`;

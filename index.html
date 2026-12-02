@@ -110,6 +110,8 @@ h1 { font-size: 21px; margin: 0; letter-spacing: -0.01em; }
 .card.onplan.ic { background: #f3eefb; }
 .legend { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); font-weight: 500; }
 .legend .sw { width: 12px; height: 12px; border-radius: 3px; background: #f3eefb; border: 1.5px solid rgba(124, 77, 214, 0.6); }
+.tsw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: 0; background: #f3eefb; border: 1.5px solid rgba(124, 77, 214, 0.6); }
+.tsw.swic { background: #fdf6e0; border-color: rgba(212, 160, 23, 0.8); } .tsw.swfresh { background: #e9f6ea; border-color: rgba(34, 139, 68, 0.55); } .tsw.swreg { background: var(--card); border-color: var(--ring); }
 .legend .swic { background: #fdf6e0; border: 1.5px solid rgba(212, 160, 23, 0.8); }
 .legend .swfresh { background: #e9f6ea; border: 1.5px solid rgba(34, 139, 68, 0.55); }
 #tl { margin: 0; }
@@ -253,6 +255,14 @@ nav.tabs a.on { background: var(--card); border-color: var(--ring); border-botto
   <span class="glabel">Min views</span>
   <input class="fin" id="viewsMin" placeholder="e.g. 1m / 500k">
   <span class="tsep"></span>
+  <span class="glabel">Type</span>
+  <span class="seg" id="tierF">
+    <button class="chip active" data-tier="all">All</button>
+    <button class="chip" data-tier="ic" title="Inner Circle: 10M+ lifetime views (gold cards)"><span class="tsw swic"></span>Inner Circle</button>
+    <button class="chip" data-tier="fresh" title="New creators, under 60 days (green cards)"><span class="tsw swfresh"></span>New</button>
+    <button class="chip" data-tier="plan" title="On the Next-30 plan (purple cards)"><span class="tsw"></span>Next-30</button>
+    <button class="chip" data-tier="regular" title="Everyone else (grey cards)"><span class="tsw swreg"></span>Regular</button></span>
+  <span class="tsep"></span>
   <button class="chip active" id="hideTerm" title="Terminated status synced from the Notion roster on every refresh">Hide terminated</button>
   <button class="chip" id="clearF" hidden>✕ Clear filters</button>
   <span class="fcount" id="fcount"></span>
@@ -286,7 +296,7 @@ let DATA = null;
 let RENDERED = [];
 let sortMode = "total";
 let countMode = "all";
-let commMin = 0, viewsMin = 0, hideTerm = true;  // terminated creators hidden by default
+let commMin = 0, viewsMin = 0, hideTerm = true, tierF = "all";  // terminated creators hidden by default
 
 function parseAmt(s) {
   s = (s || "").trim().toLowerCase().replace(/[$,\s]/g, "");
@@ -335,6 +345,10 @@ function render() {
   if (hideTerm) cards = cards.filter(c => !c.term);
   if (commMin > 0) cards = cards.filter(c => c.paid_detail && c.paid_detail.commission >= commMin);
   if (viewsMin > 0) cards = cards.filter(c => c.total >= viewsMin);
+  if (tierF === "ic") cards = cards.filter(c => c.ic);
+  else if (tierF === "fresh") cards = cards.filter(c => c.fresh);
+  else if (tierF === "plan") cards = cards.filter(c => c.plan);
+  else if (tierF === "regular") cards = cards.filter(c => !c.ic && !c.fresh && !c.plan);
   if (sortMode === "trend") cards.sort((a, b) => {
     const ta = a.prev > 1000 ? a.total / a.prev : (a.total > 1000 ? 9e9 : 0);
     const tb = b.prev > 1000 ? b.total / b.prev : (b.total > 1000 ? 9e9 : 0);
@@ -346,7 +360,7 @@ function render() {
     cards.sort((a, b) => { const A = sv.get(a.key), B = sv.get(b.key); return (B[0] - A[0]) || (B[1] - A[1]) || (b.total - a.total); });
   }
   RENDERED = cards;
-  const filtering = commMin > 0 || viewsMin > 0;
+  const filtering = commMin > 0 || viewsMin > 0 || tierF !== "all";
   $("#fcount").textContent = filtering ? `${cards.length} of ${DATA.cards.length} creators shown` : "";
   $("#clearF").hidden = !filtering;
   if (DATA.totals) {
@@ -688,8 +702,14 @@ $("#exportCsv").addEventListener("click", async () => {
     btn.textContent = "⬇ Export Excel"; btn.disabled = false;
   }
 });
+document.querySelectorAll("#tierF [data-tier]").forEach(b => b.addEventListener("click", () => {
+  tierF = b.dataset.tier;
+  document.querySelectorAll("#tierF [data-tier]").forEach(x => x.classList.toggle("active", x === b));
+  render();
+}));
 $("#clearF").addEventListener("click", () => {
-  commMin = viewsMin = 0;
+  commMin = viewsMin = 0; tierF = "all";
+  document.querySelectorAll("#tierF [data-tier]").forEach(x => x.classList.toggle("active", x.dataset.tier === "all"));
   $("#commMin").value = ""; $("#viewsMin").value = "";
   document.querySelectorAll("#opts .chip[data-comm]").forEach(x => x.classList.remove("active"));
   render();

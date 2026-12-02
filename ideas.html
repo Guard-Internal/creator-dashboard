@@ -143,6 +143,12 @@ label.tog { display: flex; gap: 6px; align-items: center; font: 600 12.5px syste
 @media (max-width: 760px) { .crow2 { grid-template-columns: 1fr; } }
 body.embed { padding-top: 0; } body.embed header, body.embed nav.tabs, body.embed #rangebar, body.embed #lifebar, body.embed .expall { display: none !important; }
 body.embed .cpanel { margin-top: 10px; }
+.its { padding: 12px 18px; border-bottom: 1px solid var(--grid); }
+.its h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.its table { border-collapse: collapse; font-size: 13px; width: 100%; max-width: 900px; }
+.its td { padding: 4px 14px 4px 0; border-top: 1px solid var(--grid); white-space: nowrap; } .its td.itn { font-weight: 600; white-space: normal; width: 40%; cursor: help; }
+.its td small { color: var(--muted); font-size: 11px; } .its tr.dim td { opacity: .5; }
+.itag { font: 600 10px system-ui; color: #7c4dd6; margin-top: 2px; line-height: 1.2; }
 @media (max-width: 760px) { .why .cols { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -153,7 +159,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2026-12-02 13:37</div></header>
+<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2026-12-02 17:55</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -220,7 +226,7 @@ function lifetimes() {
 }
 let CREATOR = null, CMODE = "new", CREATOR_IDEAS = null, CARD_TOTAL = null;
 function attCard(a, val, gained) {
-  const v0 = a.videos.slice().sort((x, y) => y.v - x.v)[0], img = a.videos.map(x => THUMBS[x.l]).find(Boolean);
+  const v0 = a.videos.slice().sort((x, y) => y.v - x.v)[0], img = thumbOf(a);
   return `<a class="att" href="${esc(v0.l)}" target="_blank" rel="noopener" title="${esc(a.t)}"><div class="im">${img ? `<img loading="lazy" src="data:image/jpeg;base64,${img}">` : ""}<span class="pl p${v0.p}"></span></div><div class="v">${gained ? "+" : ""}${fmt(val == null ? a.views : val)}</div><div class="d">${gained ? "posted " : ""}${esc(a.u)}</div></a>`;
 }
 // views each video gained in [start, end]: the same method as the cards page in "All videos" mode
@@ -268,6 +274,7 @@ function renderCreator() {
     if (hers.length) { byIdea.set(k, hers.sort((a, b) => val(b) - val(a))); hers.forEach(a => used.add(a.id)); }
   });
   CREATOR_IDEAS = new Set(byIdea.keys());
+  byIdea.forEach((_, k) => ensureThumbs(IDEAS.ideas[k].tf));
   const rows = [...byIdea.entries()].sort((a, b) => (T.rank.get(a[0]) || 1e9) - (T.rank.get(b[0]) || 1e9));
   const other = mine.filter(a => !used.has(a.id));
   const views = mine.reduce((s, a) => s + val(a), 0) + olderGain, onIdea = mine.filter(a => used.has(a.id));
@@ -325,6 +332,21 @@ function render() {
     const CMP = { w: new Set((idea.compared || {}).win || []), f: new Set((idea.compared || {}).flop || []) };
     const W = idea.why;
     const whyHtml = W ? `<div class="why"><h4>Why the winners win</h4><p class="verdict">${esc(W.verdict)}</p><div class="cols"><div class="w"><b>What the winners do</b><ul>${W.winners_do.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div><div class="f"><b>What the flops did differently</b><ul>${W.flops_miss.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div><div class="fix"><b>Next time:</b> ${esc(W.fix)}</div></div>` : "";
+    const IT = idea.iterations || {}, IO = idea.iter_of || {};
+    let itHtml = "";
+    if (Object.keys(IT).length) {
+      const allM = idea.members.map(id => IDEAS.attempts[id]).filter(Boolean);
+      const grp = new Map([["", []], ...Object.keys(IT).map(t => [t, []])]);
+      allM.forEach(a => { const t = IO[a.id] || ""; if (grp.has(t)) grp.get(t).push(a); });
+      const inRange = new Set(atts.map(a => a.id));
+      const rowsIt = [...grp.entries()].filter(([, l]) => l.length).map(([t, l]) => {
+        l.sort((x, y) => x.u.localeCompare(y.u));
+        const inR = l.filter(a => inRange.has(a.id)), v = inR.reduce((s2, a) => s2 + a.views, 0);
+        return { t, l, inR, v };
+      }).sort((x, y) => y.v - x.v || y.l.length - x.l.length);
+      itHtml = `<div class="its"><h4>Iterations</h4><table>${rowsIt.map(x => `<tr${x.inR.length ? "" : ' class="dim"'}><td class="itn" title="${esc(x.t ? IT[x.t].change : "The idea as first done")}">${esc(x.t ? IT[x.t].name : "Original form")}</td><td>${fmt(x.v)}<small> views</small></td><td>${x.inR.length}<small> in period · ${x.l.length} all-time</small></td><td><small>first</small> ${esc(x.l[0].creator)}, ${esc(x.l[0].u)}</td></tr>`).join("")}</table></div>`;
+    }
+    const itTag = a => { const t = IO[a.id]; return t && IT[t] ? `<div class="itag" title="${esc(IT[t].change)}">${esc(IT[t].name)}</div>` : ""; };
     const rowHtml = shown.map((r, i) => {
       const c = C[r.ci], low = rows.length >= 3 && r.best < med / 2;
       const hk = r.list[0].fp && r.list[0].fp.hook_text ? `<div class="chook">"${esc(r.list[0].fp.hook_text)}"</div>` : "";
@@ -333,8 +355,8 @@ function render() {
           <div class="bar"><i style="width:${Math.max(2, 100 * r.best / top)}%"></i></div>
           <div class="cbest">${fmt(r.best)}<small style="font:500 11px system-ui;color:var(--muted)"> best</small>${r.list.length > 1 ? ` <span style="color:var(--muted);font-weight:400">·</span> ${fmt(r.total)}<small style="font:500 11px system-ui;color:var(--muted)"> total across ${r.list.length}</small>` : ""}</div>${hk}</div>
         <div class="atts">${r.list.map(a => {
-          const v0 = a.videos.slice().sort((x, y) => y.v - x.v)[0], img = a.videos.map(x => THUMBS[x.l]).find(Boolean);
-          return `<a class="att" href="${esc(v0.l)}" target="_blank" rel="noopener" title="${esc(a.t)}"><div class="im">${img ? `<img loading="lazy" src="data:image/jpeg;base64,${img}">` : ""}<span class="pl p${v0.p}"></span>${CMP.w.has(a.id) ? '<span class="tagw">winner</span>' : CMP.f.has(a.id) ? '<span class="tagf">flop</span>' : ""}</div><div class="v">${fmt(a.views)}</div><div class="d">${esc(a.u)}${a.videos.length > 1 ? "<br>" + a.videos.length + " platforms" : ""}</div></a>`;
+          const v0 = a.videos.slice().sort((x, y) => y.v - x.v)[0], img = thumbOf(a);
+          return `<a class="att" href="${esc(v0.l)}" target="_blank" rel="noopener" title="${esc(a.t)}"><div class="im">${img ? `<img loading="lazy" src="data:image/jpeg;base64,${img}">` : ""}<span class="pl p${v0.p}"></span>${CMP.w.has(a.id) ? '<span class="tagw">winner</span>' : CMP.f.has(a.id) ? '<span class="tagf">flop</span>' : ""}</div><div class="v">${fmt(a.views)}</div><div class="d">${esc(a.u)}${a.videos.length > 1 ? "<br>" + a.videos.length + " platforms" : ""}</div>${itTag(a)}</a>`;
         }).join("")}</div></div>`;
     }).join("");
     const best = atts.slice().sort((x, y) => y.views - x.views)[0] || origin;
@@ -359,7 +381,7 @@ function render() {
         </dl></div>
         <div class="istats">${[["total", fmt(total), "views"], ["creators", rows.length, "creators"], ["attempts", atts.length, "attempts"], ["avg", fmt(atts.length ? total / atts.length : 0), "per attempt"], ["best", fmt(rows.length ? rows[0].best : 0), "best"]].map(([key, val, lab]) => `<div class="istat${key === SORTKEY ? " on" : ""}"><b>${val}</b><span>${lab}</span></div>`).join("")}</div>
         <span class="chev">▶</span></summary>
-      ${whyHtml}${rowHtml}${rows.length > 8 ? `<button class="toggle" data-k="${k}">${showAll ? "Show fewer" : "Show all " + rows.length + " creators"}</button>` : ""}
+      ${whyHtml}${itHtml}${rowHtml}${rows.length > 8 ? `<button class="toggle" data-k="${k}">${showAll ? "Show fewer" : "Show all " + rows.length + " creators"}</button>` : ""}
       <div class="nottried"><b>Not tried yet (${notTried.length}):</b> ${notTried.join(" ") || "everyone in this filter has tried it"}</div></details>`;
   }).join("");
   $("#empty").style.display = cards.length ? "none" : "block";
@@ -402,9 +424,18 @@ function initCreators() {
   if (q.get("from") && q.get("to")) { RANGE = "custom"; $("#from").value = q.get("from"); $("#to").value = q.get("to"); document.querySelectorAll("[data-r]").forEach(x => x.classList.remove("active")); }
 } $("#q").addEventListener("input", render);
 $("#list").addEventListener("click", e => { const b = e.target.closest(".toggle"); if (!b) return; const k = +b.dataset.k; OPEN.has(k) ? OPEN.delete(k) : OPEN.add(k); render(); });
-$("#list").addEventListener("toggle", e => { const d = e.target; if (!d.matches || !d.matches("details.idea")) return; const k = +d.dataset.k; d.open ? OPEN_CARDS.add(k) : OPEN_CARDS.delete(k); }, true);
+$("#list").addEventListener("toggle", e => { const d = e.target; if (!d.matches || !d.matches("details.idea")) return; const k = +d.dataset.k; d.open ? OPEN_CARDS.add(k) : OPEN_CARDS.delete(k); if (d.open) ensureThumbs(IDEAS.ideas[k].tf); }, true);
 $("#expall").addEventListener("click", () => { const ds = [...document.querySelectorAll("details.idea")]; const openAll = ds.some(d => !d.open); ds.forEach(d => d.open = openAll); $("#expall").textContent = openAll ? "Collapse all" : "Expand all"; });
-let THUMBS = {};
+let THUMBS = {}, PW = null;
+const thumbOf = a => THUMBS[a.id] || a.videos.map(x => THUMBS[x.l]).find(Boolean);
+// v2: thumbnails live in one file per idea, fetched the first time that idea is shown
+const TLOADED = new Set(); let TRENDER = null;
+function ensureThumbs(tf) {
+  if (tf == null || TLOADED.has(tf) || !PW) return;
+  TLOADED.add(tf);
+  decryptFile("ideas_t/" + tf + ".enc", PW).then(d => { Object.assign(THUMBS, d); clearTimeout(TRENDER); TRENDER = setTimeout(render, 120); })
+    .catch(() => TLOADED.delete(tf));
+}
 async function decryptFile(name, pw) {
   const buf = new Uint8Array(await (await fetch(name + "?v=" + Date.now())).arrayBuffer());
   const salt = buf.slice(0, 16), iv = buf.slice(16, 28), ct = buf.slice(28);
@@ -420,7 +451,8 @@ async function unlock(pw) {
   $("#gate").style.display = "none";
   CORE = BUNDLE.core; LIFE = lifetimes();
   $("#status").textContent = "loading ideas…";
-  try { const d = await decryptFile("ideas.enc", pw); IDEAS = d.ideas; THUMBS = d.thumbs || {}; }
+  PW = pw;
+  try { const d = await decryptFile(new URLSearchParams(location.search).get("preview") === "v2" ? "ideas_v2.enc" : "ideas.enc", pw); IDEAS = d.ideas; THUMBS = d.thumbs || {}; }
   catch (e) { $("#status").textContent = "ideas not built yet"; return true; }
   $("#status").textContent = "data as of " + BUNDLE.generated_at + " · ideas analysed " + IDEAS.start + " → " + IDEAS.end;
   initCreators();

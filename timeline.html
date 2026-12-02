@@ -153,8 +153,8 @@ body.embed .cpanel { margin-top: 10px; }
 </style>
 <style>
 .intro { font-size: 13px; color: var(--ink2); max-width: 1000px; margin: 0 0 12px; line-height: 1.5; }
-#list { display: grid; grid-template-columns: repeat(auto-fill, minmax(600px, 1fr)); gap: 14px; align-items: start; }
-.tl { background: var(--card); border: 1px solid var(--ring); border-radius: 10px; padding: 14px 16px 10px; min-width: 0; }
+#list { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.tl { background: var(--card); border: 1px solid var(--ring); border-radius: 10px; padding: 16px 20px 12px; min-width: 0; }
 .tl.g-top { background: #fdf6e0; border-color: rgba(212, 160, 23, 0.75); }
 .tl.g-new { background: #e9f6ea; border-color: rgba(34, 139, 68, 0.45); }
 .tl.g-trying { background: #f3eefb; border-color: rgba(124, 77, 214, 0.3); }
@@ -169,10 +169,10 @@ body.embed .cpanel { margin-top: 10px; }
 .tl .gnote { font-size: 12px; color: var(--ink2); margin-top: 3px; }
 .tl .big { font-size: 23px; font-weight: 700; letter-spacing: -0.01em; margin: 4px 0 0; font-variant-numeric: tabular-nums; }
 .tl .big small { font-size: 13px; font-weight: 500; color: var(--muted); }
-.tl .kp { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 6px 10px; margin: 8px 0 6px; padding: 7px 10px; background: rgba(255,255,255,.55); border-radius: 8px; }
+.tl .kp { max-width: 760px; display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 6px 10px; margin: 8px 0 6px; padding: 7px 10px; background: rgba(255,255,255,.55); border-radius: 8px; }
 .tl .kp div { display: flex; flex-direction: column; line-height: 1.2; } .tl .kp b { font: 700 14px system-ui; font-variant-numeric: tabular-nums; }
 .tl .kp span { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
-.tl svg { width: 100%; height: 170px; display: block; overflow: visible; margin-top: 4px; }
+.tl svg { width: 100%; height: 200px; display: block; overflow: visible; margin-top: 4px; }
 .tl .mk { cursor: pointer; } .tl .mk:hover circle { r: 6; }
 .pop { margin-top: 8px; background: var(--card); border: 1px solid var(--ring); border-radius: 10px; padding: 10px 14px; font-size: 13px; white-space: pre-wrap; line-height: 1.45; max-height: 320px; overflow: auto; }
 .pop .h { font-weight: 700; margin-bottom: 4px; white-space: normal; } .pop .h small { color: var(--muted); font-weight: 500; }
@@ -189,7 +189,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Timeline</h1><div id="status">loading…</div><div class="sub">build 2026-12-02 19:01</div></header>
+<header><h1>Creator Timeline</h1><div id="status">loading…</div><div class="sub">build 2026-12-02 19:21</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>New Accounts</title>
+<style>
+:root {
+  --page: #e9e9e7; --card: #f8f8f7; --card2: #efefed;
+  --ink: #101010; --ink2: #4c4b48; --muted: #8a8880;
+  --grid: #dcdbd6; --ring: rgba(16,16,16,0.09);
+  --accent: #1c5cab; --up: #0a7d0a; --up-bg: rgba(12,163,12,0.12); --down: #c43434;
+  --fb: #2a78d6; --ig: #e87ba4; --tt: #1baf7a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 0 18px 70px; }
+.wrap { max-width: 1500px; margin: 0 auto; }
+a { color: var(--accent); }
+header { padding: 26px 0 6px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+h1 { font-size: 21px; margin: 0; letter-spacing: -0.01em; }
+#status, .sub { font-size: 12px; color: var(--muted); }
+nav.tabs { display: flex; gap: 6px; margin: 10px 0 16px; border-bottom: 1px solid var(--grid); }
+nav.tabs a { font: 600 13px system-ui, sans-serif; color: var(--ink2); text-decoration: none;
+  padding: 8px 14px; border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0;
+  position: relative; top: 1px; }
+nav.tabs a:hover { color: var(--accent); }
+nav.tabs a.on { background: var(--card); border-color: var(--ring); border-bottom: 1px solid var(--card); color: var(--ink); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 16px; }
+.chip { font: 600 12.5px system-ui, sans-serif; color: var(--ink2); background: var(--card);
+  border: 1px solid var(--ring); border-radius: 999px; padding: 6px 13px; cursor: pointer; }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.chip.active { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.sep { width: 1px; height: 22px; background: var(--grid); margin: 0 4px; }
+.fld { display: flex; align-items: center; gap: 6px; font: 600 12.5px system-ui; color: var(--ink2);
+  background: var(--card); border: 1px solid var(--ring); border-radius: 999px; padding: 4px 12px; }
+.fld input, .fld select { border: none; background: transparent; font: 12.5px system-ui; color: var(--ink); outline: none; }
+label.tog { display: flex; gap: 6px; align-items: center; font: 600 12.5px system-ui; color: var(--ink2);
+  background: var(--card); border: 1px solid var(--ring); border-radius: 999px; padding: 6px 13px; cursor: pointer; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+.card { background: var(--card); border: 1px solid var(--ring); border-radius: 12px; overflow: hidden;
+  display: flex; flex-direction: column; position: relative; }
+.card a.thumb { display: block; aspect-ratio: 9 / 16; background: var(--card2); position: relative; overflow: hidden; }
+.card a.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card a.thumb .noimg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: var(--muted); font-size: 12px; text-align: center; padding: 10px; }
+.rank { position: absolute; top: 8px; left: 8px; background: rgba(16,16,16,.78); color: #fff;
+  font: 700 12px system-ui; padding: 2px 8px; border-radius: 999px; }
+.plat { position: absolute; top: 8px; right: 8px; width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid #fff; }
+.p0 { background: var(--ig); } .p1 { background: var(--fb); } .p2 { background: var(--tt); }
+.meta { padding: 9px 11px 11px; display: flex; flex-direction: column; gap: 3px; }
+.who { font: 700 13px system-ui; display: flex; justify-content: space-between; gap: 6px; }
+.who .d { font-weight: 500; color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+.nums { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.big { font: 700 16px system-ui; font-variant-numeric: tabular-nums; }
+.gain { font: 600 11.5px system-ui; color: var(--up); background: var(--up-bg); border-radius: 999px; padding: 1px 7px; }
+.cap { font-size: 11.5px; color: var(--ink2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.term { font-size: 10.5px; color: var(--down); font-weight: 600; }
+.seg { display: inline-flex; gap: 4px; }
+.note { font-size: 12px; color: var(--muted); margin: -6px 0 14px; }
+#more { display: none; margin: 22px auto 0; font: 700 13px system-ui; background: var(--ink); color: var(--card);
+  border: none; border-radius: 8px; padding: 10px 22px; cursor: pointer; }
+.empty { color: var(--muted); padding: 40px 0; text-align: center; }
+#gate { position: fixed; inset: 0; background: var(--page); display: none; align-items: center; justify-content: center; z-index: 50; }
+#gate .gbox { background: var(--card); border: 1px solid var(--ring); border-radius: 12px; padding: 28px 30px; width: 330px; }
+#gate h2 { margin: 0 0 4px; font-size: 17px; }
+#gate p { margin: 0 0 14px; color: var(--muted); font-size: 12.5px; }
+#gatePw { width: 100%; font: 14px system-ui, sans-serif; padding: 9px 12px; border: 1px solid var(--grid); border-radius: 8px; background: var(--page); color: var(--ink); }
+#gateGo { margin-top: 10px; width: 100%; font: 700 13.5px system-ui, sans-serif; background: var(--ink); color: var(--card); border: none; border-radius: 8px; padding: 10px; cursor: pointer; }
+#gateErr { color: var(--down); font-size: 12px; min-height: 16px; margin-top: 8px; }
+@media (max-width: 520px) { .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+
+.idea { background: var(--card); border: 1px solid var(--ring); border-radius: 12px; margin: 0 0 12px; overflow: hidden; }
+.idea > summary { list-style: none; cursor: pointer; padding: 14px 18px; display: grid; grid-template-columns: 1fr auto 20px; gap: 18px; align-items: start; }
+.idea > summary::-webkit-details-marker { display: none; }
+.idea > summary:hover { background: var(--card2); }
+.idea h3 { margin: 0 0 8px; font-size: 16px; line-height: 1.3; }
+.facts { display: grid; grid-template-columns: 110px 1fr; gap: 4px 12px; font-size: 13px; line-height: 1.45; max-width: 900px; }
+.facts dt { color: var(--muted); font-weight: 600; font-size: 12px; padding-top: 1px; }
+.facts dd { margin: 0; color: var(--ink2); }
+.facts dd a { color: var(--ink2); }
+.istats { display: flex; gap: 20px; }
+.istat { text-align: right; min-width: 52px; } .istat b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; }
+.istat span { font-size: 11px; color: var(--muted); }
+.istat.on b { color: var(--accent); } .istat.on span { color: var(--accent); font-weight: 700; }
+.chev { font-size: 14px; color: var(--muted); transition: transform .15s; padding-top: 2px; }
+.idea[open] .chev { transform: rotate(90deg); }
+.idea[open] > summary { border-bottom: 1px solid var(--grid); }
+.crow { display: grid; grid-template-columns: 34px 230px 1fr; gap: 14px; padding: 12px 18px; border-bottom: 1px solid var(--grid); align-items: start; }
+.crank { font: 700 13px system-ui; color: var(--muted); padding-top: 2px; }
+.cname { font: 700 13.5px system-ui; } .cname small { display: block; font-weight: 500; color: var(--muted); font-size: 11.5px; margin-top: 1px; }
+.bar { height: 6px; border-radius: 3px; background: var(--card2); margin: 6px 0 6px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--up); }
+.crow.low .bar i { background: var(--down); }
+.chook { font-size: 12px; color: var(--ink2); font-style: italic; line-height: 1.4; }
+.cbest { font: 700 15px system-ui; font-variant-numeric: tabular-nums; }
+.atts { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.att { flex: 0 0 auto; width: 92px; text-decoration: none; color: var(--ink); }
+.att .im { width: 92px; height: 140px; border-radius: 8px; background: var(--card2); overflow: hidden; position: relative; }
+.att .im img { width: 100%; height: 100%; object-fit: cover; }
+.att .im .pl { position: absolute; top: 5px; right: 5px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid #fff; }
+.att .v { font: 700 12.5px system-ui; margin-top: 4px; } .att .d { font-size: 10.5px; color: var(--muted); line-height: 1.3; }
+.nottried { padding: 12px 18px 14px; font-size: 12.5px; color: var(--ink2); background: var(--card2); }
+.nottried b { color: var(--ink); } .nottried small { color: var(--muted); }
+.toggle { font: 600 12px system-ui; color: var(--accent); cursor: pointer; padding: 10px 18px; display: block; background: none; border: none; }
+.expall { font: 600 12.5px system-ui; color: var(--accent); background: none; border: none; cursor: pointer; padding: 0; margin: -8px 0 12px; }
+@media (max-width: 760px) { .idea > summary { grid-template-columns: 1fr 20px; } .istats { grid-column: 1; } .facts { grid-template-columns: 1fr; } .crow { grid-template-columns: 26px 1fr; } .crow .atts { grid-column: 1 / -1; } }
+.tier { display: inline-block; font: 700 11px system-ui; padding: 2px 8px; border-radius: 999px; margin-top: 3px; white-space: nowrap; }
+.t100 { background: #e2e1dc; color: #3b3a36; } .t50 { background: #fbd5b5; color: #8a4510; }
+.t25 { background: #f9ddd2; color: #96432b; } .t10 { background: #f7d0d0; color: #9e2424; }
+.t1 { background: #d3e2f5; color: #1d4b86; } .t0 { background: #d8eed8; color: #276627; }
+.nottried .tier { margin: 2px 2px 2px 0; font-weight: 600; }
+.chip.lf[data-l] { border-left-width: 4px; }
+.chip.lf[data-l="1000000"] { border-left-color: #8fb3e3; } .chip.lf[data-l="10000000"] { border-left-color: #e79a9a; }
+.chip.lf[data-l="25000000"] { border-left-color: #eeb39c; } .chip.lf[data-l="50000000"] { border-left-color: #f2a66a; }
+.why { margin: 0; padding: 14px 18px; border-bottom: 1px solid var(--grid); background: #fbfaf6; }
+.why h4 { margin: 0 0 6px; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); }
+.why .verdict { font: 600 14px/1.45 system-ui; margin: 0 0 10px; max-width: 1000px; }
+.why .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 1100px; }
+.why .cols b { font-size: 12px; display: block; margin-bottom: 4px; }
+.why .cols .w b { color: var(--up); } .why .cols .f b { color: var(--down); }
+.why ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--ink2); }
+.why .fix { margin-top: 10px; font-size: 13px; background: var(--card); border: 1px solid var(--ring); border-radius: 8px; padding: 8px 12px; max-width: 1000px; }
+.why .fix b { color: var(--accent); }
+.tagw, .tagf { position: absolute; left: 5px; bottom: 5px; font: 700 9.5px system-ui; padding: 1px 6px; border-radius: 999px; color: #fff; }
+.tagw { background: var(--up); } .tagf { background: var(--down); }
+.whyflag { font: 600 10.5px system-ui; color: var(--accent); background: rgba(28,92,171,.1); border-radius: 999px; padding: 1px 7px; margin-left: 6px; vertical-align: 2px; }
+.brflag { font: 700 10.5px system-ui; color: #7c4dd6; background: rgba(124,77,214,.12); border-radius: 999px; padding: 1px 7px; margin-left: 6px; vertical-align: 2px; }
+.idea.briefed { border-left: 3px solid rgba(124,77,214,.55); }
+.idea.untried .istats b { color: var(--muted); }
+.facts dd ul { margin: 0; padding-left: 16px; }
+.none { color: var(--down); font-weight: 600; }
+.cpanel { background: var(--card); border: 1px solid var(--ring); border-radius: 12px; padding: 16px 18px; margin: 0 0 16px; }
+.cpanel h2 { margin: 0 0 4px; font-size: 18px; } .cpanel .csum { color: var(--ink2); font-size: 13px; margin: 0 0 12px; }
+.cpanel h4 { margin: 14px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.crow2 { display: grid; grid-template-columns: 260px 1fr; gap: 14px; padding: 10px 0; border-top: 1px solid var(--grid); align-items: start; }
+.crow2 .iname { font: 700 13.5px system-ui; } .crow2 .imeta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.irank { display: inline-block; font: 700 11px system-ui; background: var(--ink); color: var(--card); border-radius: 999px; padding: 1px 7px; margin-right: 6px; }
+.missing { display: flex; flex-wrap: wrap; gap: 6px; } .missing span { font-size: 12.5px; background: var(--card2); border-radius: 999px; padding: 3px 10px; }
+.missing b { font-weight: 700; margin-right: 4px; }
+@media (max-width: 760px) { .crow2 { grid-template-columns: 1fr; } }
+body.embed { padding-top: 0; } body.embed header, body.embed nav.tabs, body.embed #rangebar, body.embed #lifebar, body.embed .expall { display: none !important; }
+body.embed .cpanel { margin-top: 10px; }
+.its { padding: 12px 18px; border-bottom: 1px solid var(--grid); }
+.its h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.its table { border-collapse: collapse; font-size: 13px; width: 100%; max-width: 900px; }
+.its td { padding: 4px 14px 4px 0; border-top: 1px solid var(--grid); white-space: nowrap; } .its td.itn { font-weight: 600; white-space: normal; width: 40%; cursor: help; }
+.its td small { color: var(--muted); font-size: 11px; } .its tr.dim td { opacity: .5; }
+.itag { font: 600 10px system-ui; color: #7c4dd6; margin-top: 2px; line-height: 1.2; }
+@media (max-width: 760px) { .why .cols { grid-template-columns: 1fr; } }
+</style>
+<style>
+.na { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--card); border: 1px solid var(--ring); border-radius: 12px; overflow: hidden; }
+.na th { text-align: right; font-size: 11px; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+.na th.l, .na td.l { text-align: left; }
+.na td { text-align: right; padding: 9px 10px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.na tr.tot td { font-weight: 700; background: var(--card2); }
+.na .grp { border-left: 2px solid var(--grid); }
+.na .cname { font-weight: 700; cursor: pointer; } .na .cname small { display: block; font-weight: 500; color: var(--muted); font-size: 11px; }
+.win { font: 700 11px system-ui; padding: 2px 8px; border-radius: 999px; }
+.win.new { background: var(--up-bg); color: var(--up); } .win.old { background: var(--down-bg); color: var(--down); } .win.tie { background: var(--card2); color: var(--muted); }
+.detail td { background: #fbfaf6; text-align: left; white-space: normal; padding: 12px 14px; }
+.plat { border-collapse: collapse; font-size: 12.5px; margin: 0 0 10px; } .plat td, .plat th { padding: 4px 12px 4px 0; text-align: right; border-bottom: 1px solid var(--grid); } .plat th { font-size: 11px; color: var(--muted); } .plat td.l, .plat th.l { text-align: left; }
+.vlist { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; font-size: 12.5px; } .vlist h5 { margin: 6px 0 2px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.vlist a { color: var(--ink2); text-decoration: none; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .vlist a b { display: inline-block; min-width: 62px; color: var(--ink); }
+.intro { font-size: 13px; color: var(--ink2); max-width: 900px; margin: 0 0 14px; line-height: 1.5; }
+@media (max-width: 760px) { .vlist { grid-template-columns: 1fr; } .na { font-size: 12px; } }
+</style>
+</head>
+<body>
+<div id="gate"><div class="gbox"><h2>Guard New Accounts</h2>
+<p>Enter the team password to unlock.</p>
+<input id="gatePw" type="password" placeholder="password" autocomplete="current-password">
+<div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
+
+<div class="wrap">
+<header><h1>New Accounts</h1><div id="status">loading…</div><div class="sub">build 2026-12-02 18:22</div></header>
+<nav class="tabs">
+  <a href="./">Creator Performance</a>
+  <a href="partnership.html">Partnership Ads</a>
+  <a href="videos.html">Top Videos</a>
+  <a href="ideas.html">Idea Comparison</a>
+  <a href="#" class="on">New Accounts</a>
+</nav>
+<p class="intro">Creators who set up fresh accounts after the Nov 11 push, compared with their existing accounts over the same days. <b>Both sides only count videos posted on or after the day the creator shared the new accounts</b>, with views to date. The fair comparison is the <b>median views per video</b>: the old accounts have years of followers, so totals favour them. New accounts are pulled once a day; Facebook counts are Facebook's rounded public numbers (27K = 27,000). Click a creator for the platform split and their best videos on each side.</p>
+<table class="na" id="tbl"></table>
+<p class="intro" id="foot" style="margin-top:10px"></p>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+function fmt(n) { n = Number(n) || 0; if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + "M"; if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + "K"; return String(Math.round(n)); }
+function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+const PN = ["IG", "FB", "TT"];
+const med = a => { if (!a.length) return 0; const s = a.map(v => v.v).sort((x, y) => x - y); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const stat = l => ({ n: l.length, tot: l.reduce((s, v) => s + v.v, 0), med: med(l), best: l.reduce((m, v) => Math.max(m, v.v), 0) });
+const OPEN = new Set();
+let NA = null;
+function verdict(a, b) {
+  if (!a.n || !b.n) return '<span class="win tie">not enough yet</span>';
+  const r = a.med / Math.max(1, b.med);
+  if (r >= 1.15) return `<span class="win new">new ahead ×${r.toFixed(1)}</span>`;
+  if (r <= 0.87) return `<span class="win old">old ahead ×${(1 / Math.max(r, 0.01)).toFixed(1)}</span>`;
+  return '<span class="win tie">about even</span>';
+}
+function cells(s) { return `<td class="grp">${s.n}</td><td>${fmt(s.tot)}</td><td><b>${fmt(s.med)}</b></td><td>${fmt(s.best)}</td>`; }
+function render() {
+  const today = new Date().toISOString().slice(0, 10);
+  let rows = "", allN = [], allO = [];
+  NA.creators.forEach(c => {
+    const sn = stat(c.new), so = stat(c.old); allN = allN.concat(c.new); allO = allO.concat(c.old);
+    const days = Math.round((Date.parse(today) - Date.parse(c.started)) / 864e5);
+    rows += `<tr><td class="l"><span class="cname" data-k="${c.key}">${OPEN.has(c.key) ? "▾" : "▸"} ${esc(c.name)}<small>new: ${Object.keys(c.accounts).map(p => ({ instagram: "IG", tiktok: "TT", facebook: "FB", youtube: "YT" })[p] || p).join(" · ")}</small></span></td><td class="l">${c.started}<br><small style="color:var(--muted)">${days} days</small></td>${cells(sn)}${cells(so)}<td>${verdict(sn, so)}</td></tr>`;
+    if (OPEN.has(c.key)) {
+      const plat = [0, 1, 2].map(p => [p, stat(c.new.filter(v => v.p === p)), stat(c.old.filter(v => v.p === p))]).filter(([, a, b]) => a.n || b.n);
+      const top = (l, k) => l.slice().sort((x, y) => y.v - x.v).slice(0, k).map(v => `<a href="${esc(v.l)}" target="_blank" rel="noopener" title="${esc(v.t)}"><b>${fmt(v.v)}</b>${PN[v.p]} · ${v.u} · ${esc(v.t || "(no caption)")}</a>`).join("");
+      rows += `<tr class="detail"><td colspan="12"><table class="plat"><tr><th class="l">Platform</th><th>New videos</th><th>New median</th><th>New total</th><th>Old videos</th><th>Old median</th><th>Old total</th></tr>${plat.map(([p, a, b]) => `<tr><td class="l">${PN[p]}</td><td>${a.n}</td><td><b>${fmt(a.med)}</b></td><td>${fmt(a.tot)}</td><td>${b.n}</td><td><b>${fmt(b.med)}</b></td><td>${fmt(b.tot)}</td></tr>`).join("")}</table>
+        <div class="vlist"><div><h5>Best on the new accounts</h5>${top(c.new, 8) || "<i>nothing yet</i>"}</div><div><h5>Best on the old accounts, same days</h5>${top(c.old, 8) || "<i>nothing</i>"}</div></div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:8px">New accounts: ${Object.entries(c.accounts).map(([p, h]) => `${p} <a href="${h.startsWith("http") ? esc(h) : (p === "tiktok" ? "https://www.tiktok.com/@" : "https://www.instagram.com/") + esc(h)}" target="_blank" rel="noopener">${esc(h.startsWith("http") ? h.replace(/^https:\/\/www\.facebook\.com\//, "fb/") : "@" + h)}</a>`).join(" · ")}</div></td></tr>`;
+    }
+  });
+  const sN = stat(allN), sO = stat(allO);
+  $("#tbl").innerHTML = `<tr><th class="l">Creator</th><th class="l">Started</th><th class="grp">New videos</th><th>New views</th><th>New median</th><th>New best</th><th class="grp">Old videos</th><th>Old views</th><th>Old median</th><th>Old best</th><th>Per video</th></tr>${rows}<tr class="tot"><td class="l">All</td><td></td>${cells(sN)}${cells(sO)}<td>${verdict(sN, sO)}</td></tr>`;
+  $("#foot").textContent = "New accounts last pulled " + (NA.last_day || "not yet") + ". Medians compare a typical video on each side; a single viral video moves totals but not medians.";
+}
+document.addEventListener("click", e => { const t = e.target.closest(".cname"); if (!t) return; const k = t.dataset.k; OPEN.has(k) ? OPEN.delete(k) : OPEN.add(k); render(); });
+async function decryptFile(name, pw) {
+  const buf = new Uint8Array(await (await fetch(name + "?v=" + Date.now())).arrayBuffer());
+  const salt = buf.slice(0, 16), iv = buf.slice(16, 28), ct = buf.slice(28);
+  const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256" }, km, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+  return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("deflate"))).text());
+}
+async function unlock(pw) {
+  let B; try { B = await decryptFile("bundle.enc", pw); } catch (e) { return false; }
+  try { localStorage.setItem("gcpd_pw", pw); } catch (e) {}
+  $("#gate").style.display = "none";
+  NA = B.newacc;
+  if (!NA || !NA.creators) { $("#status").textContent = "new-account data arrives with the next refresh"; return true; }
+  $("#status").textContent = "data as of " + B.generated_at;
+  render(); return true;
+}
+async function boot() {
+  let pw = null; try { pw = localStorage.getItem("gcpd_pw"); } catch (e) {}
+  if (pw && await unlock(pw)) return;
+  $("#gate").style.display = "flex";
+  $("#gateGo").addEventListener("click", async () => { $("#gateErr").textContent = ""; if (!(await unlock($("#gatePw").value.trim()))) $("#gateErr").textContent = "wrong password"; });
+  $("#gatePw").addEventListener("keydown", e => { if (e.key === "Enter") $("#gateGo").click(); });
+}
+boot();
+</script>
+</body>
+</html>

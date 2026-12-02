@@ -159,7 +159,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2026-12-02 19:21</div></header>
+<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2026-12-02 19:34</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -454,7 +454,7 @@ async function unlock(pw) {
   CORE = BUNDLE.core; LIFE = lifetimes();
   $("#status").textContent = "loading ideas…";
   PW = pw;
-  try { const d = await decryptFile(new URLSearchParams(location.search).get("preview") === "v2" ? "ideas_v2.enc" : "ideas.enc", pw); IDEAS = d.ideas; THUMBS = d.thumbs || {}; }
+  try { const d = await decryptFile("ideas.enc", pw); IDEAS = d.ideas; THUMBS = d.thumbs || {}; }
   catch (e) { $("#status").textContent = "ideas not built yet"; return true; }
   $("#status").textContent = "data as of " + BUNDLE.generated_at + " · ideas analysed " + IDEAS.start + " → " + IDEAS.end;
   initCreators();

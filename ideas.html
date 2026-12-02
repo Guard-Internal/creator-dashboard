@@ -132,6 +132,15 @@ label.tog { display: flex; gap: 6px; align-items: center; font: 600 12.5px syste
 .idea.untried .istats b { color: var(--muted); }
 .facts dd ul { margin: 0; padding-left: 16px; }
 .none { color: var(--down); font-weight: 600; }
+.cpanel { background: var(--card); border: 1px solid var(--ring); border-radius: 12px; padding: 16px 18px; margin: 0 0 16px; }
+.cpanel h2 { margin: 0 0 4px; font-size: 18px; } .cpanel .csum { color: var(--ink2); font-size: 13px; margin: 0 0 12px; }
+.cpanel h4 { margin: 14px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.crow2 { display: grid; grid-template-columns: 260px 1fr; gap: 14px; padding: 10px 0; border-top: 1px solid var(--grid); align-items: start; }
+.crow2 .iname { font: 700 13.5px system-ui; } .crow2 .imeta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.irank { display: inline-block; font: 700 11px system-ui; background: var(--ink); color: var(--card); border-radius: 999px; padding: 1px 7px; margin-right: 6px; }
+.missing { display: flex; flex-wrap: wrap; gap: 6px; } .missing span { font-size: 12.5px; background: var(--card2); border-radius: 999px; padding: 3px 10px; }
+.missing b { font-weight: 700; margin-right: 4px; }
+@media (max-width: 760px) { .crow2 { grid-template-columns: 1fr; } }
 @media (max-width: 760px) { .why .cols { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -142,7 +151,7 @@ label.tog { display: flex; gap: 6px; align-items: center; font: 600 12.5px syste
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2026-12-02 10:03</div></header>
+<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2026-12-02 10:50</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -168,10 +177,12 @@ label.tog { display: flex; gap: 6px; align-items: center; font: 600 12.5px syste
   <button class="chip lf" data-l="50000000">50M+</button>
   <span class="sep"></span>
   <span class="fld">Sort <select id="isort"><option value="total">Views</option><option value="avg">Views per attempt</option><option value="best">Best attempt</option><option value="creators">Creators</option><option value="attempts">Attempts</option><option value="recent">Newest first posted</option><option value="introduced">Newest introduced</option></select></span>
+  <span class="fld">Creator <select id="icreator"><option value="">Everyone</option></select></span>
   <span class="fld">Show <select id="ibrief"><option value="all">All ideas</option><option value="briefed">Briefed by us</option><option value="untried">Briefed, never tried</option><option value="organic">Not briefed</option></select></span>
   <span class="fld">Search <input id="q" placeholder="idea, hook, creator" size="16"></span>
   <label class="tog"><input type="checkbox" id="active" checked> Active creators only</label>
 </div>
+<div id="cpanel"></div>
 <div class="note" id="rnote"></div>
 <button class="expall" id="expall">Expand all</button>
 <div id="list"></div>
@@ -205,7 +216,47 @@ function lifetimes() {
   CORE.videos.forEach(v => { if (!v.x) s[v.c][v.p] += v.v || 0; });
   return s.map(t => Math.max(t[0], t[1]) + t[2]);
 }
+let CREATOR = null;
+function attCard(a) {
+  const v0 = a.videos.slice().sort((x, y) => y.v - x.v)[0], img = a.videos.map(x => THUMBS[x.l]).find(Boolean);
+  return `<a class="att" href="${esc(v0.l)}" target="_blank" rel="noopener" title="${esc(a.t)}"><div class="im">${img ? `<img loading="lazy" src="data:image/jpeg;base64,${img}">` : ""}<span class="pl p${v0.p}"></span></div><div class="v">${fmt(a.views)}</div><div class="d">${esc(a.u)}</div></a>`;
+}
+function ideaTotals() {
+  // overall strength of each idea across everything analysed, used to rank ideas
+  const t = IDEAS.ideas.map((idea, k) => ({ k, total: idea.members.reduce((s, id) => s + ((IDEAS.attempts[id] || {}).views || 0), 0) }));
+  const order = t.filter(x => x.total > 0).sort((a, b) => b.total - a.total);
+  const rank = new Map(order.map((x, i) => [x.k, i + 1]));
+  return { tot: new Map(t.map(x => [x.k, x.total])), rank, n: order.length, order };
+}
+function renderCreator() {
+  const el = $("#cpanel");
+  if (CREATOR === null) { el.innerHTML = ""; return; }
+  const C = CORE.creators, ci = CREATOR, T = ideaTotals();
+  const mine = Object.values(IDEAS.attempts).filter(a => a.c === ci && a.u >= START && a.u <= END).sort((a, b) => b.views - a.views);
+  const byIdea = new Map(), used = new Set();
+  IDEAS.ideas.forEach((idea, k) => {
+    const hers = idea.members.map(id => IDEAS.attempts[id]).filter(a => a && a.c === ci && a.u >= START && a.u <= END);
+    if (hers.length) { byIdea.set(k, hers.sort((a, b) => b.views - a.views)); hers.forEach(a => used.add(a.id)); }
+  });
+  const rows = [...byIdea.entries()].sort((a, b) => (T.rank.get(a[0]) || 1e9) - (T.rank.get(b[0]) || 1e9));
+  const other = mine.filter(a => !used.has(a.id));
+  const views = mine.reduce((s, a) => s + a.views, 0), onIdea = mine.filter(a => used.has(a.id));
+  const top10 = T.order.slice(0, 10).map(x => x.k);
+  const hitTop = top10.filter(k => byIdea.has(k)).length;
+  const missing = T.order.slice(0, 15).filter(x => !byIdea.has(x.k));
+  const ideaRow = ([k, hers]) => { const idea = IDEAS.ideas[k], r = T.rank.get(k);
+    return `<div class="crow2"><div><div class="iname">${r ? `<span class="irank">#${r}</span>` : ""}${esc(idea.name)}${idea.brief ? '<span class="brflag">briefed</span>' : ""}</div>
+      <div class="imeta">idea total ${fmt(T.tot.get(k))} views across all creators · her ${hers.length} video${hers.length > 1 ? "s" : ""}: ${fmt(hers.reduce((s, a) => s + a.views, 0))}</div></div>
+      <div class="atts">${hers.map(attCard).join("")}</div></div>`; };
+  el.innerHTML = `<div class="cpanel"><h2>${esc(C[ci].name)}</h2>
+    <p class="csum">${START} → ${END}: <b>${mine.length}</b> video${mine.length === 1 ? "" : "s"}, <b>${fmt(views)}</b> views to date · <b>${onIdea.length}</b> on a tracked idea, ${other.length} not · used <b>${hitTop}</b> of the top 10 ideas (ranked by total views of everything analysed, ${T.n} ideas)</p>
+    ${rows.length ? `<h4>Ideas she used</h4>${rows.map(ideaRow).join("")}` : `<h4>Ideas she used</h4><div class="empty" style="padding:8px 0;text-align:left">None of her videos in this period match a tracked idea.</div>`}
+    ${other.length ? `<h4>Videos not on a tracked idea (${other.length})</h4><div class="atts">${other.map(attCard).join("")}</div>` : ""}
+    <h4>Top ideas she didn't use in this period</h4><div class="missing">${missing.map(x => `<span><b>#${T.rank.get(x.k)}</b>${esc(IDEAS.ideas[x.k].name)} · ${fmt(x.total)}</span>`).join("") || "she used all of the top 15"}</div>
+  </div>`;
+}
 function render() {
+  renderCreator();
   const C = CORE.creators, act = $("#active").checked, q = $("#q").value.trim().toLowerCase();
   const okCreator = ci => (!act || !C[ci].term) && LIFE[ci] >= MINLIFE && C[ci].key !== "guard_brand";
   const cards = [];
@@ -215,6 +266,7 @@ function render() {
     if (show === "briefed" && !br) return;
     if (show === "organic" && br) return;
     if (!atts.length && !br) return;
+    if (CREATOR !== null && !atts.some(a => a.c === CREATOR)) return;
     const by = new Map();
     atts.forEach(a => { if (!by.has(a.c)) by.set(a.c, []); by.get(a.c).push(a); });
     const rows = [...by.entries()].map(([ci, list]) => ({ ci, list: list.sort((a, b) => b.views - a.views), best: Math.max(...list.map(a => a.views)), total: list.reduce((s, a) => s + a.views, 0) }))
@@ -286,7 +338,16 @@ function recompute() {
 $("#rangebar").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; RANGE = b.dataset.r; document.querySelectorAll("[data-r]").forEach(x => x.classList.toggle("active", x === b)); recompute(); });
 ["#from", "#to"].forEach(s => $(s).addEventListener("change", () => { if (!$("#from").value || !$("#to").value) return; RANGE = "custom"; document.querySelectorAll("[data-r]").forEach(x => x.classList.remove("active")); recompute(); }));
 $("#lifebar").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; MINLIFE = Number(b.dataset.l); document.querySelectorAll(".lf").forEach(x => x.classList.toggle("active", x === b)); render(); });
-$("#active").addEventListener("change", render); $("#isort").addEventListener("change", render); $("#ibrief").addEventListener("change", render); $("#q").addEventListener("input", render);
+$("#active").addEventListener("change", render); $("#isort").addEventListener("change", render); $("#ibrief").addEventListener("change", render);
+$("#icreator").addEventListener("change", () => { const v = $("#icreator").value; CREATOR = v === "" ? null : +v; render(); });
+function initCreators() {
+  const has = new Set(Object.values(IDEAS.attempts).map(a => a.c));
+  const opts = CORE.creators.map((c, i) => [i, c]).filter(([i, c]) => has.has(i) && c.key !== "guard_brand").sort((a, b) => a[1].name.localeCompare(b[1].name));
+  $("#icreator").innerHTML = '<option value="">Everyone</option>' + opts.map(([i, c]) => `<option value="${i}">${esc(c.name)}</option>`).join("");
+  const q = new URLSearchParams(location.search), key = q.get("creator");
+  if (key) { const i = CORE.creators.findIndex(c => c.key === key); if (i >= 0) { CREATOR = i; $("#icreator").value = String(i); } }
+  if (q.get("from") && q.get("to")) { RANGE = "custom"; $("#from").value = q.get("from"); $("#to").value = q.get("to"); document.querySelectorAll("[data-r]").forEach(x => x.classList.remove("active")); }
+} $("#q").addEventListener("input", render);
 $("#list").addEventListener("click", e => { const b = e.target.closest(".toggle"); if (!b) return; const k = +b.dataset.k; OPEN.has(k) ? OPEN.delete(k) : OPEN.add(k); render(); });
 $("#list").addEventListener("toggle", e => { const d = e.target; if (!d.matches || !d.matches("details.idea")) return; const k = +d.dataset.k; d.open ? OPEN_CARDS.add(k) : OPEN_CARDS.delete(k); }, true);
 $("#expall").addEventListener("click", () => { const ds = [...document.querySelectorAll("details.idea")]; const openAll = ds.some(d => !d.open); ds.forEach(d => d.open = openAll); $("#expall").textContent = openAll ? "Collapse all" : "Expand all"; });
@@ -309,6 +370,7 @@ async function unlock(pw) {
   try { const d = await decryptFile("ideas.enc", pw); IDEAS = d.ideas; THUMBS = d.thumbs || {}; }
   catch (e) { $("#status").textContent = "ideas not built yet"; return true; }
   $("#status").textContent = "data as of " + BUNDLE.generated_at + " · ideas analysed " + IDEAS.start + " → " + IDEAS.end;
+  initCreators();
   recompute();
   return true;
 }

@@ -995,6 +995,7 @@ async function unlock(pw) {
   if (typeof loadEvents === "function") { loadEvents(); renderEvents(); }
   fetchSummary("last7");
   if (BUNDLE.overview) renderOverview(BUNDLE.overview);
+  if (BUNDLE.core && BUNDLE.core.snowball) { SNOW = BUNDLE.core.snowball; if (DATA) render(); }
   return true;
 }
 async function boot() {

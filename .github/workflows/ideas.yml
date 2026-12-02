@@ -38,20 +38,27 @@ jobs:
       - name: Install deps
         run: pip install --quiet requests flask cryptography pillow anthropic
 
-      - name: Restore store and ideas cache
+      - name: Restore store and idea catalog state
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           STORE_KEY: ${{ secrets.STORE_KEY }}
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
         run: |
           mkdir -p engine/data
           gh release download data --pattern store.json.enc --dir /tmp
           openssl enc -d -aes-256-cbc -pbkdf2 -pass env:STORE_KEY -in /tmp/store.json.enc -out engine/data/store.json
-          if gh release download data --pattern ideas_cache.json.enc --dir /tmp; then
-            openssl enc -d -aes-256-cbc -pbkdf2 -pass env:STORE_KEY -in /tmp/ideas_cache.json.enc -out /tmp/ideas_cache.json
-            echo "ideas cache restored"
-          else
-            echo "no ideas cache yet: seeding from the pilot"
-          fi
+          # v2 catalog state (reads, ideas, iterations, thumbnails), encrypted with the team password
+          gh release download data --pattern ideas2_state.enc --dir /tmp
+          python3 -c "
+          import os, zlib
+          from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+          from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+          from cryptography.hazmat.primitives import hashes
+          b = open('/tmp/ideas2_state.enc', 'rb').read(); s, n, ct = b[:16], b[16:28], b[28:]
+          k = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=s, iterations=250000).derive(os.environ['SITE_PASSWORD'].encode())
+          open('/tmp/ideas2_state.json', 'wb').write(zlib.decompress(AESGCM(k).decrypt(n, ct, None)))
+          "
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
 
       - name: Build ideas
         env:
@@ -74,25 +81,36 @@ jobs:
           }
           fetch
           ( while true; do sleep 150; fetch || true; done ) &
-          cd engine && python ideas_job.py /tmp/ideas_cache.json
+          cd engine && python ideas2_job.py /tmp/ideas2_state.json
 
-      - name: Save ideas cache
+      - name: Save idea catalog state
         if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          STORE_KEY: ${{ secrets.STORE_KEY }}
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
         run: |
-          # runs even if the build failed, so paid-for fingerprints are never lost
-          [ -s /tmp/ideas_cache.json ] || { echo "no cache to save"; exit 0; }
-          openssl enc -aes-256-cbc -pbkdf2 -pass env:STORE_KEY -in /tmp/ideas_cache.json -out /tmp/ideas_cache.json.enc
-          gh release upload data /tmp/ideas_cache.json.enc --clobber
+          # runs even if the build failed, so paid-for reads are never lost
+          [ -s /tmp/ideas2_state.json ] || { echo "no state to save"; exit 0; }
+          python3 -c "
+          import os, zlib
+          from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+          from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+          from cryptography.hazmat.primitives import hashes
+          raw = open('/tmp/ideas2_state.json', 'rb').read()
+          assert raw[:1] == b'{', 'state is not JSON'
+          s, n = os.urandom(16), os.urandom(12)
+          k = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=s, iterations=250000).derive(os.environ['SITE_PASSWORD'].encode())
+          open('/tmp/ideas2_state.enc', 'wb').write(s + n + AESGCM(k).encrypt(n, zlib.compress(raw, 6), None))
+          "
+          gh release upload data /tmp/ideas2_state.enc --clobber
 
       - name: Publish
         run: |
           cp engine/site/ideas.enc ./ideas.enc
+          mkdir -p ideas_t && cp engine/site/ideas_t/*.enc ideas_t/ 2>/dev/null || true
           git config user.name "dashboard-refresh"
           git config user.email "actions@users.noreply.github.com"
-          git add ideas.enc
+          git add ideas.enc ideas_t
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git commit -q -m "ideas $(date -u +%FT%TZ)"
           for i in 1 2 3; do

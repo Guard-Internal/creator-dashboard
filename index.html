@@ -202,7 +202,9 @@ nav.tabs a.on { background: var(--card); border-color: var(--ring); border-botto
     <button class="chip" data-mode="new" title="Views to date on videos POSTED within the window — the monthly report counts this way">Posted in period</button></span>
   <span class="grp"><span class="glabel">Sort</span>
     <button class="chip active" data-sort="total" id="sortViews">Views</button>
-    <button class="chip" data-sort="trend" id="sortTrend">Trend</button></span>
+    <button class="chip" data-sort="trend" id="sortTrend">Trend</button>
+    <button class="chip" data-sort="clicks" title="Social Snowball link clicks in the selected period">Link clicks</button>
+    <button class="chip" data-sort="rev" title="Social Snowball attributed revenue in the selected period">Revenue</button></span>
   <span class="grp"><span class="glabel">Min commissions</span>
     <button class="chip" data-comm="500">$500</button>
     <button class="chip" data-comm="750">$750</button>
@@ -291,6 +293,11 @@ function render() {
     const tb = b.prev > 1000 ? b.total / b.prev : (b.total > 1000 ? 9e9 : 0);
     return tb - ta;
   });
+  if (sortMode === "clicks" || sortMode === "rev") {
+    const e = DATA.end > isoDaysAgo(0) ? isoDaysAgo(0) : DATA.end, k = sortMode;
+    const sv = new Map(cards.map(c => { const x = snowFor(c.key, DATA.start, e); return [c.key, [x[k], k === "rev" ? x.clicks : x.rev]]; }));
+    cards.sort((a, b) => { const A = sv.get(a.key), B = sv.get(b.key); return (B[0] - A[0]) || (B[1] - A[1]) || (b.total - a.total); });
+  }
   RENDERED = cards;
   const filtering = commMin > 0 || viewsMin > 0 || hideTerm;
   $("#fcount").textContent = filtering ? `${cards.length} of ${DATA.cards.length} creators shown` : "";
@@ -656,9 +663,8 @@ $("#goRange").addEventListener("click", () => {
     showCustom($("#d0").value, $("#d1").value);
   }
 });
-[$("#sortViews"), $("#sortTrend")].forEach(b => b.addEventListener("click", () => {
-  $("#sortViews").classList.toggle("active", b === $("#sortViews"));
-  $("#sortTrend").classList.toggle("active", b === $("#sortTrend"));
+document.querySelectorAll("#opts [data-sort]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#opts [data-sort]").forEach(x => x.classList.toggle("active", x === b));
   sortMode = b.dataset.sort; render();
 }));
 

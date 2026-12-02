@@ -253,7 +253,7 @@ nav.tabs a.on { background: var(--card); border-color: var(--ring); border-botto
   <span class="glabel">Min views</span>
   <input class="fin" id="viewsMin" placeholder="e.g. 1m / 500k">
   <span class="tsep"></span>
-  <button class="chip" id="hideTerm" title="Terminated status synced from the Notion roster on every refresh">Hide terminated</button>
+  <button class="chip active" id="hideTerm" title="Terminated status synced from the Notion roster on every refresh">Hide terminated</button>
   <button class="chip" id="clearF" hidden>✕ Clear filters</button>
   <span class="fcount" id="fcount"></span>
   <span class="spacer"></span>
@@ -286,7 +286,7 @@ let DATA = null;
 let RENDERED = [];
 let sortMode = "total";
 let countMode = "all";
-let commMin = 0, viewsMin = 0, hideTerm = false;
+let commMin = 0, viewsMin = 0, hideTerm = true;  // terminated creators hidden by default
 
 function parseAmt(s) {
   s = (s || "").trim().toLowerCase().replace(/[$,\s]/g, "");
@@ -346,7 +346,7 @@ function render() {
     cards.sort((a, b) => { const A = sv.get(a.key), B = sv.get(b.key); return (B[0] - A[0]) || (B[1] - A[1]) || (b.total - a.total); });
   }
   RENDERED = cards;
-  const filtering = commMin > 0 || viewsMin > 0 || hideTerm;
+  const filtering = commMin > 0 || viewsMin > 0;
   $("#fcount").textContent = filtering ? `${cards.length} of ${DATA.cards.length} creators shown` : "";
   $("#clearF").hidden = !filtering;
   if (DATA.totals) {
@@ -689,9 +689,8 @@ $("#exportCsv").addEventListener("click", async () => {
   }
 });
 $("#clearF").addEventListener("click", () => {
-  commMin = viewsMin = 0; hideTerm = false;
+  commMin = viewsMin = 0;
   $("#commMin").value = ""; $("#viewsMin").value = "";
-  $("#hideTerm").classList.remove("active");
   document.querySelectorAll("#opts .chip[data-comm]").forEach(x => x.classList.remove("active"));
   render();
 });

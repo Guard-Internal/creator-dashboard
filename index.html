@@ -68,11 +68,25 @@ h1 { font-size: 21px; margin: 0; letter-spacing: -0.01em; }
 .pb { display: inline-block; font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 3px; color: #fff; }
 .pb.instagram { background: var(--ig); } .pb.facebook { background: var(--fb); } .pb.tiktok { background: var(--tt); }
 .empty { color: var(--muted); font-size: 12.5px; }
-#chips { margin: 14px 0 0; }
-#opts { margin: 8px 0 0; padding-bottom: 16px; border-bottom: 1px solid var(--grid); }
-.grp { display: inline-flex; align-items: center; gap: 5px; padding-right: 12px; margin-right: 2px; border-right: 1px solid var(--ring); }
-.grp:last-of-type { border-right: none; }
-.glabel { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-right: 3px; }
+.toolbar { background: var(--card); border: 1px solid var(--ring); border-radius: 14px; padding: 2px 16px; margin: 16px 0 8px; }
+.trow { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--grid); }
+.toolbar > .trow:first-child, #opts > .trow:first-child { }
+.toolbar > .trow:first-child { border-top: none; }
+.rlabel { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--ink2); }
+.toolbar .controls { margin: 0; gap: 6px; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; background: var(--card2); border-radius: 999px; padding: 3px; }
+.seg .chip { border: none; background: transparent; padding: 5px 11px; }
+.seg .chip:hover { color: var(--ink); background: rgba(16,16,16,0.06); }
+.seg .chip.active { background: var(--ink); color: var(--card); }
+.toolbar .chip:not(.seg .chip) { background: var(--card2); border-color: transparent; padding: 6px 12px; }
+.toolbar .chip.active:not(.seg .chip) { background: var(--ink); color: var(--card); }
+.toolbar .custom { background: var(--card2); border-color: transparent; }
+.toolbar .fin { background: var(--card2); border-color: transparent; }
+.tsep { width: 1px; height: 20px; background: var(--grid); margin: 0 6px; }
+.spacer { flex: 1; }
+.legendrow { display: flex; justify-content: flex-end; gap: 18px; margin: 0 2px 4px; flex-wrap: wrap; }
+@media (max-width: 760px) { .trow { grid-template-columns: 1fr; gap: 6px; } .tsep { display: none; } }
+.glabel { font-size: 11.5px; font-weight: 500; color: var(--muted); margin-right: 2px; }
 .fin { font: 500 12.5px system-ui, sans-serif; width: 88px; background: var(--card); border: 1px solid var(--ring);
   border-radius: 999px; padding: 3.5px 11px; color: var(--ink); }
 .fin:focus { outline: 1.5px solid var(--ink2); }
@@ -84,14 +98,14 @@ h1 { font-size: 21px; margin: 0; letter-spacing: -0.01em; }
 .card.onplan { background: #f3eefb; border-color: rgba(124, 77, 214, 0.25); }
 .card.ic { background: #fdf6e0; border-color: rgba(212, 160, 23, 0.75); box-shadow: 0 0 0 1px rgba(212, 160, 23, 0.4); }
 .card.onplan.ic { background: #f3eefb; }
-.legend { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink); font-weight: 600; }
-.legend .sw { width: 19px; height: 19px; border-radius: 5px; background: #f3eefb; border: 1.5px solid rgba(124, 77, 214, 0.6); }
+.legend { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); font-weight: 500; }
+.legend .sw { width: 12px; height: 12px; border-radius: 3px; background: #f3eefb; border: 1.5px solid rgba(124, 77, 214, 0.6); }
 .legend .swic { background: #fdf6e0; border: 1.5px solid rgba(212, 160, 23, 0.8); }
 .legend .swfresh { background: #e9f6ea; border: 1.5px solid rgba(34, 139, 68, 0.55); }
-#tl { margin: 4px 0 0; }
+#tl { margin: 0; }
 .evchip .evd { font-size: 11px; font-weight: 700; color: var(--muted); margin-left: 6px; }
 .evchip.active .evd { color: rgba(255, 255, 255, 0.7); }
-.tlhint { font-size: 11.5px; color: var(--muted); margin: 5px 0 0; }
+.tlhint { font-size: 11px; color: var(--muted); margin: 4px 0 0; }
   border-left: 1.5px solid var(--line); border-right: 1.5px solid var(--line); pointer-events: none; }
 #overview { margin: 16px 0 0; padding-bottom: 16px; border-bottom: 1px solid var(--grid); }
 .ovhead { font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 9px; }
@@ -174,51 +188,73 @@ nav.tabs a.on { background: var(--card); border-color: var(--ring); border-botto
   <a href="videos.html">Top Videos</a>
   <a href="ideas.html">Idea Comparison</a>
 </nav>
+<div class="toolbar">
+<div class="trow"><span class="rlabel">Period</span>
 <div class="controls" id="chips">
+  <span class="seg">
   <button class="chip" data-days="1">Yesterday</button>
   <button class="chip" data-day-offset="2">2 days ago</button>
   <button class="chip" data-day-offset="3">3 days ago</button>
-  <button class="chip" data-days="3">Last 3 days</button>
-  <button class="chip active" data-days="7">Last 7 days</button>
-  <button class="chip" data-days="10">Last 10 days</button>
-  <button class="chip" data-days="14">Last 14 days</button>
-  <button class="chip" data-days="21">Last 21 days</button>
-  <button class="chip" data-days="30">Last 30 days</button>
+  <button class="chip" data-days="3">3d</button>
+  <button class="chip active" data-days="7">7d</button>
+  <button class="chip" data-days="10">10d</button>
+  <button class="chip" data-days="14">14d</button>
+  <button class="chip" data-days="21">21d</button>
+  <button class="chip" data-days="30">30d</button>
   <button class="chip" data-cal="last-month">Last month</button>
+  </span>
   <button class="chip" id="todayTgl" title="also count today's views so far (partial day, updates each refresh)">+ today</button>
+  <span class="tsep"></span>
   <span class="custom">last <input type="number" id="ndays" min="1" max="120" value="5"> days
     <button id="goN">Go</button></span>
   <span class="custom"><input type="date" id="d0"> → <input type="date" id="d1">
     <button id="goRange">Go</button></span>
-</div>
-<div id="tl">
-  <div class="controls" id="evchips"><span class="glabel">Events</span>
+</div></div>
+<div class="trow" id="tl"><span class="rlabel" title="click an event = that day → now · click a second event = the range between">Events</span>
+<div>
+  <div class="controls" id="evchips">
   </div>
-  <div class="tlhint" id="tlhint">click an event = that day → now · click a second event = the range between · use the date pickers above for exact days</div>
-</div>
-<div class="controls" id="opts">
-  <span class="grp"><span class="glabel">Counting</span>
+  <div class="tlhint" id="tlhint">click an event = that day → now · click a second = the range between</div>
+</div></div>
+<div id="opts">
+<div class="trow"><span class="rlabel">View</span>
+<div class="controls">
+  <span class="glabel">Counting</span>
+  <span class="seg">
     <button class="chip active" data-mode="all" title="Views gained during the window by the whole catalog — old videos still pulling count too">All videos</button>
     <button class="chip" data-mode="new" title="Views to date on videos POSTED within the window — the monthly report counts this way">Posted in period</button></span>
-  <span class="grp"><span class="glabel">Sort</span>
+  <span class="tsep"></span>
+  <span class="glabel">Sort by</span>
+  <span class="seg">
     <button class="chip active" data-sort="total" id="sortViews">Views</button>
     <button class="chip" data-sort="trend" id="sortTrend">Trend</button>
     <button class="chip" data-sort="clicks" title="Social Snowball link clicks in the selected period">Link clicks</button>
     <button class="chip" data-sort="rev" title="Social Snowball attributed revenue in the selected period">Revenue</button></span>
-  <span class="grp"><span class="glabel">Min commissions</span>
+</div></div>
+<div class="trow"><span class="rlabel">Filter</span>
+<div class="controls">
+  <span class="glabel">Min commissions</span>
+  <span class="seg">
     <button class="chip" data-comm="500">$500</button>
     <button class="chip" data-comm="750">$750</button>
-    <button class="chip" data-comm="1000">$1,000</button>
-    <input class="fin" id="commMin" placeholder="custom $" inputmode="decimal"></span>
-  <span class="grp"><span class="glabel">Min views</span>
-    <input class="fin" id="viewsMin" placeholder="e.g. 1m / 500k"></span>
-  <span class="grp"><button class="chip" id="hideTerm" title="Terminated status synced from the Notion roster on every refresh">Hide terminated</button></span>
-  <button class="chip" id="exportCsv" title="Excel with 3 tabs: creator summary + pay breakdown, every window video with views & links, and posting-per-day matrix. Respects window, counting mode, filters and sorting.">⬇ Export Excel</button>
+    <button class="chip" data-comm="1000">$1,000</button></span>
+  <input class="fin" id="commMin" placeholder="custom $" inputmode="decimal">
+  <span class="tsep"></span>
+  <span class="glabel">Min views</span>
+  <input class="fin" id="viewsMin" placeholder="e.g. 1m / 500k">
+  <span class="tsep"></span>
+  <button class="chip" id="hideTerm" title="Terminated status synced from the Notion roster on every refresh">Hide terminated</button>
   <button class="chip" id="clearF" hidden>✕ Clear filters</button>
   <span class="fcount" id="fcount"></span>
-  <span class="legend"><span class="sw"></span> = on the Next-30 plan</span>
-  <span class="legend"><span class="sw swic"></span> = Inner Circle (10M+ views)</span>
-  <span class="legend"><span class="sw swfresh"></span> = new creator (&lt;60 days)</span>
+  <span class="spacer"></span>
+  <button class="chip" id="exportCsv" title="Excel with 3 tabs: creator summary + pay breakdown, every window video with views & links, and posting-per-day matrix. Respects window, counting mode, filters and sorting.">⬇ Export Excel</button>
+</div></div>
+</div>
+</div>
+<div class="legendrow">
+  <span class="legend"><span class="sw"></span>on the Next-30 plan</span>
+  <span class="legend"><span class="sw swic"></span>Inner Circle (10M+ views)</span>
+  <span class="legend"><span class="sw swfresh"></span>new creator (&lt;60 days)</span>
 </div>
 <div class="total-strip" id="totals"></div>
 <div class="meta" id="meta"></div>

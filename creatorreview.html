@@ -179,6 +179,7 @@ body.embed .cpanel { margin-top: 10px; }
 .good { color: var(--up); font-weight: 700; } .bad { color: var(--down); font-weight: 700; } .meh { color: #8a6400; font-weight: 700; }
 .flag { display: inline-block; font: 700 10.5px system-ui; color: var(--down); background: var(--down-bg); border-radius: 4px; padding: 1px 6px; margin: 0 3px 3px 0; white-space: nowrap; }
 .rv th .qm { display:inline-block; width:14px; height:14px; line-height:14px; border-radius:50%; background:#e4e2dc; color:#666; font-size:10px; text-align:center; cursor:help; }
+.top5 { margin: 0 0 10px; font-size: 13px; line-height: 1.6; } .top5 small { color: var(--muted); }
 .diag { max-width: 380px; line-height: 1.4; }
 .detail td { background: #fbfaf6; cursor: default; }
 .detail .fx { margin: 0 0 8px; padding-left: 18px; } .detail .fx li { margin: 2px 0; }
@@ -205,7 +206,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 08:18</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 08:20</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -282,8 +283,17 @@ function prepIdx() {
   const linkIdx = new Map(); CORE.videos.forEach((v, i) => linkIdx.set(v.l, i));
   const plan = new Set((IDEAS.review || {}).plan_ids || []);
   const disc = ((IDEAS.review || {}).discord || []).slice().sort((a, b) => a.date.localeCompare(b.date));
-  IDX = { ideaOf, itOf, top, byC, linkIdx, plan, disc };
+  const ideaVids = []; IDEAS.ideas.forEach(idea => idea.members.forEach(m => ((IDEAS.attempts[m] || {}).videos || []).forEach(v => { const i = linkIdx.get(v.l); if (i != null) ideaVids.push([idea.id, i]); })));
+  IDX = { ideaOf, itOf, top, byC, linkIdx, plan, disc, ideaVids };
   return IDX;
+}
+// top ideas = the 5 ideas with the most views gained in the selected window, across all creators
+const TOPC = new WeakMap();
+function topFor(G) {
+  if (TOPC.has(G)) return TOPC.get(G);
+  const sum = new Map(); prepIdx().ideaVids.forEach(([id, i]) => { const g = G.get(i); if (g) sum.set(id, (sum.get(id) || 0) + g); });
+  const list = [...sum].sort((a, b) => b[1] - a[1]).slice(0, 5), r = { set: new Set(list.map(x => x[0])), list };
+  TOPC.set(G, r); return r;
 }
 function picksAt(date) { const d = prepIdx().disc.filter(x => x.date <= date); return d.length ? d[d.length - 1] : null; }
 function stats(ci, s, e, G) {
@@ -308,8 +318,9 @@ function stats(ci, s, e, G) {
   const ru = [0, 0, 0], unk = att.filter(a => a.ru == null).length; att.forEach(a => { if (a.ru != null) ru[a.ru]++; });
   const before = new Set(all.filter(a => a.u < s).map(a => (X.ideaOf[a.id] || {}).id).filter(Boolean));
   const ideasUsed = new Set(att.map(a => (X.ideaOf[a.id] || {}).id).filter(Boolean));
-  const onTop = att.filter(a => X.top.has((X.ideaOf[a.id] || {}).id)).length;
-  const iter = att.filter(a => X.top.has((X.ideaOf[a.id] || {}).id) && X.itOf[a.id]).length;
+  const TOP = topFor(G).set;
+  const onTop = att.filter(a => TOP.has((X.ideaOf[a.id] || {}).id)).length;
+  const iter = att.filter(a => TOP.has((X.ideaOf[a.id] || {}).id) && X.itOf[a.id]).length;
   const pk = picksAt(e), pickSet = new Set(pk ? pk.ids : []);
   const onPick = att.filter(a => pickSet.has((X.ideaOf[a.id] || {}).id)).length;
   const start = c.start || (IDEAS.starts || {})[c.key];
@@ -363,8 +374,8 @@ function tile(a) {
   return `<a class="tile" href="${esc(v0.l)}" target="_blank" rel="noopener" title="${esc((a.pk ? "Parker: " + a.pk + "\n\n" : "") + (a.t || ""))}"><div class="im">${img ? `<img loading="lazy" src="data:image/jpeg;base64,${img}">` : ""}${tag}</div><b>${fmt(a.views)}</b><div class="d">${a.u}</div><div class="i">${esc(idea ? idea.name : "no tracked idea")}${itn ? " · " + esc(itn) : ""}</div></a>`;
 }
 function table() {
-  const R = rows(), N = Math.max(1, dayDiff(START, END) + 1);
-  let h = `<table class="rv"><tr><th>#</th><th>Creator</th><th>Views</th><th title="Days in the period with at least one new Guard video. The same video on IG, FB and TikTok counts once.">Posting daily? <span class="qm">?</span></th><th title="Each video\'s frames are compared with all of the creator\'s earlier videos. Fresh = new footage. Reused clips = old shots cut into a new video. Repost = the same video posted again.">New content or reposts? <span class="qm">?</span></th><th title="Top ideas = the 20 ideas with the most views across all creators in Idea Comparison. Iteration = a variation of one of those ideas. New to them = an idea this creator had never posted before this period.">Using top ideas? <span class="qm">?</span></th><th title="How many videos use the ideas the team posted in Discord most recently.">Using Discord picks? <span class="qm">?</span></th><th title="For creators who started in the last 5 months: how many of their first 30 videos used one of the 8 ideas in the 30-video plan.">Following the 30-video plan? <span class="qm">?</span></th><th title="Batching = more than one video on the same day. Missing platforms = video not on every platform they post to. Month-end dump = half the videos in the last 3 days of a month. No proven ideas = no top idea and no Discord pick in the period.">Red flags <span class="qm">?</span></th><th title="Written daily by Claude from Parker\'s breakdown of every new video plus the numbers in this row.">What they\'re doing (Parker) <span class="qm">?</span></th></tr>`;
+  const R = rows(), N = Math.max(1, dayDiff(START, END) + 1), T5 = topFor(gainVals(START, END)).list;
+  let h = `<div class="top5"><b>Top 5 ideas ${START.slice(5)} → ${END.slice(5)}:</b> ${T5.map(([id, v], k) => `${k + 1}. ${esc((IDEAS.ideas.find(i => i.id === id) || {}).name || id)} <small>(${fmt(v)})</small>`).join(" · ")}</div><table class="rv"><tr><th>#</th><th>Creator</th><th>Views</th><th title="Days in the period with at least one new Guard video. The same video on IG, FB and TikTok counts once.">Posting daily? <span class="qm">?</span></th><th title="Each video\'s frames are compared with all of the creator\'s earlier videos. Fresh = new footage. Reused clips = old shots cut into a new video. Repost = the same video posted again.">New content or reposts? <span class="qm">?</span></th><th title="Top ideas = the 5 ideas with the most views across all creators in the selected period (listed above the table). Iteration = a variation of one of those ideas. New to them = an idea this creator had never posted before this period.">Using top ideas? <span class="qm">?</span></th><th title="How many videos use the ideas the team posted in Discord most recently.">Using Discord picks? <span class="qm">?</span></th><th title="For creators who started in the last 5 months: how many of their first 30 videos used one of the 8 ideas in the 30-video plan.">Following the 30-video plan? <span class="qm">?</span></th><th title="Batching = more than one video on the same day. Missing platforms = video not on every platform they post to. Month-end dump = half the videos in the last 3 days of a month. No proven ideas = no top idea and no Discord pick in the period.">Red flags <span class="qm">?</span></th><th title="Written daily by Claude from Parker\'s breakdown of every new video plus the numbers in this row.">What they\'re doing (Parker) <span class="qm">?</span></th></tr>`;
   R.forEach((r, i) => {
     const n = r.att.length, cpd = r.days / N, nv = r.vids;
     const fl = flags(r);
@@ -374,7 +385,7 @@ function table() {
       <td class="num"><b class="big">${fmt(r.views)}</b><small>gained in period</small></td>
       <td class="num"><b class="${cls(cpd, 0.8, 0.4)}">${r.days} of ${N} days</b><small>${nv} video${nv === 1 ? "" : "s"}${r.days ? ` · on every platform ${r.fullDays} of ${r.days} days` : ""}</small></td>
       <td class="num">${n ? (n - r.unk ? `<b class="${cls(r.ru[0] / (n - r.unk), 0.85, 0.5)}">${r.ru[0]} of ${n - r.unk} fresh</b><small>${r.ru[1]} reused old clips · ${r.ru[2]} straight reposts${r.unk ? ` · ${r.unk} not checked yet` : ""}</small>` : "<small>filled by the next daily run</small>") : "<small>no videos</small>"}</td>
-      <td class="num">${n ? `<b class="${cls(r.onTop / n, 0.5, 0.2)}">${r.onTop} of ${n} videos</b><small>on a top-20 idea · ${r.iter} were iterations · ${r.ideasUsed} different idea${r.ideasUsed === 1 ? "" : "s"}, ${r.newIdeas} new to them</small>` : ""}</td>
+      <td class="num">${n ? `<b class="${cls(r.onTop / n, 0.5, 0.2)}">${r.onTop} of ${n} videos</b><small>on a top-5 idea · ${r.iter} were iterations · ${r.ideasUsed} different idea${r.ideasUsed === 1 ? "" : "s"}, ${r.newIdeas} new to them</small>` : ""}</td>
       <td class="num">${!n ? "" : r.pk ? `<b class="${cls(r.onPick / n, 0.4, 0.1)}">${r.onPick} of ${n} videos</b><small>use the Discord picks from ${r.pk.date}</small>` : "<small>filled by the next daily run</small>"}</td>
       <td class="num">${!showPlan ? '<small>not on the plan</small>' : !X0.plan.size ? "<small>filled by the next daily run</small>" : `<b class="${cls(r.planOn / Math.max(1, r.planDone), 0.6, 0.3)}">${r.planOn} of ${r.planDone} videos</b><small>on plan ideas (first 30 since they started${r.planDone < 30 ? `, ${30 - r.planDone} still to post` : ""})</small>`}</td>
       <td>${fl.map(f => `<span class="flag">${esc(f)}</span>`).join("") || '<small>none</small>'}</td>
@@ -397,7 +408,7 @@ function weeks() {
     h += `<tr><td class="l"><b>${esc(r.c.name)}</b>${r.b ? `<br><span class="gp ${r.b.bucket}">${GNAME[r.b.bucket]}</span>` : ""}</td>` + W.map(([s, e], k) => {
       const x = stats(r.ci, s, e, Gs[k]), n = x.att.length;
       if (!n && !x.views) return `<td class="c z">·</td>`;
-      return `<td class="c"><b>${fmt(x.views)}</b><small class="${cls(x.days / 7, 0.8, 0.4)}">${x.days}/7 days</small><br><small>${n ? `${Math.round(100 * x.onTop / n)}% top ideas` : "no videos"}${x.batch ? ` · <span class="bad">batch</span>` : ""}${x.ru[2] + x.ru[1] ? ` · <span class="bad">${x.ru[2] + x.ru[1]} recycled</span>` : ""}</small></td>`;
+      return `<td class="c"><b>${fmt(x.views)}</b><small class="${cls(x.days / 7, 0.8, 0.4)}">${x.days}/7 days</small><br><small>${n ? `${x.onTop} of ${n} on top-5` : "no videos"}${x.batch ? ` · <span class="bad">batch</span>` : ""}${x.ru[2] + x.ru[1] ? ` · <span class="bad">${x.ru[2] + x.ru[1]} recycled</span>` : ""}</small></td>`;
     }).join("") + `</tr>`;
   });
   return h + "</table>";

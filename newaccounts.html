@@ -152,21 +152,40 @@ body.embed .cpanel { margin-top: 10px; }
 @media (max-width: 760px) { .why .cols { grid-template-columns: 1fr; } }
 </style>
 <style>
-.na { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--card); border: 1px solid var(--ring); border-radius: 12px; overflow: hidden; }
-.na th { text-align: right; font-size: 11px; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
-.na th.l, .na td.l { text-align: left; }
-.na td { text-align: right; padding: 9px 10px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.na tr.tot td { font-weight: 700; background: var(--card2); }
-.na .grp { border-left: 2px solid var(--grid); }
-.na .cname { font-weight: 700; cursor: pointer; } .na .cname small { display: block; font-weight: 500; color: var(--muted); font-size: 11px; }
-.win { font: 700 11px system-ui; padding: 2px 8px; border-radius: 999px; }
-.win.new { background: var(--up-bg); color: var(--up); } .win.old { background: var(--down-bg); color: var(--down); } .win.tie { background: var(--card2); color: var(--muted); }
-.detail td { background: #fbfaf6; text-align: left; white-space: normal; padding: 12px 14px; }
-.plat { border-collapse: collapse; font-size: 12.5px; margin: 0 0 10px; } .plat td, .plat th { padding: 4px 12px 4px 0; text-align: right; border-bottom: 1px solid var(--grid); } .plat th { font-size: 11px; color: var(--muted); } .plat td.l, .plat th.l { text-align: left; }
-.vlist { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; font-size: 12.5px; } .vlist h5 { margin: 6px 0 2px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
-.vlist a { color: var(--ink2); text-decoration: none; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .vlist a b { display: inline-block; min-width: 62px; color: var(--ink); }
-.intro { font-size: 13px; color: var(--ink2); max-width: 900px; margin: 0 0 14px; line-height: 1.5; }
-@media (max-width: 760px) { .vlist { grid-template-columns: 1fr; } .na { font-size: 12px; } }
+.intro { font-size: 13px; color: var(--ink2); max-width: 980px; margin: 0 0 12px; line-height: 1.5; }
+.sumrow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 4px 0 16px; }
+.sumc { background: var(--card); border: 1px solid var(--ring); border-radius: 10px; padding: 12px 14px; }
+.sumc span { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; font-weight: 700; }
+.sumc b { display: block; font-size: 22px; margin-top: 2px; font-variant-numeric: tabular-nums; } .sumc small { color: var(--muted); font-size: 12px; }
+.na { background: var(--card); border: 1px solid var(--ring); border-radius: 10px; padding: 16px 20px; margin: 0 0 14px; }
+.na h2 { font-size: 16px; margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.na h2 small { font-size: 12px; color: var(--muted); font-weight: 500; }
+.vd { font: 700 11.5px system-ui; border-radius: 4px; padding: 2px 8px; margin-left: auto; }
+.vd.new { color: var(--up); background: var(--up-bg); } .vd.old { color: var(--down); background: var(--down-bg); } .vd.tie { color: var(--muted); background: var(--card2); }
+.grid2 { display: grid; grid-template-columns: minmax(330px, 420px) 1fr; gap: 22px; margin-top: 12px; }
+.acc { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.acc th { text-align: left; font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: 0 8px 6px 0; }
+.acc td { padding: 6px 8px 6px 0; border-top: 1px solid var(--grid); vertical-align: middle; }
+.acc td.p { font-weight: 700; width: 34px; }
+.lk { display: inline-block; text-decoration: none; color: var(--accent); background: rgba(28,92,171,.08); border-radius: 999px; padding: 2px 9px; margin: 1px 4px 1px 0; font-weight: 600; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+.lk:hover { background: rgba(28,92,171,.16); }
+.lk.new { color: var(--up); background: var(--up-bg); }
+.miss { color: var(--down); font-weight: 700; font-size: 11.5px; } .none { color: var(--muted); font-size: 11.5px; }
+.affl { margin-top: 10px; font-size: 12.5px; padding: 8px 10px; border-radius: 8px; background: var(--card2); }
+.affl b.ok { color: var(--up); } .affl b.no { color: var(--down); }
+.cmp { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.side { border-radius: 10px; padding: 10px 12px; background: var(--card2); }
+.side.newside { background: #e9f6ea; } .side h4 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.side .m { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; } .side .m small { font-size: 12px; color: var(--muted); font-weight: 500; }
+.side .s { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 6px; font-size: 12px; }
+.side .s div { display: flex; flex-direction: column; } .side .s b { font-size: 14px; } .side .s span { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.bar { height: 7px; border-radius: 4px; background: rgba(0,0,0,.07); margin-top: 8px; overflow: hidden; } .bar i { display: block; height: 100%; border-radius: 4px; }
+.vids { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; font-size: 12.5px; }
+.vids h5 { margin: 4px 0 2px; font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.vids a { color: var(--ink2); text-decoration: none; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 0; }
+.vids a:hover { color: var(--accent); } .vids a b { display: inline-block; min-width: 54px; color: var(--ink); }
+.more { font: 600 12px system-ui; color: var(--accent); background: none; border: none; cursor: pointer; padding: 8px 0 0; }
+@media (max-width: 860px) { .grid2, .vids, .cmp { grid-template-columns: 1fr; } .sumrow { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
 <body>
@@ -176,7 +195,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>New Accounts</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 07:55</div></header>
+<header><h1>New Accounts</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 08:04</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -186,47 +205,86 @@ body.embed .cpanel { margin-top: 10px; }
   <a href="timeline.html">Timeline</a>
   <a href="creatorreview.html">Creator Review</a>
 </nav>
-<p class="intro">Creators who set up fresh accounts after the Nov 11 push, compared with their existing accounts over the same days. <b>Both sides only count videos posted on or after the day the creator shared the new accounts</b>, with views to date. The fair comparison is the <b>median views per video</b>: the old accounts have years of followers, so totals favour them. New accounts are pulled once a day; Facebook counts are Facebook's rounded public numbers (27K = 27,000). Click a creator for the platform split and their best videos on each side.</p>
-<table class="na" id="tbl"></table>
-<p class="intro" id="foot" style="margin-top:10px"></p>
+<p class="intro">Creators who set up fresh accounts after your Nov 11 Inner Circle message. Each card compares <b>videos posted in the selected period</b> on their <b>new</b> accounts with videos posted in the same days on their <b>old</b> ones, with views to date. Judge by the <b>median views per video</b>: the old accounts have years of followers, so totals always favour them. Click any account to open it.</p>
+<div class="controls" id="rangebar">
+  <button class="chip active" data-r="since">Since they started</button>
+  <button class="chip" data-r="last7">Last 7 days</button>
+  <button class="chip" data-r="last14">Last 14 days</button>
+  <button class="chip" data-r="last30">Last 30 days</button>
+  <span class="fld">From <input type="date" id="from"></span>
+  <span class="fld">To <input type="date" id="to"></span>
+</div>
+<div class="sumrow" id="sum"></div>
+<div id="list"></div>
+<p class="intro" id="foot"></p>
 </div>
 <script>
 const $ = s => document.querySelector(s);
 function fmt(n) { n = Number(n) || 0; if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + "M"; if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + "K"; return String(Math.round(n)); }
 function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
-const PN = ["IG", "FB", "TT"];
-const med = a => { if (!a.length) return 0; const s = a.map(v => v.v).sort((x, y) => x - y); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
-const stat = l => ({ n: l.length, tot: l.reduce((s, v) => s + v.v, 0), med: med(l), best: l.reduce((m, v) => Math.max(m, v.v), 0) });
-const OPEN = new Set();
-let NA = null;
+function isoAdd(d, n) { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+function todayIso() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }
+const PL = [["instagram", "IG", 0], ["tiktok", "TT", 2], ["facebook", "FB", 1], ["youtube", "YT", -1]], PN = { 0: "IG", 1: "FB", 2: "TT" };
+const med = a => { if (!a.length) return 0; const s = a.map(v => v.v).sort((x, y) => x - y), m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const stat = l => ({ n: l.length, tot: l.reduce((s, v) => s + v.v, 0), med: med(l), best: l.slice().sort((a, b) => b.v - a.v)[0] });
+let NA = null, RANGE = "since", OPEN = new Set();
+function range(c) {
+  if (RANGE === "since") return [c.started, todayIso()];
+  if (RANGE === "custom") return [$("#from").value, $("#to").value];
+  const n = { last7: 7, last14: 14, last30: 30 }[RANGE]; return [isoAdd(todayIso(), -n), todayIso()];
+}
 function verdict(a, b) {
-  if (!a.n || !b.n) return '<span class="win tie">not enough yet</span>';
+  if (a.n < 3 || b.n < 3) return '<span class="vd tie">not enough videos yet</span>';
   const r = a.med / Math.max(1, b.med);
-  if (r >= 1.15) return `<span class="win new">new ahead ×${r.toFixed(1)}</span>`;
-  if (r <= 0.87) return `<span class="win old">old ahead ×${(1 / Math.max(r, 0.01)).toFixed(1)}</span>`;
-  return '<span class="win tie">about even</span>';
+  if (r >= 1.15) return `<span class="vd new">new accounts ahead · ${r.toFixed(1)}× per video</span>`;
+  if (r <= 0.87) return `<span class="vd old">old accounts ahead · ${(1 / Math.max(r, 0.01)).toFixed(1)}× per video</span>`;
+  return '<span class="vd tie">about even</span>';
 }
-function cells(s) { return `<td class="grp">${s.n}</td><td>${fmt(s.tot)}</td><td><b>${fmt(s.med)}</b></td><td>${fmt(s.best)}</td>`; }
+const url = (p, h) => h.startsWith("http") ? h : p === "tiktok" ? "https://www.tiktok.com/@" + h : p === "youtube" ? "https://www.youtube.com/@" + h : "https://www.instagram.com/" + h;
+const label = (p, h) => h.startsWith("http") ? (h.match(/\/people\/([^/]+)/) || h.match(/facebook\.com\/([^/?]+)/) || [, "page"])[1].replace(/-/g, " ") : "@" + h;
+function accRows(c) {
+  return PL.map(([p, ab]) => {
+    const olds = (c.old_links[p] || []).map(x => `<a class="lk" href="${esc(x.url || url(p, x.u))}" target="_blank" rel="noopener">${esc(x.u ? "@" + x.u : label(p, x.url))}</a>`).join("");
+    const nw = c.accounts[p];
+    if (!olds && !nw) return "";
+    return `<tr><td class="p">${ab}</td><td>${olds || '<span class="none">none</span>'}</td><td>${nw ? `<a class="lk new" href="${esc(url(p, nw))}" target="_blank" rel="noopener">${esc(label(p, nw))}</a>` : (olds ? '<span class="miss">not set up</span>' : '<span class="none">none</span>')}</td></tr>`;
+  }).join("");
+}
+function side(title, s, mx, isNew) {
+  return `<div class="side${isNew ? " newside" : ""}"><h4>${title}</h4><div class="m">${fmt(s.med)} <small>median views / video</small></div>
+    <div class="bar"><i style="width:${Math.max(2, 100 * s.med / Math.max(1, mx))}%;background:${isNew ? "var(--up)" : "#8a8880"}"></i></div>
+    <div class="s"><div><b>${s.n}</b><span>videos</span></div><div><b>${fmt(s.tot)}</b><span>total views</span></div><div><b>${s.best ? `<a href="${esc(s.best.l)}" target="_blank" rel="noopener" style="color:inherit">${fmt(s.best.v)}</a>` : "–"}</b><span>best video</span></div></div></div>`;
+}
 function render() {
-  const today = new Date().toISOString().slice(0, 10);
-  let rows = "", allN = [], allO = [];
+  let AN = [], AO = [], cards = "";
   NA.creators.forEach(c => {
-    const sn = stat(c.new), so = stat(c.old); allN = allN.concat(c.new); allO = allO.concat(c.old);
-    const days = Math.round((Date.parse(today) - Date.parse(c.started)) / 864e5);
-    rows += `<tr><td class="l"><span class="cname" data-k="${c.key}">${OPEN.has(c.key) ? "▾" : "▸"} ${esc(c.name)}<small>new: ${Object.keys(c.accounts).map(p => ({ instagram: "IG", tiktok: "TT", facebook: "FB", youtube: "YT" })[p] || p).join(" · ")}</small></span></td><td class="l">${c.started}<br><small style="color:var(--muted)">${days} days</small></td>${cells(sn)}${cells(so)}<td>${verdict(sn, so)}</td></tr>`;
-    if (OPEN.has(c.key)) {
-      const plat = [0, 1, 2].map(p => [p, stat(c.new.filter(v => v.p === p)), stat(c.old.filter(v => v.p === p))]).filter(([, a, b]) => a.n || b.n);
-      const top = (l, k) => l.slice().sort((x, y) => y.v - x.v).slice(0, k).map(v => `<a href="${esc(v.l)}" target="_blank" rel="noopener" title="${esc(v.t)}"><b>${fmt(v.v)}</b>${PN[v.p]} · ${v.u} · ${esc(v.t || "(no caption)")}</a>`).join("");
-      rows += `<tr class="detail"><td colspan="12"><table class="plat"><tr><th class="l">Platform</th><th>New videos</th><th>New median</th><th>New total</th><th>Old videos</th><th>Old median</th><th>Old total</th></tr>${plat.map(([p, a, b]) => `<tr><td class="l">${PN[p]}</td><td>${a.n}</td><td><b>${fmt(a.med)}</b></td><td>${fmt(a.tot)}</td><td>${b.n}</td><td><b>${fmt(b.med)}</b></td><td>${fmt(b.tot)}</td></tr>`).join("")}</table>
-        <div class="vlist"><div><h5>Best on the new accounts</h5>${top(c.new, 8) || "<i>nothing yet</i>"}</div><div><h5>Best on the old accounts, same days</h5>${top(c.old, 8) || "<i>nothing</i>"}</div></div>
-        <div style="font-size:11.5px;color:var(--muted);margin-top:8px">New accounts: ${Object.entries(c.accounts).map(([p, h]) => `${p} <a href="${h.startsWith("http") ? esc(h) : (p === "tiktok" ? "https://www.tiktok.com/@" : "https://www.instagram.com/") + esc(h)}" target="_blank" rel="noopener">${esc(h.startsWith("http") ? h.replace(/^https:\/\/www\.facebook\.com\//, "fb/") : "@" + h)}</a>`).join(" · ")}</div></td></tr>`;
-    }
+    const [s, e] = range(c), from = s < c.started ? c.started : s;
+    const nw = c.new.filter(v => v.u >= from && v.u <= e), od = c.old.filter(v => v.u >= from && v.u <= e);
+    AN = AN.concat(nw); AO = AO.concat(od);
+    const sn = stat(nw), so = stat(od), mx = Math.max(sn.med, so.med);
+    const days = Math.round((Date.parse(todayIso()) - Date.parse(c.started)) / 864e5);
+    const aff = (c.affiliates || []);
+    const affHtml = aff.length ? aff.map(a => `<b class="ok">Own affiliate link for the new accounts</b> · ${fmt(a.clicks)} clicks · $${Math.round(a.revenue).toLocaleString()} revenue · ${a.orders} orders${a.through ? ` <span class="none">(through ${a.through})</span>` : ""}`).join("<br>")
+      : `<b class="no">No separate affiliate link</b> · new accounts use their old link, so their sales can't be told apart`;
+    const missing = PL.filter(([p]) => (c.old_links[p] || []).length && !c.accounts[p]).map(([, ab]) => ab);
+    const top = (l, k) => l.slice().sort((a, b) => b.v - a.v).slice(0, k).map(v => `<a href="${esc(v.l)}" target="_blank" rel="noopener" title="${esc(v.t)}"><b>${fmt(v.v)}</b>${PN[v.p] || ""} · ${v.u} · ${esc(v.t || "(no caption)")}</a>`).join("");
+    cards += `<div class="na"><h2>${esc(c.name)} <small>new accounts since ${c.started} · day ${days}${missing.length ? ` · <span class="miss">no new ${missing.join(", ")}</span>` : ""}</small>${verdict(sn, so)}</h2>
+      <div class="grid2"><div><table class="acc"><tr><th></th><th>Old account</th><th>New account</th></tr>${accRows(c)}</table><div class="affl">${affHtml}</div></div>
+      <div><div class="cmp">${side("New accounts", sn, mx, true)}${side("Old accounts, same days", so, mx, false)}</div>
+      ${OPEN.has(c.key) ? `<div class="vids"><div><h5>Best on the new accounts</h5>${top(nw, 8) || '<span class="none">nothing in this period</span>'}</div><div><h5>Best on the old accounts</h5>${top(od, 8) || '<span class="none">nothing in this period</span>'}</div></div>` : ""}
+      <button class="more" data-k="${c.key}">${OPEN.has(c.key) ? "Hide videos" : "Show their best videos"}</button></div></div></div>`;
   });
-  const sN = stat(allN), sO = stat(allO);
-  $("#tbl").innerHTML = `<tr><th class="l">Creator</th><th class="l">Started</th><th class="grp">New videos</th><th>New views</th><th>New median</th><th>New best</th><th class="grp">Old videos</th><th>Old views</th><th>Old median</th><th>Old best</th><th>Per video</th></tr>${rows}<tr class="tot"><td class="l">All</td><td></td>${cells(sN)}${cells(sO)}<td>${verdict(sN, sO)}</td></tr>`;
-  $("#foot").textContent = "New accounts last pulled " + (NA.last_day || "not yet") + ". Medians compare a typical video on each side; a single viral video moves totals but not medians.";
+  const sN = stat(AN), sO = stat(AO);
+  $("#sum").innerHTML = `<div class="sumc"><span>Creators with new accounts</span><b>${NA.creators.length}</b><small>${NA.creators.filter(c => (c.affiliates || []).length).length} with their own affiliate link</small></div>
+    <div class="sumc"><span>New accounts · median / video</span><b style="color:var(--up)">${fmt(sN.med)}</b><small>${sN.n} videos · ${fmt(sN.tot)} views</small></div>
+    <div class="sumc"><span>Old accounts · median / video</span><b>${fmt(sO.med)}</b><small>${sO.n} videos · ${fmt(sO.tot)} views</small></div>
+    <div class="sumc"><span>Overall</span><b style="font-size:16px;margin-top:6px">${verdict(sN, sO)}</b></div>`;
+  $("#list").innerHTML = cards;
+  $("#foot").textContent = "New accounts pulled once a day (last " + (NA.last_day || "not yet") + "). Old-account videos come from the main dashboard's tracking. A creator's new account that Shortimize also tracks is counted on the new side.";
 }
-document.addEventListener("click", e => { const t = e.target.closest(".cname"); if (!t) return; const k = t.dataset.k; OPEN.has(k) ? OPEN.delete(k) : OPEN.add(k); render(); });
+$("#rangebar").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; RANGE = b.dataset.r; document.querySelectorAll("[data-r]").forEach(x => x.classList.toggle("active", x === b)); render(); });
+["#from", "#to"].forEach(s => $(s).addEventListener("change", () => { if (!$("#from").value || !$("#to").value) return; RANGE = "custom"; document.querySelectorAll("[data-r]").forEach(x => x.classList.remove("active")); render(); }));
+document.addEventListener("click", e => { const b = e.target.closest(".more"); if (!b) return; const k = b.dataset.k; OPEN.has(k) ? OPEN.delete(k) : OPEN.add(k); render(); });
 async function decryptFile(name, pw) {
   const buf = new Uint8Array(await (await fetch(name + "?v=" + Date.now())).arrayBuffer());
   const salt = buf.slice(0, 16), iv = buf.slice(16, 28), ct = buf.slice(28);
@@ -241,6 +299,7 @@ async function unlock(pw) {
   $("#gate").style.display = "none";
   NA = B.newacc;
   if (!NA || !NA.creators) { $("#status").textContent = "new-account data arrives with the next refresh"; return true; }
+  NA.creators.forEach(c => { c.old_links = c.old_links || {}; });
   $("#status").textContent = "data as of " + B.generated_at;
   render(); return true;
 }

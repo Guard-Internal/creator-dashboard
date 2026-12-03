@@ -156,12 +156,19 @@ body.embed .cpanel { margin-top: 10px; }
 .rv { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card); border: 1px solid var(--ring); border-radius: 10px; font-size: 12.5px; }
 .rv th { text-align: left; font-size: 10.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding: 9px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; position: sticky; top: 0; background: var(--card); z-index: 2; }
 .rv td { padding: 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
-.rv tr.row { cursor: pointer; } .rv tr.row:hover td { background: var(--card2); }
+.rv tr.row { cursor: pointer; }
+.rv tr.g-top td { background: #fdf6e0; } .rv tr.g-new td { background: #e9f6ea; } .rv tr.g-trying td { background: #f3eefb; }
+.rv tr.g-cut td { background: #fbefee; } .rv tr.g-stopped td { background: #f1f0ec; }
+.rv tr.row:hover td { filter: brightness(.97); }
+.rv tr.row td:first-child { border-left: 4px solid transparent; }
+.rv tr.g-top td:first-child { border-left-color: rgba(212,160,23,.85); } .rv tr.g-new td:first-child { border-left-color: rgba(34,139,68,.6); }
+.rv tr.g-trying td:first-child { border-left-color: rgba(124,77,214,.55); } .rv tr.g-cut td:first-child { border-left-color: rgba(196,52,52,.6); }
+.rv tr.g-stopped td:first-child { border-left-color: #a5a5a0; }
 .rv .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rv b.big { font-size: 15px; display: block; }
 .rv small { color: var(--muted); font-size: 11px; display: block; line-height: 1.35; }
 .rv .name { font-weight: 700; font-size: 13.5px; }
-.gp { font: 700 10.5px system-ui; border-radius: 4px; padding: 1.5px 6px; display: inline-block; margin-top: 3px; }
+.gp { font: 700 10.5px system-ui; border-radius: 4px; padding: 1.5px 6px; display: inline-block; margin-top: 3px; white-space: nowrap; }
 .gp.top { color: #8a6400; background: rgba(212,160,23,.18); } .gp.new { color: var(--up); background: var(--up-bg); }
 .gp.trying { color: #6a3fc4; background: rgba(124,77,214,.14); } .gp.cut { color: var(--down); background: var(--down-bg); } .gp.stopped { color: var(--ink2); background: var(--card2); }
 .st { font: 700 11px system-ui; border-radius: 4px; padding: 2px 7px; white-space: nowrap; }
@@ -196,7 +203,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 07:55</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 08:04</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -220,7 +227,7 @@ body.embed .cpanel { margin-top: 10px; }
   <span class="fld">View <select id="view"><option value="table">Table</option><option value="weeks">Week by week</option></select></span>
   <span class="fld">Group <select id="grp"><option value="">Everyone</option><option value="top">Top performers</option><option value="trying">Trying but missing things</option><option value="new">New creators</option><option value="cut">Should be cut</option><option value="stopped">Stopped posting</option></select></span>
   <span class="fld">Diagnosis <select id="dg"><option value="">Any</option><option value="working">Working</option><option value="trying_wrong">Trying, wrong things</option><option value="not_trying">Not trying</option><option value="coasting">Coasting</option><option value="learning">Learning</option><option value="stopped">Stopped</option></select></span>
-  <span class="fld">Sort <select id="sort"><option value="views">Views</option><option value="days">Posting days</option><option value="fresh">Fresh footage</option><option value="top">On top ideas</option></select></span>
+  <span class="fld">Sort <select id="sort"><option value="views">Views</option><option value="group">Group (top → cut)</option><option value="days">Posting days</option><option value="fresh">Fresh footage</option><option value="top">On top ideas</option></select></span>
   <span class="fld">Search <input id="q" placeholder="creator" size="12"></span>
   <label class="tog"><input type="checkbox" id="hideterm" checked> Hide terminated</label>
 </div>
@@ -339,7 +346,8 @@ function rows() {
     R.push(r);
   });
   const sk = $("#sort").value;
-  R.sort((a, b) => sk === "days" ? b.days - a.days || b.views - a.views : sk === "fresh" ? (b.ru[0] / Math.max(1, b.att.length)) - (a.ru[0] / Math.max(1, a.att.length)) : sk === "top" ? b.onTop - a.onTop : b.views - a.views);
+  const GO = { top: 0, new: 1, trying: 2, cut: 3, stopped: 4 }, go = r => r.b ? GO[r.b.bucket] : 5;
+  R.sort((a, b) => sk === "group" ? go(a) - go(b) || b.views - a.views : sk === "days" ? b.days - a.days || b.views - a.views : sk === "fresh" ? (b.ru[0] / Math.max(1, b.att.length)) - (a.ru[0] / Math.max(1, a.att.length)) : sk === "top" ? b.onTop - a.onTop : b.views - a.views);
   return R;
 }
 function tile(a) {
@@ -355,7 +363,7 @@ function table() {
     const n = r.att.length, cpd = r.days / N, nv = r.vids;
     const fl = flags(r);
     const showPlan = r.start && dayDiff(r.start, END) <= 150;
-    h += `<tr class="row" data-ci="${r.ci}"><td class="num" style="color:var(--muted)">${i + 1}</td>
+    h += `<tr class="row${r.b ? " g-" + r.b.bucket : ""}" data-ci="${r.ci}"><td class="num" style="color:var(--muted)">${i + 1}</td>
       <td><div class="name">${esc(r.c.name)}</div>${r.b ? `<span class="gp ${r.b.bucket}">${GNAME[r.b.bucket]}</span>` : ""}${r.c.term ? '<small style="color:var(--down)">terminated</small>' : ""}</td>
       <td class="num"><b class="big">${fmt(r.views)}</b><small>gained in period</small></td>
       <td class="num"><b class="${cls(cpd, 0.8, 0.4)}">${r.days}/${N}</b><small>${nv} video${nv === 1 ? "" : "s"}${r.days ? ` · ${r.fullDays}/${r.days} days on all platforms` : ""}</small></td>

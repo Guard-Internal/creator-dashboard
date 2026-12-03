@@ -203,7 +203,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 08:04</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 08:08</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -213,7 +213,7 @@ body.embed .cpanel { margin-top: 10px; }
   <a href="timeline.html">Timeline</a>
   <a href="#" class="on">Creator Review</a>
 </nav>
-<p class="intro">Is each creator actually trying, and if so, what are they getting wrong? <b>Posting</b> = days with a new Guard video out of the days in the period (a video on IG, FB and TikTok counts once). <b>Footage</b> compares every video's frames with the creator's earlier videos: <b>repost</b> = the same video again, <b>reused clips</b> = old shots edited into a "new" video. <b>Ideas</b> = how many videos use a top-20 idea from Idea Comparison, the latest Discord picks, or (for newer creators) the 30-video plan. <b>Diagnosis</b> is written daily by Claude from these numbers plus Parker's clip-by-clip breakdown of every new video. Click a row for the fixes and the videos.</p>
+<p class="intro">Is each creator actually trying, and if so, what are they getting wrong? <b>Posting daily?</b> = days with a new Guard video out of the days in the period (a video on IG, FB and TikTok counts once). <b>New content or reposts?</b> compares each video's frames with the creator's earlier videos: <b>repost</b> = the same video again, <b>reused clips</b> = old shots edited into a "new" video. <b>Using top ideas?</b> = share of videos on a top-20 idea from Idea Comparison, plus how many are iterations and how many ideas are new to them. <b>Using Discord picks?</b> = share of videos on the ideas from the latest team post in Discord. <b>Following the 30-video plan?</b> = how many of a newer creator's first 30 videos used the plan's ideas. <b>Red flags</b> = batching, reposts, missing platforms, off-brand videos, month-end dumps, no proven ideas. <b>What they're doing</b> is written daily by Claude from Parker's breakdown of every new video plus the numbers above. Click a row for the fixes and the videos.</p>
 <div class="controls" id="rangebar">
   <button class="chip active" data-r="last7">Last 7 days</button>
   <button class="chip" data-r="last14">Last 14 days</button>
@@ -358,23 +358,24 @@ function tile(a) {
 }
 function table() {
   const R = rows(), N = Math.max(1, dayDiff(START, END) + 1);
-  let h = `<table class="rv"><tr><th>#</th><th>Creator</th><th>Views</th><th>Posting</th><th>Footage</th><th>Ideas</th><th class="hide-s">Advice</th><th>Red flags</th><th>Diagnosis</th></tr>`;
+  let h = `<table class="rv"><tr><th>#</th><th>Creator</th><th>Views</th><th>Posting daily?</th><th>New content or reposts?</th><th>Using top ideas?</th><th>Using Discord picks?</th><th>Following the 30-video plan?</th><th>Red flags</th><th>What they\'re doing (Parker)</th></tr>`;
   R.forEach((r, i) => {
     const n = r.att.length, cpd = r.days / N, nv = r.vids;
     const fl = flags(r);
-    const showPlan = r.start && dayDiff(r.start, END) <= 150;
+    const showPlan = r.start && dayDiff(r.start, END) <= 150, X0 = prepIdx();
     h += `<tr class="row${r.b ? " g-" + r.b.bucket : ""}" data-ci="${r.ci}"><td class="num" style="color:var(--muted)">${i + 1}</td>
       <td><div class="name">${esc(r.c.name)}</div>${r.b ? `<span class="gp ${r.b.bucket}">${GNAME[r.b.bucket]}</span>` : ""}${r.c.term ? '<small style="color:var(--down)">terminated</small>' : ""}</td>
       <td class="num"><b class="big">${fmt(r.views)}</b><small>gained in period</small></td>
       <td class="num"><b class="${cls(cpd, 0.8, 0.4)}">${r.days}/${N}</b><small>${nv} video${nv === 1 ? "" : "s"}${r.days ? ` · ${r.fullDays}/${r.days} days on all platforms` : ""}</small></td>
-      <td class="num">${n ? (n - r.unk ? `<b class="${cls(r.ru[0] / (n - r.unk), 0.85, 0.5)}">${pc(r.ru[0], n - r.unk)} fresh</b><small>${pc(r.ru[1], n - r.unk)} reused clips · ${pc(r.ru[2], n - r.unk)} reposts${r.unk ? ` · ${r.unk} not checked yet` : ""}</small>` : "<small>checked with the next daily run</small>") : "<small>no videos</small>"}</td>
+      <td class="num">${n ? (n - r.unk ? `<b class="${cls(r.ru[0] / (n - r.unk), 0.85, 0.5)}">${pc(r.ru[0], n - r.unk)} fresh</b><small>${pc(r.ru[1], n - r.unk)} reused clips · ${pc(r.ru[2], n - r.unk)} reposts${r.unk ? ` · ${r.unk} not checked yet` : ""}</small>` : "<small>filled by the next daily run</small>") : "<small>no videos</small>"}</td>
       <td class="num">${n ? `<b class="${cls(r.onTop / n, 0.5, 0.2)}">${pc(r.onTop, n)} top ideas</b><small>${r.ideasUsed} idea${r.ideasUsed === 1 ? "" : "s"} · ${r.newIdeas} new to them · ${pc(r.iter, n)} iterations</small>` : ""}</td>
-      <td class="num hide-s">${r.pk && n ? `<b>${pc(r.onPick, n)}</b><small>on Discord picks (${r.pk.date})</small>` : ""}${showPlan ? `<small>plan: ${r.planDone}/30 done, ${r.planOn} on plan ideas</small>` : ""}<small>${r.lastAdv ? `Slack advice ${dayDiff(r.lastAdv, todayIso())}d ago` : "no Slack advice yet"}</small></td>
+      <td class="num">${!n ? "" : r.pk ? `<b class="${cls(r.onPick / n, 0.4, 0.1)}">${pc(r.onPick, n)}</b><small>of videos use the ${r.pk.date} picks</small>` : "<small>filled by the next daily run</small>"}</td>
+      <td class="num">${!showPlan ? '<small>not on the plan</small>' : !X0.plan.size ? "<small>filled by the next daily run</small>" : `<b class="${cls(r.planOn / Math.max(1, r.planDone), 0.6, 0.3)}">${r.planOn}/${r.planDone}</b><small>of first ${r.planDone} videos on plan ideas</small>`}</td>
       <td>${fl.map(f => `<span class="flag">${esc(f)}</span>`).join("") || '<small>none</small>'}</td>
-      <td class="diag">${r.d ? `<span class="st ${r.d.status}">${SNAME[r.d.status]}</span><div style="margin-top:4px">${esc(r.d.headline)}</div>` : '<small>no diagnosis yet</small>'}</td></tr>`;
+      <td class="diag">${r.d ? `<span class="st ${r.d.status}">${SNAME[r.d.status]}</span><div style="margin-top:4px">${esc(r.d.headline)}</div>` : '<small>filled by the next daily run</small>'}</td></tr>`;
     if (OPEN.has(r.ci)) {
       r.att.forEach(a => { const idea = prepIdx().ideaOf[a.id]; if (idea) ensureThumbs(idea.tf); });
-      h += `<tr class="detail"><td></td><td colspan="8">${r.d ? `<b>What to tell them</b><ul class="fx">${r.d.fixes.map(f => `<li>${esc(f)}</li>`).join("")}</ul><small style="margin-bottom:8px">Based on: ${esc(r.d.evidence)} · diagnosis as of ${esc(r.d.as_of || "")} for the last 7 days</small>` : ""}
+      h += `<tr class="detail"><td></td><td colspan="9">${r.d ? `<b>What to tell them</b><ul class="fx">${r.d.fixes.map(f => `<li>${esc(f)}</li>`).join("")}</ul><small style="margin-bottom:8px">Based on: ${esc(r.d.evidence)} · diagnosis as of ${esc(r.d.as_of || "")} for the last 7 days</small>` : ""}
         <div class="tiles">${r.att.slice().sort((a, b) => b.u.localeCompare(a.u)).map(tile).join("") || "<small>No videos in this period.</small>"}</div>
         ${r.pk ? `<div class="pkline"><b>Latest Discord picks (${r.pk.date}):</b> ${esc(r.pk.ids.map(id => (IDEAS.ideas.find(i => i.id === id) || {}).name || id).join(", "))}</div>` : ""}</td></tr>`;
     }

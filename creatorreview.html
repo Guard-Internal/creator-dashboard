@@ -178,6 +178,8 @@ body.embed .cpanel { margin-top: 10px; }
 .st.working { color: var(--up); background: var(--up-bg); } .st.trying_wrong { color: #6a3fc4; background: rgba(124,77,214,.14); }
 .st.not_trying { color: var(--down); background: var(--down-bg); } .st.coasting { color: #8a4510; background: #fbd5b5; }
 .st.learning { color: #1d4b86; background: #d3e2f5; } .st.stopped { color: var(--ink2); background: var(--card2); }
+.st.r1 { color: var(--up); background: var(--up-bg); } .st.r2 { color: #8a4510; background: #fbd5b5; }
+.st.r3 { color: #6a3fc4; background: rgba(124,77,214,.14); } .st.r0 { color: var(--ink2); background: var(--card2); }
 .good { color: var(--up); font-weight: 700; } .bad { color: var(--down); font-weight: 700; } .meh { color: #8a6400; font-weight: 700; }
 .flag { display: inline-block; font: 700 10.5px system-ui; color: var(--down); background: var(--down-bg); border-radius: 4px; padding: 1px 6px; margin: 0 3px 3px 0; white-space: nowrap; }
 .rv th .qm { display:inline-block; width:14px; height:14px; line-height:14px; border-radius:50%; background:#e4e2dc; color:#666; font-size:10px; text-align:center; cursor:help; }
@@ -212,7 +214,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 09:36</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 09:37</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -240,7 +242,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div class="controls">
   <span class="fld">View <select id="view"><option value="table">Table</option><option value="weeks">Week by week</option></select></span>
   <span class="fld">Group <select id="grp"><option value="">Everyone</option><option value="alarm">⚠ Top performers not performing</option><option value="top">Top performers</option><option value="trying">Trying but missing things</option><option value="new">New creators</option><option value="cut">Should be cut</option><option value="stopped">Stopped posting</option></select></span>
-  <span class="fld">Diagnosis <select id="dg"><option value="">Any</option><option value="working">Working</option><option value="trying_wrong">Trying, wrong things</option><option value="not_trying">Not trying</option><option value="coasting">Coasting</option><option value="learning">Learning</option><option value="stopped">Stopped</option></select></span>
+  <span class="fld">What to do <select id="dg"><option value="">Any</option><option value="r1">1 · New ideas from us</option><option value="r2">2 · Show what's working</option><option value="r3">3 · Untested ideas</option><option value="r0">Not a top creator yet</option></select></span>
   <span class="fld">Sort <select id="sort"><option value="views">Views</option><option value="group">Group (top → cut)</option><option value="days">Posting days</option><option value="fresh">Fresh footage</option><option value="top">On top ideas</option><option value="best30">Best 30 days</option></select></span>
   <span class="fld">Search <input id="q" placeholder="creator" size="12"></span>
   <label class="tog"><input type="checkbox" id="hideterm" checked> Hide terminated</label>
@@ -257,6 +259,17 @@ const dayDiff = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(
 let CORE = null, IDEAS = null, BK = {}, ADV = {}, RANGE = "last7", START, END, PW = null, THUMBS = {}, OPEN = new Set();
 const GNAME = { top: "Top performer", trying: "Trying but missing things", new: "New creator", cut: "Should be cut", stopped: "Stopped posting" };
 const SDESC = { working: "Good views this week, fresh videos, on proven ideas.", trying_wrong: "Posts most days with new footage, but the ideas or the execution are off.", not_trying: "Reposts, reused clips, batch posting or few posting days.", coasting: "A proven creator who has gone quiet or stopped testing anything new.", learning: "New creator, still inside the first 30 videos.", stopped: "No Guard videos this week." };
+const RULE = {
+  r1: ["1 · New ideas from us", "Top creator, performing: give them brand new ideas made by us."],
+  r2: ["2 · Show what's working", "Top creator, not performing, not using winning ideas: show them what's performing and tell them to post what's working for others."],
+  r3: ["3 · Untested ideas", "Top creator, not performing, already using winning ideas: give them brand new ideas they haven't tested before."],
+  r0: ["Not a top creator yet", "Never had a 5M+ 30-day stretch, so none of the three rules applies yet."] };
+function rule(r) {
+  if (r.pk30.best < PROVEN) return "r0";
+  if (r.now30 >= PROVEN) return "r1";
+  const n = r.att.length;
+  return n && r.onTop / n >= 1 / 3 ? "r3" : "r2";
+}
 const SNAME = { working: "Working", trying_wrong: "Trying, wrong things", not_trying: "Not trying", coasting: "Coasting", learning: "Learning", stopped: "Stopped" };
 function presetRange(r) {
   const t = todayIso(), y = isoAdd(t, -1);
@@ -381,8 +394,9 @@ function rows() {
     if ($("#hideterm").checked && c.term) return;
     if (q && !c.name.toLowerCase().includes(q)) return;
     const b = BK[c.key]; if (g && g !== "alarm" && (!b || b.bucket !== g)) return;
-    const d = D[c.key]; if (dg && (!d || d.status !== dg)) return;
-    const r = stats(ci, START, END, G); r.d = d; r.b = b; r.al = alarm(c); r.pk30 = peak30(c.key); r.now30 = last30(c.key, END);
+    const d = D[c.key];
+    const r = stats(ci, START, END, G); r.d = d; r.b = b; r.al = alarm(c); r.pk30 = peak30(c.key); r.now30 = last30(c.key, END); r.rule = rule(r);
+    if (dg && r.rule !== dg) return;
     if (g === "alarm" && !r.al) return;
     if (!r.att.length && !r.views && !b && !d) return;
     R.push(r);
@@ -401,7 +415,7 @@ function tile(a) {
 function table() {
   const OD = (IDEAS.review || {}).on_discord;
   const R = rows(), N = Math.max(1, dayDiff(START, END) + 1), T5 = topFor(gainVals(START, END)).list;
-  let h = `<div class="top5"><b>Top 5 ideas ${START.slice(5)} → ${END.slice(5)}:</b> ${T5.map(([id, v], k) => `${k + 1}. ${esc((IDEAS.ideas.find(i => i.id === id) || {}).name || id)} <small>(${fmt(v)})</small>`).join(" · ")}</div><table class="rv"><tr><th>#</th><th>Creator</th><th>Views</th><th title="Days in the period with at least one new Guard video. The same video on IG, FB and TikTok counts once.">Posting daily? <span class="qm">?</span></th><th title="Each video\'s frames are compared with all of the creator\'s earlier videos. Fresh = new footage. Reused clips = old shots cut into a new video. Repost = the same video posted again.">New content or reposts? <span class="qm">?</span></th><th title="Top ideas = the 5 ideas with the most views across all creators in the selected period (listed above the table). Iteration = a variation of one of those ideas. New to them = an idea this creator had never posted before this period.">Using top ideas? <span class="qm">?</span></th><th title="How many videos use the ideas the team posted in Discord most recently.">Using Discord picks? <span class="qm">?</span></th><th title="Whether the creator is a member of the Guard Discord server, checked with every daily run.">On Discord? <span class="qm">?</span></th><th title="For creators who started in the last 5 months: how many of their first 30 videos used one of the 8 ideas in the 30-video plan.">Following the 30-video plan? <span class="qm">?</span></th><th title="Batching = more than one video on the same day. Missing platforms = video not on every platform they post to. Month-end dump = half the videos in the last 3 days of a month. No proven ideas = no top idea and no Discord pick in the period.">Red flags <span class="qm">?</span></th><th title="Written daily by Claude from Parker\'s breakdown of every new video plus the numbers in this row.">What they\'re doing (Parker) <span class="qm">?</span></th></tr>`;
+  let h = `<div class="top5"><b>Top 5 ideas ${START.slice(5)} → ${END.slice(5)}:</b> ${T5.map(([id, v], k) => `${k + 1}. ${esc((IDEAS.ideas.find(i => i.id === id) || {}).name || id)} <small>(${fmt(v)})</small>`).join(" · ")}</div><table class="rv"><tr><th>#</th><th>Creator</th><th>Views</th><th title="Days in the period with at least one new Guard video. The same video on IG, FB and TikTok counts once.">Posting daily? <span class="qm">?</span></th><th title="Each video\'s frames are compared with all of the creator\'s earlier videos. Fresh = new footage. Reused clips = old shots cut into a new video. Repost = the same video posted again.">New content or reposts? <span class="qm">?</span></th><th title="Top ideas = the 5 ideas with the most views across all creators in the selected period (listed above the table). Iteration = a variation of one of those ideas. New to them = an idea this creator had never posted before this period.">Using top ideas? <span class="qm">?</span></th><th title="How many videos use the ideas the team posted in Discord most recently.">Using Discord picks? <span class="qm">?</span></th><th title="Whether the creator is a member of the Guard Discord server, checked with every daily run.">On Discord? <span class="qm">?</span></th><th title="For creators who started in the last 5 months: how many of their first 30 videos used one of the 8 ideas in the 30-video plan.">Following the 30-video plan? <span class="qm">?</span></th><th title="Batching = more than one video on the same day. Missing platforms = video not on every platform they post to. Month-end dump = half the videos in the last 3 days of a month. No proven ideas = no top idea and no Discord pick in the period.">Red flags <span class="qm">?</span></th><th title="Which of the three rules applies. Top creator = had a 5M+ 30-day stretch. Performing = 5M+ in the last 30 days. Using winning ideas = at least a third of their videos in the period are on a top-5 idea. Bullets: what is not working, from Parker\'s breakdown of every new video.">What to do <span class="qm">?</span></th></tr>`;
   R.forEach((r, i) => {
     const n = r.att.length, cpd = r.days / N, nv = r.vids;
     const fl = flags(r);
@@ -416,7 +430,7 @@ function table() {
       <td class="num">${!OD ? "<small>filled by the next daily run</small>" : OD[r.c.key] ? `<b class="good">Yes</b><small>${esc(OD[r.c.key].u)} · joined ${OD[r.c.key].joined}</small>` : '<b class="bad">No</b>'}</td>
       <td class="num">${!showPlan ? '<small>not on the plan</small>' : !X0.plan.size ? "<small>filled by the next daily run</small>" : `<b class="${cls(r.planOn / Math.max(1, r.planDone), 0.6, 0.3)}">${r.planOn} of ${r.planDone} videos</b><small>on plan ideas (first 30 since they started${r.planDone < 30 ? `, ${30 - r.planDone} still to post` : ""})</small>`}</td>
       <td>${fl.map(f => `<span class="flag">${esc(f)}</span>`).join("") || '<small>none</small>'}</td>
-      <td class="diag">${r.d ? `<span class="st ${r.d.status}" title="${SDESC[r.d.status] || ""}">${SNAME[r.d.status]}</span>${r.d.problems ? (r.d.problems.length ? `<ul class="pb">${r.d.problems.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : '<small>nothing wrong this week</small>') : ""}` : '<small>filled by the next daily run</small>'}</td></tr>`;
+      <td class="diag"><span class="st ${r.rule}" title="${esc(RULE[r.rule][1])}">${RULE[r.rule][0]}</span>${r.d ? (r.d.problems ? (r.d.problems.length ? `<ul class="pb">${r.d.problems.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : '<small>nothing wrong this week</small>') : "") : ""}</td></tr>`;
     if (OPEN.has(r.ci)) {
       r.att.forEach(a => { const idea = prepIdx().ideaOf[a.id]; if (idea) ensureThumbs(idea.tf); });
       h += `<tr class="detail"><td></td><td colspan="10">${r.d ? `<b>What to tell them</b><ul class="fx">${r.d.fixes.map(f => `<li>${esc(f)}</li>`).join("")}</ul><small style="margin-bottom:8px">Based on: ${esc(r.d.evidence)} · diagnosis as of ${esc(r.d.as_of || "")} for the last 7 days</small>` : ""}

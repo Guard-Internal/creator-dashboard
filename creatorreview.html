@@ -212,7 +212,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 09:34</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 09:36</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -256,6 +256,7 @@ function todayIso() { const d = new Date(); return new Date(d.getTime() - d.getT
 const dayDiff = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
 let CORE = null, IDEAS = null, BK = {}, ADV = {}, RANGE = "last7", START, END, PW = null, THUMBS = {}, OPEN = new Set();
 const GNAME = { top: "Top performer", trying: "Trying but missing things", new: "New creator", cut: "Should be cut", stopped: "Stopped posting" };
+const SDESC = { working: "Good views this week, fresh videos, on proven ideas.", trying_wrong: "Posts most days with new footage, but the ideas or the execution are off.", not_trying: "Reposts, reused clips, batch posting or few posting days.", coasting: "A proven creator who has gone quiet or stopped testing anything new.", learning: "New creator, still inside the first 30 videos.", stopped: "No Guard videos this week." };
 const SNAME = { working: "Working", trying_wrong: "Trying, wrong things", not_trying: "Not trying", coasting: "Coasting", learning: "Learning", stopped: "Stopped" };
 function presetRange(r) {
   const t = todayIso(), y = isoAdd(t, -1);
@@ -415,7 +416,7 @@ function table() {
       <td class="num">${!OD ? "<small>filled by the next daily run</small>" : OD[r.c.key] ? `<b class="good">Yes</b><small>${esc(OD[r.c.key].u)} · joined ${OD[r.c.key].joined}</small>` : '<b class="bad">No</b>'}</td>
       <td class="num">${!showPlan ? '<small>not on the plan</small>' : !X0.plan.size ? "<small>filled by the next daily run</small>" : `<b class="${cls(r.planOn / Math.max(1, r.planDone), 0.6, 0.3)}">${r.planOn} of ${r.planDone} videos</b><small>on plan ideas (first 30 since they started${r.planDone < 30 ? `, ${30 - r.planDone} still to post` : ""})</small>`}</td>
       <td>${fl.map(f => `<span class="flag">${esc(f)}</span>`).join("") || '<small>none</small>'}</td>
-      <td class="diag">${r.d ? `<span class="st ${r.d.status}">${SNAME[r.d.status]}</span>${r.d.problems ? (r.d.problems.length ? `<ul class="pb">${r.d.problems.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : '<small>nothing wrong this week</small>') : ""}` : '<small>filled by the next daily run</small>'}</td></tr>`;
+      <td class="diag">${r.d ? `<span class="st ${r.d.status}" title="${SDESC[r.d.status] || ""}">${SNAME[r.d.status]}</span>${r.d.problems ? (r.d.problems.length ? `<ul class="pb">${r.d.problems.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : '<small>nothing wrong this week</small>') : ""}` : '<small>filled by the next daily run</small>'}</td></tr>`;
     if (OPEN.has(r.ci)) {
       r.att.forEach(a => { const idea = prepIdx().ideaOf[a.id]; if (idea) ensureThumbs(idea.tf); });
       h += `<tr class="detail"><td></td><td colspan="10">${r.d ? `<b>What to tell them</b><ul class="fx">${r.d.fixes.map(f => `<li>${esc(f)}</li>`).join("")}</ul><small style="margin-bottom:8px">Based on: ${esc(r.d.evidence)} · diagnosis as of ${esc(r.d.as_of || "")} for the last 7 days</small>` : ""}

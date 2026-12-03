@@ -189,7 +189,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Timeline</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 02:39</div></header>
+<header><h1>Creator Timeline</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 07:22</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -198,7 +198,7 @@ body.embed .cpanel { margin-top: 10px; }
   <a href="newaccounts.html">New Accounts</a>
   <a href="#" class="on">Timeline</a>
 </nav>
-<p class="intro">One row per creator, starting on the day of their first post. <b>Bars</b> = videos posted that day (a video on IG, FB and TikTok counts once). <b>Line</b> = cumulative views. <b>Purple dots</b> = a message from our team in their Slack channel: click one to read exactly what we wrote. Daily view history starts on Apr 29, so creators who started earlier get their views line from that day (or switch to "views by posting day", which covers every video).</p>
+<p class="intro">One row per creator, starting on their first post after they started with Guard (start date from the roster; videos from before that are left out). <b>Bars</b> = videos posted that day (a video on IG, FB and TikTok counts once). <b>Line</b> = cumulative views. <b>Purple dots</b> = a message from our team in their Slack channel: click one to read exactly what we wrote. Daily view history starts on Apr 29, so creators who started earlier get their views line from that day (or switch to "views by posting day", which covers every video).</p>
 <div class="controls" id="ctl">
   <span class="fld">Group <select id="grp"><option value="">Everyone</option><option value="top">Top performers</option><option value="trying">Trying but missing things</option><option value="new">New creators</option><option value="cut">Should be cut</option><option value="stopped">Stopped posting</option><option value="none">Not grouped yet</option></select></span>
   <span class="fld">Line <select id="mode"><option value="gain">Views gained per day (from Apr 29)</option><option value="cohort">Views of videos posted up to that day</option></select></span>
@@ -228,7 +228,11 @@ function prep() {
   CORE.videos.forEach(v => { if (!v.x && v.u) by[v.c].push(v); });
   ROWS = C.map((c, ci) => {
     if (c.key === "guard_brand" || !by[ci].length) return null;
-    const vids = by[ci], first = vids.reduce((m, v) => v.u < m ? v.u : m, "9999");
+    // day 0 = first post on/after their Guard start (roster), so content from before they worked with us is left out
+    const from = c.start ? addDays(c.start, -3) : "0000";
+    const vids = by[ci].filter(v => v.u >= from);
+    if (!vids.length) return null;
+    const first = vids.reduce((m, v) => v.u < m ? v.u : m, "9999");
     const N = dayDiff(first, TODAY) + 1;
     const posts = new Array(N).fill(0), ig = new Array(N).fill(0), fb = new Array(N).fill(0), tt = new Array(N).fill(0);
     const seen = new Set();
@@ -276,7 +280,7 @@ function render() {
   $("#list").innerHTML = rows.map(r => { const G = BK[r.c.key], N = span ? Math.min(span, r.N) : r.N, unit = N <= 45 ? "day" : N <= 200 ? "week" : "2 weeks";
     const weeks = Math.max(1, r.N / 7);
     return `<div class="tl${G ? " g-" + G.bucket : ""}${r.c.term ? " term" : ""}" id="row${r.ci}">
-      <h2><span>${esc(r.c.name)}${G ? `<span class="gp ${G.bucket}">${GNAME[G.bucket]}</span>` : ""}</span><span class="dayb">day ${r.N - 1}</span></h2>
+      <h2><span>${esc(r.c.name)}${G ? `<span class="gp ${G.bucket}">${GNAME[G.bucket]}</span>` : ""}</span><span class="dayb">day ${r.N - 1}${r.c.start ? ` · started ${r.c.start}` : ""}</span></h2>
       ${G && G.note ? `<div class="gnote">${esc(G.note)}</div>` : ""}
       <div class="big">${fmt(r.views)} <small>views · ${r.total} videos</small></div>
       <div class="kp"><div><b>${r.first}</b><span>first post</span></div><div><b>${(r.total / weeks).toFixed(1)}</b><span>videos / week</span></div><div><b>${fmt(r.views / Math.max(1, r.total))}</b><span>views / video</span></div><div><b>${advN(r)}</b><span>${kinds === "all" ? "team msgs" : "advice msgs"}</span></div><div><b>${unit}</b><span>per bar</span></div></div>

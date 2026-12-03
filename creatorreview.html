@@ -16,7 +16,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--ink);
   font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 0 18px 70px; }
-.wrap { max-width: 1500px; margin: 0 auto; }
+.wrap { max-width: 1800px; margin: 0 auto; }
 a { color: var(--accent); }
 header { padding: 26px 0 6px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
 h1 { font-size: 21px; margin: 0; letter-spacing: -0.01em; }
@@ -154,7 +154,8 @@ body.embed .cpanel { margin-top: 10px; }
 <style>
 .intro { font-size: 13px; color: var(--ink2); max-width: 1100px; margin: 0 0 12px; line-height: 1.5; }
 .rv { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card); border: 1px solid var(--ring); border-radius: 10px; font-size: 12.5px; }
-.rv th { text-align: left; font-size: 10.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding: 9px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; position: sticky; top: 0; background: var(--card); z-index: 2; }
+.rv th { text-align: left; font-size: 10.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding: 9px 10px; border-bottom: 1px solid var(--grid); white-space: normal; vertical-align: bottom; position: sticky; top: 0; background: var(--card); z-index: 2; }
+.rv td small { white-space: normal; }
 .rv td { padding: 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
 .rv tr.row { cursor: pointer; }
 .rv tr.g-top td { background: #fdf6e0; } .rv tr.g-new td { background: #e9f6ea; } .rv tr.g-trying td { background: #f3eefb; }
@@ -204,7 +205,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 08:11</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 08:17</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -287,7 +288,7 @@ function prepIdx() {
 function picksAt(date) { const d = prepIdx().disc.filter(x => x.date <= date); return d.length ? d[d.length - 1] : null; }
 function stats(ci, s, e, G) {
   const X = prepIdx(), all = X.byC.get(ci) || [], c = CORE.creators[ci];
-  const att = all.filter(a => a.u >= s && a.u <= e);
+  let att = all.filter(a => a.u >= s && a.u <= e);
   let views = 0; CORE.videos.forEach((v, i) => { if (v.c === ci && !v.x) views += G.get(i) || 0; });
   const N = Math.max(1, dayDiff(s, e) + 1);
   // count from the raw platform posts: videos on a day = the most posted on any one platform that day
@@ -300,6 +301,10 @@ function stats(ci, s, e, G) {
   const perDay = new Map([...pd].map(([d, c]) => [d, Math.max(...c)]));
   const vids = [...perDay.values()].reduce((a, b) => a + b, 0);
   const fullDays = [...pd.values()].filter(c => [...recentPl].every(p => c[p] > 0)).length;
+  // one entry per video: cross-posts are not always joined, so per day keep only the entries on the
+  // platform with the most posts that day (the same rule as the video count in "Posting daily?")
+  const prim = new Map(); pd.forEach((c, d) => { let best = 0; [0, 2, 1].forEach(p => { if (c[p] > c[best]) best = p; }); prim.set(d, best); });
+  att = att.filter(a => a.videos.some(v => v.p === prim.get(a.u)));
   const ru = [0, 0, 0], unk = att.filter(a => a.ru == null).length; att.forEach(a => { if (a.ru != null) ru[a.ru]++; });
   const before = new Set(all.filter(a => a.u < s).map(a => (X.ideaOf[a.id] || {}).id).filter(Boolean));
   const ideasUsed = new Set(att.map(a => (X.ideaOf[a.id] || {}).id).filter(Boolean));

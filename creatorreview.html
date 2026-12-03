@@ -209,7 +209,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 08:23</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 08:26</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -356,7 +356,6 @@ function flags(r) {
   if (r.ru[2]) f.push(`${r.ru[2]} repost${r.ru[2] > 1 ? "s" : ""}`);
   if (r.ru[1]) f.push(`${r.ru[1]} reused clips`);
   if (r.days && r.fullDays < r.days * 0.7) f.push("missing platforms");
-  if (r.offb) f.push(`${r.offb} off-brand`);
   if (r.adFirst) f.push("#ad captions");
   if (r.monthEnd) f.push("month-end dump");
   if (r.att.length && r.onTop === 0 && r.onPick === 0) f.push("no proven ideas");

@@ -152,6 +152,8 @@ body.embed .cpanel { margin-top: 10px; }
 @media (max-width: 760px) { .why .cols { grid-template-columns: 1fr; } }
 </style>
 <style>
+.rules { max-width: 1100px; margin: 0 0 12px; padding: 10px 14px; background: var(--card); border: 1px solid var(--ring); border-left: 4px solid #e8590c; border-radius: 6px; font-size: 13px; line-height: 1.5; }
+.rules ol { margin: 4px 0 0; padding-left: 20px; }
 .intro { font-size: 13px; color: var(--ink2); max-width: 1100px; margin: 0 0 12px; line-height: 1.5; }
 .rv { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card); border: 1px solid var(--ring); border-radius: 10px; font-size: 12.5px; }
 .rv th { text-align: left; font-size: 10.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding: 9px 10px; border-bottom: 1px solid var(--grid); white-space: normal; vertical-align: bottom; position: sticky; top: 0; background: var(--card); z-index: 2; }
@@ -210,7 +212,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 09:22</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 09:34</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -220,6 +222,11 @@ body.embed .cpanel { margin-top: 10px; }
   <a href="timeline.html">Timeline</a>
   <a href="#" class="on">Creator Review</a>
 </nav>
+<div class="rules"><b>How to help each creator</b><ol>
+<li><b>Top creator, performing</b> → give them brand new ideas made by us.</li>
+<li><b>Top creator, not performing, not using winning ideas</b> → show them what's performing and tell them to post what's working for others.</li>
+<li><b>Top creator, not performing, using winning ideas</b> → give them brand new ideas they haven't tested before.</li>
+</ol></div>
 <p class="intro">Hover the <b>?</b> on any column to see what it counts. Click a row to see the videos and what to tell the creator.</p>
 <div class="controls" id="rangebar">
   <button class="chip active" data-r="last7">Last 7 days</button>
@@ -391,8 +398,9 @@ function tile(a) {
   return `<a class="tile" href="${esc(v0.l)}" target="_blank" rel="noopener" title="${esc((a.pk ? "Parker: " + a.pk + "\n\n" : "") + (a.t || ""))}"><div class="im">${img ? `<img loading="lazy" src="data:image/jpeg;base64,${img}">` : ""}${tag}</div><b>${fmt(a.views)}</b><div class="d">${a.u}</div><div class="i">${esc(idea ? idea.name : "no tracked idea")}${itn ? " · " + esc(itn) : ""}</div></a>`;
 }
 function table() {
+  const OD = (IDEAS.review || {}).on_discord;
   const R = rows(), N = Math.max(1, dayDiff(START, END) + 1), T5 = topFor(gainVals(START, END)).list;
-  let h = `<div class="top5"><b>Top 5 ideas ${START.slice(5)} → ${END.slice(5)}:</b> ${T5.map(([id, v], k) => `${k + 1}. ${esc((IDEAS.ideas.find(i => i.id === id) || {}).name || id)} <small>(${fmt(v)})</small>`).join(" · ")}</div><table class="rv"><tr><th>#</th><th>Creator</th><th>Views</th><th title="Days in the period with at least one new Guard video. The same video on IG, FB and TikTok counts once.">Posting daily? <span class="qm">?</span></th><th title="Each video\'s frames are compared with all of the creator\'s earlier videos. Fresh = new footage. Reused clips = old shots cut into a new video. Repost = the same video posted again.">New content or reposts? <span class="qm">?</span></th><th title="Top ideas = the 5 ideas with the most views across all creators in the selected period (listed above the table). Iteration = a variation of one of those ideas. New to them = an idea this creator had never posted before this period.">Using top ideas? <span class="qm">?</span></th><th title="How many videos use the ideas the team posted in Discord most recently.">Using Discord picks? <span class="qm">?</span></th><th title="For creators who started in the last 5 months: how many of their first 30 videos used one of the 8 ideas in the 30-video plan.">Following the 30-video plan? <span class="qm">?</span></th><th title="Batching = more than one video on the same day. Missing platforms = video not on every platform they post to. Month-end dump = half the videos in the last 3 days of a month. No proven ideas = no top idea and no Discord pick in the period.">Red flags <span class="qm">?</span></th><th title="Written daily by Claude from Parker\'s breakdown of every new video plus the numbers in this row.">What they\'re doing (Parker) <span class="qm">?</span></th></tr>`;
+  let h = `<div class="top5"><b>Top 5 ideas ${START.slice(5)} → ${END.slice(5)}:</b> ${T5.map(([id, v], k) => `${k + 1}. ${esc((IDEAS.ideas.find(i => i.id === id) || {}).name || id)} <small>(${fmt(v)})</small>`).join(" · ")}</div><table class="rv"><tr><th>#</th><th>Creator</th><th>Views</th><th title="Days in the period with at least one new Guard video. The same video on IG, FB and TikTok counts once.">Posting daily? <span class="qm">?</span></th><th title="Each video\'s frames are compared with all of the creator\'s earlier videos. Fresh = new footage. Reused clips = old shots cut into a new video. Repost = the same video posted again.">New content or reposts? <span class="qm">?</span></th><th title="Top ideas = the 5 ideas with the most views across all creators in the selected period (listed above the table). Iteration = a variation of one of those ideas. New to them = an idea this creator had never posted before this period.">Using top ideas? <span class="qm">?</span></th><th title="How many videos use the ideas the team posted in Discord most recently.">Using Discord picks? <span class="qm">?</span></th><th title="Whether the creator is a member of the Guard Discord server, checked with every daily run.">On Discord? <span class="qm">?</span></th><th title="For creators who started in the last 5 months: how many of their first 30 videos used one of the 8 ideas in the 30-video plan.">Following the 30-video plan? <span class="qm">?</span></th><th title="Batching = more than one video on the same day. Missing platforms = video not on every platform they post to. Month-end dump = half the videos in the last 3 days of a month. No proven ideas = no top idea and no Discord pick in the period.">Red flags <span class="qm">?</span></th><th title="Written daily by Claude from Parker\'s breakdown of every new video plus the numbers in this row.">What they\'re doing (Parker) <span class="qm">?</span></th></tr>`;
   R.forEach((r, i) => {
     const n = r.att.length, cpd = r.days / N, nv = r.vids;
     const fl = flags(r);
@@ -404,12 +412,13 @@ function table() {
       <td class="num">${n ? (n - r.unk ? `<b class="${cls(r.ru[0] / (n - r.unk), 0.85, 0.5)}">${r.ru[0]} of ${n - r.unk} fresh</b><small>${r.ru[1]} reused old clips · ${r.ru[2]} straight reposts${r.unk ? ` · ${r.unk} not checked yet` : ""}</small>` : "<small>filled by the next daily run</small>") : "<small>no videos</small>"}</td>
       <td class="num">${n ? `<b class="${cls(r.onTop / n, 0.5, 0.2)}">${r.onTop} of ${n} videos</b><small>on a top-5 idea · ${r.iter} were iterations · ${r.ideasUsed} different idea${r.ideasUsed === 1 ? "" : "s"}, ${r.newIdeas} new to them</small>` : ""}</td>
       <td class="num">${!n ? "" : r.pk ? `<b class="${cls(r.onPick / n, 0.4, 0.1)}">${r.onPick} of ${n} videos</b><small>use the Discord picks from ${r.pk.date}</small>` : "<small>filled by the next daily run</small>"}</td>
+      <td class="num">${!OD ? "<small>filled by the next daily run</small>" : OD[r.c.key] ? `<b class="good">Yes</b><small>${esc(OD[r.c.key].u)} · joined ${OD[r.c.key].joined}</small>` : '<b class="bad">No</b>'}</td>
       <td class="num">${!showPlan ? '<small>not on the plan</small>' : !X0.plan.size ? "<small>filled by the next daily run</small>" : `<b class="${cls(r.planOn / Math.max(1, r.planDone), 0.6, 0.3)}">${r.planOn} of ${r.planDone} videos</b><small>on plan ideas (first 30 since they started${r.planDone < 30 ? `, ${30 - r.planDone} still to post` : ""})</small>`}</td>
       <td>${fl.map(f => `<span class="flag">${esc(f)}</span>`).join("") || '<small>none</small>'}</td>
       <td class="diag">${r.d ? `<span class="st ${r.d.status}">${SNAME[r.d.status]}</span>${r.d.problems ? (r.d.problems.length ? `<ul class="pb">${r.d.problems.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : '<small>nothing wrong this week</small>') : ""}` : '<small>filled by the next daily run</small>'}</td></tr>`;
     if (OPEN.has(r.ci)) {
       r.att.forEach(a => { const idea = prepIdx().ideaOf[a.id]; if (idea) ensureThumbs(idea.tf); });
-      h += `<tr class="detail"><td></td><td colspan="9">${r.d ? `<b>What to tell them</b><ul class="fx">${r.d.fixes.map(f => `<li>${esc(f)}</li>`).join("")}</ul><small style="margin-bottom:8px">Based on: ${esc(r.d.evidence)} · diagnosis as of ${esc(r.d.as_of || "")} for the last 7 days</small>` : ""}
+      h += `<tr class="detail"><td></td><td colspan="10">${r.d ? `<b>What to tell them</b><ul class="fx">${r.d.fixes.map(f => `<li>${esc(f)}</li>`).join("")}</ul><small style="margin-bottom:8px">Based on: ${esc(r.d.evidence)} · diagnosis as of ${esc(r.d.as_of || "")} for the last 7 days</small>` : ""}
         <div class="tiles">${r.att.slice().sort((a, b) => b.u.localeCompare(a.u)).map(tile).join("") || "<small>No videos in this period.</small>"}</div>
         ${r.pk ? `<div class="pkline"><b>Latest Discord picks (${r.pk.date}):</b> ${esc(r.pk.ids.map(id => (IDEAS.ideas.find(i => i.id === id) || {}).name || id).join(", "))}</div>` : ""}</td></tr>`;
     }

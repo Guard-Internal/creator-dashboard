@@ -216,7 +216,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 10:03</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 13:28</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -330,11 +330,16 @@ function prepIdx() {
   const linkIdx = new Map(); CORE.videos.forEach((v, i) => linkIdx.set(v.l, i));
   const plan = new Set((IDEAS.review || {}).plan_ids || []);
   const disc = ((IDEAS.review || {}).discord || []).slice().sort((a, b) => a.date.localeCompare(b.date));
-  const ideaVids = []; IDEAS.ideas.forEach(idea => idea.members.forEach(m => ((IDEAS.attempts[m] || {}).videos || []).forEach(v => { const i = linkIdx.get(v.l); if (i != null) ideaVids.push([idea.id, i]); })));
+  const ideaVids = []; IDEAS.ideas.forEach(idea => idea.members.forEach(m => ((IDEAS.attempts[m] || {}).videos || []).forEach(v => { const i = linkIdx.get(v.l); if (i != null) ideaVids.push([idea.id + "|" + ((idea.iter_of || {})[m] || ""), i]); })));
   IDX = { ideaOf, itOf, top, byC, linkIdx, plan, disc, ideaVids };
   return IDX;
 }
-// top ideas = the 5 ideas with the most views gained in the selected window, across all creators
+// top ideas = the 5 idea variations (idea + iteration) with the most views gained in the selected window, across all creators
+function topName(key) {
+  const [id, it] = key.split("|"), idea = IDEAS.ideas.find(i => i.id === id) || {};
+  const t = it && (idea.iterations || {})[it]; const tn = t && (typeof t === "string" ? t : t.name);
+  return (idea.name || id) + (tn ? ": " + tn : "");
+}
 const TOPC = new WeakMap();
 function topFor(G) {
   if (TOPC.has(G)) return TOPC.get(G);
@@ -379,8 +384,9 @@ function stats(ci, s, e, G) {
   const before = new Set(all.filter(a => a.u < s).map(a => (X.ideaOf[a.id] || {}).id).filter(Boolean));
   const ideasUsed = new Set(att.map(a => (X.ideaOf[a.id] || {}).id).filter(Boolean));
   const TOP = topFor(G).set;
-  const onTop = att.filter(a => TOP.has((X.ideaOf[a.id] || {}).id)).length;
-  const iter = att.filter(a => TOP.has((X.ideaOf[a.id] || {}).id) && X.itOf[a.id]).length;
+  const tk = a => { const i = X.ideaOf[a.id]; return i ? i.id + "|" + (X.itOf[a.id] || "") : ""; };
+  const onTop = att.filter(a => TOP.has(tk(a))).length;
+  const iter = att.filter(a => TOP.has(tk(a)) && X.itOf[a.id]).length;
   const pk = picksAt(e), pickSet = new Set(pk ? pk.ids : []);
   const onPick = att.filter(a => pickSet.has((X.ideaOf[a.id] || {}).id)).length;
   const start = c.start || (IDEAS.starts || {})[c.key];
@@ -439,7 +445,7 @@ function tile(a) {
 function table() {
   const OD = (IDEAS.review || {}).on_discord;
   const R = rows(), N = Math.max(1, dayDiff(START, END) + 1), T5 = topFor(gainVals(START, END)).list;
-  let h = `<div class="top5"><b>Top 5 ideas ${START.slice(5)} → ${END.slice(5)}:</b> ${T5.map(([id, v], k) => `${k + 1}. ${esc((IDEAS.ideas.find(i => i.id === id) || {}).name || id)} <small>(${fmt(v)})</small>`).join(" · ")}</div><table class="rv"><tr><th>#</th><th>Creator</th><th>Views</th><th title="Days in the period with at least one new Guard video. The same video on IG, FB and TikTok counts once.">Posting daily? <span class="qm">?</span></th><th title="Each video\'s frames are compared with all of the creator\'s earlier videos. Fresh = new footage. Reused clips = old shots cut into a new video. Repost = the same video posted again.">New content or reposts? <span class="qm">?</span></th><th title="Top ideas = the 5 ideas with the most views across all creators in the selected period (listed above the table). Iteration = a variation of one of those ideas. New to them = an idea this creator had never posted before this period.">Using top ideas? <span class="qm">?</span></th><th title="How many videos use the ideas the team posted in Discord most recently.">Using Discord picks? <span class="qm">?</span></th><th title="Whether the creator is a member of the Guard Discord server, checked with every daily run.">On Discord? <span class="qm">?</span></th><th title="For creators who started in the last 5 months: how many of their first 30 videos used one of the 8 ideas in the 30-video plan.">Following the 30-video plan? <span class="qm">?</span></th><th title="Batching = more than one video on the same day. Missing platforms = video not on every platform they post to. Month-end dump = half the videos in the last 3 days of a month. No proven ideas = no top idea and no Discord pick in the period.">Red flags <span class="qm">?</span></th><th title="Which of the three rules applies. Top creator = had a 5M+ 30-day stretch. Performing = 5M+ in the last 30 days. Using winning ideas = 70% or more of their videos in the period are on a top-5 idea. Bullets: what is not working, from Parker\'s breakdown of every new video.">What to do <span class="qm">?</span></th></tr>`;
+  let h = `<div class="top5"><b>Top 5 ideas ${START.slice(5)} → ${END.slice(5)}:</b> ${T5.map(([key, v], k) => `${k + 1}. ${esc(topName(key))} <small>(${fmt(v)})</small>`).join(" · ")}</div><table class="rv"><tr><th>#</th><th>Creator</th><th>Views</th><th title="Days in the period with at least one new Guard video. The same video on IG, FB and TikTok counts once.">Posting daily? <span class="qm">?</span></th><th title="Each video\'s frames are compared with all of the creator\'s earlier videos. Fresh = new footage. Reused clips = old shots cut into a new video. Repost = the same video posted again.">New content or reposts? <span class="qm">?</span></th><th title="Top ideas = the 5 idea variations (an idea plus one way of doing it, e.g. Failed fix: tin foil) with the most views across all creators in the selected period (listed above the table). Iteration = a variation of one of those ideas. New to them = an idea this creator had never posted before this period.">Using top ideas? <span class="qm">?</span></th><th title="How many videos use the ideas the team posted in Discord most recently.">Using Discord picks? <span class="qm">?</span></th><th title="Whether the creator is a member of the Guard Discord server, checked with every daily run.">On Discord? <span class="qm">?</span></th><th title="For creators who started in the last 5 months: how many of their first 30 videos used one of the 8 ideas in the 30-video plan.">Following the 30-video plan? <span class="qm">?</span></th><th title="Batching = more than one video on the same day. Missing platforms = video not on every platform they post to. Month-end dump = half the videos in the last 3 days of a month. No proven ideas = no top idea and no Discord pick in the period.">Red flags <span class="qm">?</span></th><th title="Which of the three rules applies. Top creator = had a 5M+ 30-day stretch. Performing = 5M+ in the last 30 days. Using winning ideas = 70% or more of their videos in the period are on a top-5 idea. Bullets: what is not working, from Parker\'s breakdown of every new video.">What to do <span class="qm">?</span></th></tr>`;
   R.forEach((r, i) => {
     const n = r.att.length, cpd = r.days / N, nv = r.vids;
     const fl = flags(r);

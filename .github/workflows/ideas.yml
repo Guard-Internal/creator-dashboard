@@ -36,7 +36,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install deps
-        run: pip install --quiet requests flask cryptography pillow anthropic
+        run: pip install --quiet requests flask cryptography pillow anthropic numpy
 
       - name: Restore store and idea catalog state
         env:

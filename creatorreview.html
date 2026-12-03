@@ -209,7 +209,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 08:28</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 08:31</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -313,7 +313,9 @@ function picksAt(date) { const d = prepIdx().disc.filter(x => x.date <= date); r
 function stats(ci, s, e, G) {
   const X = prepIdx(), all = X.byC.get(ci) || [], c = CORE.creators[ci];
   let att = all.filter(a => a.u >= s && a.u <= e);
-  let views = 0; CORE.videos.forEach((v, i) => { if (v.c === ci && !v.x) views += G.get(i) || 0; });
+  // same as the main dashboard: Instagram and Facebook cross-posts share views, so take the larger of the two, plus TikTok
+  const pv = [0, 0, 0]; CORE.videos.forEach((v, i) => { if (v.c === ci && !v.x) pv[v.p] += G.get(i) || 0; });
+  const views = Math.max(pv[0], pv[1]) + pv[2];
   const N = Math.max(1, dayDiff(s, e) + 1);
   // count from the raw platform posts: videos on a day = the most posted on any one platform that day
   // (captions often differ per platform, so cross-posts are not always merged into one attempt)

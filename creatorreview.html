@@ -152,8 +152,10 @@ body.embed .cpanel { margin-top: 10px; }
 @media (max-width: 760px) { .why .cols { grid-template-columns: 1fr; } }
 </style>
 <style>
-.rules { max-width: 1100px; margin: 0 0 12px; padding: 10px 14px; background: var(--card); border: 1px solid var(--ring); border-left: 4px solid #e8590c; border-radius: 6px; font-size: 13px; line-height: 1.5; }
+.rulesets { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; max-width: 1800px; margin: 0 0 12px; align-items: start; }
+.rules { margin: 0; padding: 10px 14px; background: var(--card); border: 1px solid var(--ring); border-left: 4px solid #e8590c; border-radius: 6px; font-size: 13px; line-height: 1.5; }
 .rules ol { margin: 4px 0 0; padding-left: 20px; }
+.rules.r4b { border-left-color: var(--down); } .rules.rnb { border-left-color: #1d4b86; }
 .intro { font-size: 13px; color: var(--ink2); max-width: 1100px; margin: 0 0 12px; line-height: 1.5; }
 .rv { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card); border: 1px solid var(--ring); border-radius: 10px; font-size: 12.5px; }
 .rv th { text-align: left; font-size: 10.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding: 9px 10px; border-bottom: 1px solid var(--grid); white-space: normal; vertical-align: bottom; position: sticky; top: 0; background: var(--card); z-index: 2; }
@@ -214,7 +216,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 10:01</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-03 10:03</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -224,15 +226,21 @@ body.embed .cpanel { margin-top: 10px; }
   <a href="timeline.html">Timeline</a>
   <a href="#" class="on">Creator Review</a>
 </nav>
-<div class="rules"><b>How to help each creator</b> <small>(top creator = had a 5M+ 30-day stretch)</small><ol>
-<li><b>Top creator, performing (5M+ views in the last 30 days, whatever ideas they post)</b> → give them brand new ideas made by us.</li>
-<li><b>Top creator, not performing, under 70% of videos on top ideas</b> → show them what's performing and tell them to post what's working for others.</li>
-<li><b>Top creator, not performing, 70%+ of videos on top ideas</b> → give them brand new ideas they haven't tested before.</li>
-<li><b>Any creator posting on fewer than 5 of the last 7 days</b> → tell them to post at least 5 days a week. The best creators should be posting the most.</li>
+<div class="rulesets">
+<div class="rules"><b>Top creators</b> <small>(had a 5M+ 30-day stretch)</small><ol>
+<li><b>Performing (5M+ views in the last 30 days, whatever ideas they post)</b> → give them brand new ideas made by us.</li>
+<li><b>Not performing, under 70% of videos on top ideas</b> → show them what's performing and tell them to post what's working for others.</li>
+<li><b>Not performing, 70%+ of videos on top ideas</b> → give them brand new ideas they haven't tested before.</li>
+</ol></div>
+<div class="rules r4b"><b>Everyone</b><ol start="4">
+<li><b>Posting on fewer than 5 of the last 7 days</b> → tell them to post at least 5 days a week. The best creators should be posting the most.</li>
+</ol></div>
+<div class="rules rnb"><b>Not top creators yet</b> <small>(never had a 5M+ 30-day stretch)</small><ol start="5">
 <li><b>New creator, under 80% of videos on the 30-video plan</b> → push them to follow the plan.</li>
 <li><b>Past the plan (or not on it), under 70% of videos on top ideas</b> → tell them they're not executing the best ideas and give them the ideas to try.</li>
 <li><b>Following the plan or the top ideas but not popping off</b> → go through their 5 most recent videos and send a Loom on what to fix if needed. New creators get this every 7 posts, but only while they follow the plan or the top ideas.</li>
 </ol></div>
+</div>
 <p class="intro">Hover the <b>?</b> on any column to see what it counts. Click a row to see the videos and what to tell the creator.</p>
 <div class="controls" id="rangebar">
   <button class="chip active" data-r="last7">Last 7 days</button>

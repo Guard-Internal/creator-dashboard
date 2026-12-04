@@ -122,6 +122,7 @@ label.tog { display: flex; gap: 6px; align-items: center; font: 600 12.5px syste
 .why .cols b { font-size: 12px; display: block; margin-bottom: 4px; }
 .why .cols .w b { color: var(--up); } .why .cols .f b { color: var(--down); }
 .why ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--ink2); }
+.why li { margin-bottom: 6px; } .why .cols li b { display: inline; font-size: 13px; color: var(--ink); } .why li small { color: var(--muted); font-size: 11px; }
 .why .fix { margin-top: 10px; font-size: 13px; background: var(--card); border: 1px solid var(--ring); border-radius: 8px; padding: 8px 12px; max-width: 1000px; }
 .why .fix b { color: var(--accent); }
 .tagw, .tagf { position: absolute; left: 5px; bottom: 5px; font: 700 9.5px system-ui; padding: 1px 6px; border-radius: 999px; color: #fff; }
@@ -164,7 +165,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2026-12-04 09:50</div></header>
+<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2026-12-04 10:19</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -304,6 +305,17 @@ function renderCreator() {
     <h4>Top ideas she didn't use in this period</h4><div class="missing">${missing.map(x => `<span><b>#${T.rank.get(x.k)}</b>${esc(IDEAS.ideas[x.k].name)} · ${fmt(x.total)}</span>`).join("") || "she used all of the top 15"}</div>
   </div>`;
 }
+// the "what's working" text for the selected dates: the matching date button, or for custom dates the closest one
+function periodOf(idea) {
+  const p = idea.periods; if (!p) return null;
+  if (RANGE !== "custom") return p[RANGE] || null;
+  const day = d => Date.parse(d) / 864e5; let best = null, score = 0.5;
+  Object.values(p).forEach(x => {
+    const both = Math.min(day(END), day(x.end)) - Math.max(day(START), day(x.start)) + 1, any = Math.max(day(END), day(x.end)) - Math.min(day(START), day(x.start)) + 1;
+    if (both / any >= score) { score = both / any; best = x; }
+  });
+  return best;
+}
 // iteration filter: idea index -> iteration id ("" = the original form)
 const ITF = new Map();
 function groupRows(atts) {
@@ -337,7 +349,7 @@ function render() {
   const tried = new Set();
   $("#rnote").textContent = `${cards.length} ideas · attempts posted ${START} → ${END}, views to date · a creator's IG/FB/TikTok copies of one video count as one attempt (views = max(IG, FB) + TikTok)`;
   $("#list").innerHTML = cards.map(({ k, idea, rows, atts, origin, total }) => {
-    const IT = idea.iterations || {}, IO = idea.iter_of || {}, inRange = new Set(atts.map(a => a.id));
+    const IT = idea.iterations || {}, IO = idea.iter_of || {}, inAll = atts, inRange = new Set(atts.map(a => a.id));
     let F = ITF.get(k); if (F && !IT[F]) F = undefined;
     const FN = F == null ? "" : F ? IT[F].name : "Original form";
     if (F != null) {  // everything on the card below shows only this iteration
@@ -350,9 +362,15 @@ function render() {
     const inIdea = new Set(rows.map(r => r.ci));
     const notTried = C.map((c, ci) => ci).filter(ci => okCreator(ci) && !inIdea.has(ci) && LIFE[ci] > 0)
       .sort((a, b) => LIFE[b] - LIFE[a]).map(ci => `<span class="tier ${tier(LIFE[ci]).match(/t\d+/)[0]}" title="${fmt(LIFE[ci])} lifetime">${esc(C[ci].name)}</span>`);
-    const CMP = { w: new Set((idea.compared || {}).win || []), f: new Set((idea.compared || {}).flop || []) };
-    const W = F == null ? idea.why : null;  // the breakdown is about the whole idea
-    const whyHtml = W ? `<div class="why"><h4>Why the winners win</h4><p class="verdict">${esc(W.verdict)}</p><div class="cols"><div class="w"><b>What the winners do</b><ul>${W.winners_do.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div><div class="f"><b>What the flops did differently</b><ul>${W.flops_miss.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div><div class="fix"><b>Next time:</b> ${esc(W.fix)}</div></div>` : "";
+    const P = periodOf(idea);
+    const median = v => { v.sort((a, b) => a - b); const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+    const rowStat = t => { const l = inAll.filter(a => (IO[a.id] && IT[IO[a.id]] ? IO[a.id] : "") === t); return l.length ? `<small>${l.length} video${l.length > 1 ? "s" : ""} · typically ${fmt(median(l.map(a => a.views)))} views</small>` : ""; };
+    const pItems = l => l.filter(x => F == null || x.t === F).map(x => `<li><b>${esc(x.t ? (IT[x.t] || {}).name || "" : "Original form")}</b> ${rowStat(x.t)}<br>${esc(x.why)}</li>`).join("");
+    let whyHtml = "";
+    if (P) {
+      const w = pItems(P.working), f = pItems(P.not_working);
+      if (F == null || w || f) whyHtml = `<div class="why"><h4>What's working and what's not · ${esc(P.start)} → ${esc(P.end)}</h4>${F == null ? `<p class="verdict">${esc(P.verdict)}</p>` : ""}<div class="cols">${w ? `<div class="w"><b>Working</b><ul>${w}</ul></div>` : ""}${f ? `<div class="f"><b>Not working</b><ul>${f}</ul></div>` : ""}</div>${F == null ? `<div class="fix"><b>Next video:</b> ${esc(P.next)}</div>` : ""}</div>`;
+    }
     let itHtml = "";
     if (Object.keys(IT).length) {
       const allM = idea.members.map(id => IDEAS.attempts[id]).filter(Boolean);
@@ -375,7 +393,7 @@ function render() {
           <div class="cbest">${fmt(r.best)}<small style="font:500 11px system-ui;color:var(--muted)"> best</small>${r.list.length > 1 ? ` <span style="color:var(--muted);font-weight:400">·</span> ${fmt(r.total)}<small style="font:500 11px system-ui;color:var(--muted)"> total across ${r.list.length}</small>` : ""}</div>${hk}</div>
         <div class="atts">${r.list.map(a => {
           const v0 = a.videos.slice().sort((x, y) => y.v - x.v)[0], img = thumbOf(a);
-          return `<a class="att" href="${esc(v0.l)}" target="_blank" rel="noopener" title="${esc(a.t)}"><div class="im">${img ? `<img loading="lazy" src="data:image/jpeg;base64,${img}">` : ""}<span class="pl p${v0.p}"></span>${CMP.w.has(a.id) ? '<span class="tagw">winner</span>' : CMP.f.has(a.id) ? '<span class="tagf">flop</span>' : ""}</div><div class="v">${fmt(a.views)}</div><div class="d">${esc(a.u)}${a.videos.length > 1 ? "<br>" + a.videos.length + " platforms" : ""}</div>${itTag(a)}</a>`;
+          return `<a class="att" href="${esc(v0.l)}" target="_blank" rel="noopener" title="${esc(a.t)}"><div class="im">${img ? `<img loading="lazy" src="data:image/jpeg;base64,${img}">` : ""}<span class="pl p${v0.p}"></span></div><div class="v">${fmt(a.views)}</div><div class="d">${esc(a.u)}${a.videos.length > 1 ? "<br>" + a.videos.length + " platforms" : ""}</div>${itTag(a)}</a>`;
         }).join("")}</div></div>`;
     }).join("");
     const best = atts.slice().sort((x, y) => y.views - x.views)[0] || origin;
@@ -391,7 +409,7 @@ function render() {
           ${B.refs && B.refs.length ? `<dt>References</dt><dd>${B.refs.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i + 1}. ${esc(host(u))}</a>`).join(" &nbsp; ")}</dd>` : ""}` : "";
     const firstPosted = origin ? `<a href="${esc(oLink)}" target="_blank" rel="noopener">${esc(origin.creator)}</a>, ${esc(origin.u)}${B && atts.length === 0 ? " (outside the selected dates)" : ""}` : `<span class="none">Nobody has posted it yet</span>`;
     return `<details class="idea${B ? " briefed" : ""}${B && !atts.length ? " untried" : ""}"${OPEN_CARDS.has(k) ? " open" : ""} data-k="${k}"><summary>
-        <div><h3>${esc(idea.name)}${F == null ? "" : `<span class="itflag">only: ${esc(FN)}</span>`}${B ? '<span class="brflag">briefed</span>' : ""}${idea.why ? '<span class="whyflag">breakdown</span>' : ""}</h3><dl class="facts">
+        <div><h3>${esc(idea.name)}${F == null ? "" : `<span class="itflag">only: ${esc(FN)}</span>`}${B ? '<span class="brflag">briefed</span>' : ""}${P ? '<span class="whyflag">breakdown</span>' : ""}</h3><dl class="facts">
           ${briefFacts}
           <dt>First posted</dt><dd>${firstPosted}</dd>
           ${B ? "" : `<dt>Concept</dt><dd>${esc(idea.summary)}</dd>`}${F ? `<dt>Iteration</dt><dd>${esc(IT[F].change)}</dd>` : ""}

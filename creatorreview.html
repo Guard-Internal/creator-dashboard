@@ -216,7 +216,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-04 12:45</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-04 12:47</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -483,7 +483,7 @@ function table() {
       <td class="diag"><span class="st ${r.rule}" title="${esc(RULE[r.rule][1])}">${RULE[r.rule][0]}</span>${r.low ? `<span class="st r4" title="Every creator posts at least 5 days a week. ${r.wk} of the last 7 days had a new video.">4 · Post 5+ days a week</span>` : ""}${r.rule === "r7" && r.inPlan ? `<small>post ${r.planDone} of 30 · advice due at post ${(Math.floor(r.planDone / 7) + 1) * 7}</small>` : ""}${r.d ? (r.d.problems ? (r.d.problems.length ? `<ul class="pb">${r.d.problems.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : '<small>nothing wrong this week</small>') : "") : ""}</td></tr>`;
     if (OPEN.has(r.ci)) {
       r.allAtt.forEach(a => { const idea = prepIdx().ideaOf[a.id]; if (idea) ensureThumbs(idea.tf); });
-      h += `<tr class="detail"><td></td><td colspan="11">${r.d ? `<b>What to tell them</b><ul class="fx">${r.d.fixes.map(f => `<li>${esc(f)}</li>`).join("")}</ul><small style="margin-bottom:8px">Based on: ${esc(r.d.evidence)} · diagnosis as of ${esc(r.d.as_of || "")} for the last 7 days</small>` : ""}
+      h += `<tr class="detail"><td></td><td colspan="11">${r.d ? `<b>What to tell them</b><ul class="fx">${r.d.fixes.map(f => `<li>${esc(f)}</li>`).join("")}</ul><small style="margin-bottom:8px">From the last 7 days, as of ${esc(r.d.as_of || "")}. Every video posted in the period is below.</small>` : ""}
         <div class="tiles">${r.allAtt.slice().sort((a, b) => b.u.localeCompare(a.u)).map(tile).join("") || "<small>No videos in this period.</small>"}</div>
         ${r.pk ? `<div class="pkline"><b>Latest Discord picks (${r.pk.date}):</b> ${esc(r.pk.ids.map(id => (IDEAS.ideas.find(i => i.id === id) || {}).name || id).join(", "))}</div>` : ""}</td></tr>`;
     }

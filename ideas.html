@@ -146,7 +146,12 @@ body.embed .cpanel { margin-top: 10px; }
 .its { padding: 12px 18px; border-bottom: 1px solid var(--grid); }
 .its h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 .its table { border-collapse: collapse; font-size: 13px; width: 100%; max-width: 900px; }
-.its td { padding: 4px 14px 4px 0; border-top: 1px solid var(--grid); white-space: nowrap; } .its td.itn { font-weight: 600; white-space: normal; width: 40%; cursor: help; }
+.its td { padding: 4px 14px 4px 0; border-top: 1px solid var(--grid); white-space: nowrap; } .its td.itn { font-weight: 600; white-space: normal; width: 40%; }
+.its h4 small { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 6px; }
+.its tr { cursor: pointer; } .its tr:hover td { background: var(--grid); } .its tr.on td { background: #dfe9f7; color: #12305a; opacity: 1; } .its tr.on td small { color: #12305a; }
+.its td.itn button { all: unset; cursor: pointer; } .its td.itn button:focus-visible { outline: 2px solid var(--accent); }
+.itclear { font: 600 12px system-ui; text-transform: none; letter-spacing: 0; color: var(--accent); background: none; border: 1px solid var(--ring); border-radius: 6px; padding: 3px 9px; margin-left: 8px; cursor: pointer; }
+.itflag { font: 600 11px system-ui; background: #dfe9f7; color: #12305a; border-radius: 99px; padding: 2px 9px; margin-left: 8px; vertical-align: 2px; }
 .its td small { color: var(--muted); font-size: 11px; } .its tr.dim td { opacity: .5; }
 .itag { font: 600 10px system-ui; color: #7c4dd6; margin-top: 2px; line-height: 1.2; }
 @media (max-width: 760px) { .why .cols { grid-template-columns: 1fr; } }
@@ -159,7 +164,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2026-12-04 05:14</div></header>
+<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2026-12-04 09:50</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -299,6 +304,14 @@ function renderCreator() {
     <h4>Top ideas she didn't use in this period</h4><div class="missing">${missing.map(x => `<span><b>#${T.rank.get(x.k)}</b>${esc(IDEAS.ideas[x.k].name)} · ${fmt(x.total)}</span>`).join("") || "she used all of the top 15"}</div>
   </div>`;
 }
+// iteration filter: idea index -> iteration id ("" = the original form)
+const ITF = new Map();
+function groupRows(atts) {
+  const by = new Map();
+  atts.forEach(a => { if (!by.has(a.c)) by.set(a.c, []); by.get(a.c).push(a); });
+  return [...by.entries()].map(([ci, list]) => ({ ci, list: list.sort((a, b) => b.views - a.views), best: Math.max(...list.map(a => a.views)), total: list.reduce((s, a) => s + a.views, 0) }))
+    .sort((a, b) => b.best - a.best);
+}
 function render() {
   renderCreator();
   const C = CORE.creators, act = $("#active").checked, q = $("#q").value.trim().toLowerCase();
@@ -311,10 +324,7 @@ function render() {
     if (show === "organic" && br) return;
     if (!atts.length && !br) return;
     if (CREATOR !== null && !(CREATOR_IDEAS && CREATOR_IDEAS.has(k))) return;
-    const by = new Map();
-    atts.forEach(a => { if (!by.has(a.c)) by.set(a.c, []); by.get(a.c).push(a); });
-    const rows = [...by.entries()].map(([ci, list]) => ({ ci, list: list.sort((a, b) => b.views - a.views), best: Math.max(...list.map(a => a.views)), total: list.reduce((s, a) => s + a.views, 0) }))
-      .sort((a, b) => b.best - a.best);
+    const rows = groupRows(atts);
     const all = idea.members.map(id => IDEAS.attempts[id]).filter(Boolean).sort((a, b) => a.u.localeCompare(b.u));
     if (show === "untried" && !(br && !all.length)) return;
     const text = (idea.name + " " + idea.summary + " " + (br ? br.how : "") + " " + rows.map(r => C[r.ci].name).join(" ") + " " + atts.map(a => (a.fp && a.fp.hook_text) || "").join(" ")).toLowerCase();
@@ -327,29 +337,35 @@ function render() {
   const tried = new Set();
   $("#rnote").textContent = `${cards.length} ideas · attempts posted ${START} → ${END}, views to date · a creator's IG/FB/TikTok copies of one video count as one attempt (views = max(IG, FB) + TikTok)`;
   $("#list").innerHTML = cards.map(({ k, idea, rows, atts, origin, total }) => {
+    const IT = idea.iterations || {}, IO = idea.iter_of || {}, inRange = new Set(atts.map(a => a.id));
+    let F = ITF.get(k); if (F && !IT[F]) F = undefined;
+    const FN = F == null ? "" : F ? IT[F].name : "Original form";
+    if (F != null) {  // everything on the card below shows only this iteration
+      const is = a => (IO[a.id] || "") === F;
+      atts = atts.filter(is); rows = groupRows(atts); total = atts.reduce((s, a) => s + a.views, 0);
+      origin = idea.members.map(id => IDEAS.attempts[id]).filter(a => a && is(a)).sort((a, b) => a.u.localeCompare(b.u))[0];
+    }
     const top = (rows[0] && rows[0].best) || 1, med = rows.map(r => r.best).sort((a, b) => a - b)[Math.floor(rows.length / 2)];
     const showAll = OPEN.has(k), shown = showAll ? rows : rows.slice(0, 8);
     const inIdea = new Set(rows.map(r => r.ci));
     const notTried = C.map((c, ci) => ci).filter(ci => okCreator(ci) && !inIdea.has(ci) && LIFE[ci] > 0)
       .sort((a, b) => LIFE[b] - LIFE[a]).map(ci => `<span class="tier ${tier(LIFE[ci]).match(/t\d+/)[0]}" title="${fmt(LIFE[ci])} lifetime">${esc(C[ci].name)}</span>`);
     const CMP = { w: new Set((idea.compared || {}).win || []), f: new Set((idea.compared || {}).flop || []) };
-    const W = idea.why;
+    const W = F == null ? idea.why : null;  // the breakdown is about the whole idea
     const whyHtml = W ? `<div class="why"><h4>Why the winners win</h4><p class="verdict">${esc(W.verdict)}</p><div class="cols"><div class="w"><b>What the winners do</b><ul>${W.winners_do.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div><div class="f"><b>What the flops did differently</b><ul>${W.flops_miss.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div><div class="fix"><b>Next time:</b> ${esc(W.fix)}</div></div>` : "";
-    const IT = idea.iterations || {}, IO = idea.iter_of || {};
     let itHtml = "";
     if (Object.keys(IT).length) {
       const allM = idea.members.map(id => IDEAS.attempts[id]).filter(Boolean);
       const grp = new Map([["", []], ...Object.keys(IT).map(t => [t, []])]);
       allM.forEach(a => { const t = IO[a.id] || ""; if (grp.has(t)) grp.get(t).push(a); });
-      const inRange = new Set(atts.map(a => a.id));
       const rowsIt = [...grp.entries()].filter(([, l]) => l.length).map(([t, l]) => {
         l.sort((x, y) => x.u.localeCompare(y.u));
         const inR = l.filter(a => inRange.has(a.id)), v = inR.reduce((s2, a) => s2 + a.views, 0);
         return { t, l, inR, v };
       }).sort((x, y) => y.v - x.v || y.l.length - x.l.length);
-      itHtml = `<div class="its"><h4>Iterations</h4><table>${rowsIt.map(x => `<tr${x.inR.length ? "" : ' class="dim"'}><td class="itn" title="${esc(x.t ? IT[x.t].change : "The idea as first done")}">${esc(x.t ? IT[x.t].name : "Original form")}</td><td>${fmt(x.v)}<small> views</small></td><td>${x.inR.length}<small> in period · ${x.l.length} all-time</small></td><td><small>first</small> ${esc(x.l[0].creator)}, ${esc(x.l[0].u)}</td></tr>`).join("")}</table></div>`;
+      itHtml = `<div class="its"><h4>Iterations <small>${F == null ? "click one to see only its videos" : ""}</small>${F == null ? "" : `<button class="itclear">✕ Show all iterations</button>`}</h4><table>${rowsIt.map(x => `<tr class="${x.inR.length ? "" : "dim"}${F === x.t ? " on" : ""}" data-t="${esc(x.t)}"><td class="itn" title="${esc(x.t ? IT[x.t].change : "The idea as first done")}"><button aria-pressed="${F === x.t}">${esc(x.t ? IT[x.t].name : "Original form")}</button></td><td>${fmt(x.v)}<small> views</small></td><td>${x.inR.length}<small> in period · ${x.l.length} all-time</small></td><td><small>first</small> ${esc(x.l[0].creator)}, ${esc(x.l[0].u)}</td></tr>`).join("")}</table></div>`;
     }
-    const itTag = a => { const t = IO[a.id]; return t && IT[t] ? `<div class="itag" title="${esc(IT[t].change)}">${esc(IT[t].name)}</div>` : ""; };
+    const itTag = a => { const t = IO[a.id]; return F == null && t && IT[t] ? `<div class="itag" title="${esc(IT[t].change)}">${esc(IT[t].name)}</div>` : ""; };
     const rowHtml = shown.map((r, i) => {
       const c = C[r.ci], low = rows.length >= 3 && r.best < med / 2;
       const hk = r.list[0].fp && r.list[0].fp.hook_text ? `<div class="chook">"${esc(r.list[0].fp.hook_text)}"</div>` : "";
@@ -375,16 +391,16 @@ function render() {
           ${B.refs && B.refs.length ? `<dt>References</dt><dd>${B.refs.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i + 1}. ${esc(host(u))}</a>`).join(" &nbsp; ")}</dd>` : ""}` : "";
     const firstPosted = origin ? `<a href="${esc(oLink)}" target="_blank" rel="noopener">${esc(origin.creator)}</a>, ${esc(origin.u)}${B && atts.length === 0 ? " (outside the selected dates)" : ""}` : `<span class="none">Nobody has posted it yet</span>`;
     return `<details class="idea${B ? " briefed" : ""}${B && !atts.length ? " untried" : ""}"${OPEN_CARDS.has(k) ? " open" : ""} data-k="${k}"><summary>
-        <div><h3>${esc(idea.name)}${B ? '<span class="brflag">briefed</span>' : ""}${idea.why ? '<span class="whyflag">breakdown</span>' : ""}</h3><dl class="facts">
+        <div><h3>${esc(idea.name)}${F == null ? "" : `<span class="itflag">only: ${esc(FN)}</span>`}${B ? '<span class="brflag">briefed</span>' : ""}${idea.why ? '<span class="whyflag">breakdown</span>' : ""}</h3><dl class="facts">
           ${briefFacts}
           <dt>First posted</dt><dd>${firstPosted}</dd>
-          ${B ? "" : `<dt>Concept</dt><dd>${esc(idea.summary)}</dd>`}
+          ${B ? "" : `<dt>Concept</dt><dd>${esc(idea.summary)}</dd>`}${F ? `<dt>Iteration</dt><dd>${esc(IT[F].change)}</dd>` : ""}
           ${bestHook ? `<dt>Hook</dt><dd>"${esc(bestHook)}"</dd>` : ""}
           ${cap ? `<dt>Typical caption</dt><dd>${esc(cap.length > 220 ? cap.slice(0, 220) + "…" : cap)}</dd>` : ""}
         </dl></div>
         <div class="istats">${[["total", fmt(total), "views"], ["creators", rows.length, "creators"], ["attempts", atts.length, "attempts"], ["avg", fmt(atts.length ? total / atts.length : 0), "per attempt"], ["best", fmt(rows.length ? rows[0].best : 0), "best"]].map(([key, val, lab]) => `<div class="istat${key === SORTKEY ? " on" : ""}"><b>${val}</b><span>${lab}</span></div>`).join("")}</div>
         <span class="chev">▶</span></summary>
-      ${whyHtml}${itHtml}${rowHtml}${rows.length > 8 ? `<button class="toggle" data-k="${k}">${showAll ? "Show fewer" : "Show all " + rows.length + " creators"}</button>` : ""}
+      ${whyHtml}${itHtml}${rowHtml || (F == null ? "" : '<div class="empty" style="padding:14px 18px;text-align:left">No videos of this iteration in the selected dates.</div>')}${rows.length > 8 ? `<button class="toggle" data-k="${k}">${showAll ? "Show fewer" : "Show all " + rows.length + " creators"}</button>` : ""}
       <div class="nottried"><b>Not tried yet (${notTried.length}):</b> ${notTried.join(" ") || "everyone in this filter has tried it"}</div></details>`;
   }).join("");
   $("#empty").style.display = cards.length ? "none" : "block";
@@ -427,6 +443,14 @@ function initCreators() {
   if (q.get("from") && q.get("to")) { RANGE = "custom"; $("#from").value = q.get("from"); $("#to").value = q.get("to"); document.querySelectorAll("[data-r]").forEach(x => x.classList.remove("active")); }
 } $("#q").addEventListener("input", render);
 $("#list").addEventListener("click", e => { const b = e.target.closest(".toggle"); if (!b) return; const k = +b.dataset.k; OPEN.has(k) ? OPEN.delete(k) : OPEN.add(k); render(); });
+$("#list").addEventListener("click", e => {
+  const box = e.target.closest(".its"), tr = e.target.closest(".its tr"), clear = e.target.closest(".itclear"); if (!tr && !clear) return;
+  const k = +box.closest("details.idea").dataset.k, y = box.getBoundingClientRect().top;
+  if (clear || ITF.get(k) === tr.dataset.t) ITF.delete(k);
+  else { ITF.set(k, tr.dataset.t); ensureThumbs(IDEAS.ideas[k].tf + "_" + (tr.dataset.t || "orig")); }
+  render();
+  const now = document.querySelector(`details.idea[data-k="${k}"] .its`); if (now) window.scrollBy(0, now.getBoundingClientRect().top - y);
+});
 $("#list").addEventListener("toggle", e => { const d = e.target; if (!d.matches || !d.matches("details.idea")) return; const k = +d.dataset.k; d.open ? OPEN_CARDS.add(k) : OPEN_CARDS.delete(k); if (d.open) ensureThumbs(IDEAS.ideas[k].tf); }, true);
 $("#expall").addEventListener("click", () => { const ds = [...document.querySelectorAll("details.idea")]; const openAll = ds.some(d => !d.open); ds.forEach(d => d.open = openAll); $("#expall").textContent = openAll ? "Collapse all" : "Expand all"; });
 let THUMBS = {}, PW = null;

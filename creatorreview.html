@@ -216,7 +216,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-04 10:19</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-04 11:12</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -359,6 +359,8 @@ function peak30(key) {
 function last30(key, end) { const s = (CORE.series || {})[key] || {}; let t = 0; for (let k = 0; k < 30; k++) t += s[isoAdd(end, -k)] || 0; return t; }
 function alarm(c) { const p = peak30(c.key); if (p.best < PROVEN) return null; const now = last30(c.key, END); return now < PROVEN ? { best: p.best, bestEnd: p.bestEnd, now } : null; }
 function picksAt(date) { const d = prepIdx().disc.filter(x => x.date <= date); return d.length ? d[d.length - 1] : null; }
+let NEWL = new Set();
+const tailId = l => (l || "").split("?")[0].replace(/\/+$/, "").split("/").pop();
 function stats(ci, s, e, G) {
   const X = prepIdx(), all = X.byC.get(ci) || [], c = CORE.creators[ci];
   let att = all.filter(a => a.u >= s && a.u <= e);
@@ -368,18 +370,20 @@ function stats(ci, s, e, G) {
   const N = Math.max(1, dayDiff(s, e) + 1);
   // count from the raw platform posts: videos on a day = the most posted on any one platform that day
   // (captions often differ per platform, so cross-posts are not always merged into one attempt)
-  const pd = new Map(), recentPl = new Set();
-  CORE.videos.forEach(v => { if (v.c !== ci || v.x || !v.u) return;
+  const pd = new Map(), recentPl = new Set(), raw = [];
+  CORE.videos.forEach(v => { if (v.c !== ci || v.x || !v.u || NEWL.has(tailId(v.l))) return;  // reposts on their new accounts are on purpose, not counted
     if (v.u >= isoAdd(e, -30) && v.u <= e) recentPl.add(v.p);
     if (v.u < s || v.u > e) return;
-    if (!pd.has(v.u)) pd.set(v.u, [0, 0, 0]); pd.get(v.u)[v.p]++; });
-  const perDay = new Map([...pd].map(([d, c]) => [d, Math.max(...c)]));
-  const vids = [...perDay.values()].reduce((a, b) => a + b, 0);
+    raw.push(v); if (!pd.has(v.u)) pd.set(v.u, [0, 0, 0]); pd.get(v.u)[v.p]++; });
   const fullDays = [...pd.values()].filter(c => [...recentPl].every(p => c[p] > 0)).length;
-  // one entry per video: cross-posts are not always joined, so per day keep only the entries on the
-  // platform with the most posts that day (the same rule as the video count in "Posting daily?")
+  // one entry per video, and every column counts these same videos: per day, the posts on the platform with the most posts
   const prim = new Map(); pd.forEach((c, d) => { let best = 0; [0, 2, 1].forEach(p => { if (c[p] > c[best]) best = p; }); prim.set(d, best); });
-  att = att.filter(a => a.videos.some(v => v.p === prim.get(a.u)));
+  const byLink = new Map(); all.forEach(a => a.videos.forEach(v => byLink.set(v.l, a)));
+  const perDay = new Map(), seenA = new Set(); att = [];
+  raw.forEach(v => { if (v.p !== prim.get(v.u)) return;
+    const a = byLink.get(v.l) || { id: v.l, c: ci, u: v.u, views: v.v || 0, t: v.t || "", videos: [v] };
+    if (seenA.has(a.id)) return; seenA.add(a.id); att.push(a); perDay.set(v.u, (perDay.get(v.u) || 0) + 1); });
+  const vids = att.length;
   const ru = [0, 0, 0], unk = att.filter(a => a.ru == null).length; att.forEach(a => { if (a.ru != null) ru[a.ru]++; });
   const before = new Set(all.filter(a => a.u < s).map(a => (X.ideaOf[a.id] || {}).id).filter(Boolean));
   const ideasUsed = new Set(att.map(a => (X.ideaOf[a.id] || {}).id).filter(Boolean));
@@ -397,7 +401,7 @@ function stats(ci, s, e, G) {
   const adFirst = att.filter(a => /^\s*#ad\b/i.test(a.t || "")).length;
   // month-end dump: only judged over a period of 20+ days, half or more of the videos in a month's last 3 days
   const monthEnd = N >= 20 && (() => { let me = 0; perDay.forEach((n, d) => { const nd = isoAdd(d, 3); if (nd.slice(5, 7) !== d.slice(5, 7)) me += n; }); return vids >= 6 && me / vids >= 0.5; })();
-  return { ci, c, att, vids, views, N, days: perDay.size, batch: [...perDay.values()].filter(n => n > 1).length, fullDays, ru, unk, ideasUsed: ideasUsed.size,
+  return { ci, c, att, vids, views, N, days: pd.size, batch: [...perDay.values()].filter(n => n > 1).length, fullDays, ru, unk, ideasUsed: ideasUsed.size,
            newIdeas: [...ideasUsed].filter(i => !before.has(i)).length, onTop, iter, onPick, pk, start, planDone, planOn, lastAdv, offb, adFirst, monthEnd };
 }
 const pc = (a, b) => b ? Math.round(100 * a / b) + "%" : "0%";
@@ -405,7 +409,7 @@ function cls(v, good, bad) { return v >= good ? "good" : v <= bad ? "bad" : "meh
 function flags(r) {
   const f = [];
   if (r.low) f.push(`posted ${r.wk} of last 7 days`);
-  if (r.batch) f.push(`batching ${r.batch}d`);
+  if (r.batch) f.push(`2+ videos in a day, ${r.batch} time${r.batch > 1 ? "s" : ""}`);
   if (r.ru[2]) f.push(`${r.ru[2]} repost${r.ru[2] > 1 ? "s" : ""}`);
   if (r.ru[1]) f.push(`${r.ru[1]} reused clips`);
   if (r.days && r.fullDays < r.days * 0.7) f.push("missing platforms");
@@ -445,7 +449,7 @@ function tile(a) {
 function table() {
   const OD = (IDEAS.review || {}).on_discord;
   const R = rows(), N = Math.max(1, dayDiff(START, END) + 1), T5 = topFor(gainVals(START, END)).list;
-  let h = `<div class="top5"><b>Top 5 ideas ${START.slice(5)} → ${END.slice(5)}:</b> ${T5.map(([key, v], k) => `${k + 1}. ${esc(topName(key))} <small>(${fmt(v)})</small>`).join(" · ")}</div><table class="rv"><tr><th>#</th><th>Creator</th><th>Views</th><th title="Days in the period with at least one new Guard video. The same video on IG, FB and TikTok counts once.">Posting daily? <span class="qm">?</span></th><th title="Each video\'s frames are compared with all of the creator\'s earlier videos. Fresh = new footage. Reused clips = old shots cut into a new video. Repost = the same video posted again.">New content or reposts? <span class="qm">?</span></th><th title="Top ideas = the 5 idea variations (an idea plus one way of doing it, e.g. Failed fix: tin foil) with the most views across all creators in the selected period (listed above the table). Iteration = a variation of one of those ideas. New to them = an idea this creator had never posted before this period.">Using top ideas? <span class="qm">?</span></th><th title="How many videos use the ideas the team posted in Discord most recently.">Using Discord picks? <span class="qm">?</span></th><th title="Whether the creator is a member of the Guard Discord server, checked with every daily run.">On Discord? <span class="qm">?</span></th><th title="For creators who started in the last 5 months: how many of their first 30 videos used one of the 8 ideas in the 30-video plan.">Following the 30-video plan? <span class="qm">?</span></th><th title="Batching = more than one video on the same day. Missing platforms = video not on every platform they post to. Month-end dump = half the videos in the last 3 days of a month. No proven ideas = no top idea and no Discord pick in the period.">Red flags <span class="qm">?</span></th><th title="Which of the three rules applies. Top creator = had a 5M+ 30-day stretch. Performing = 5M+ in the last 30 days. Using winning ideas = 70% or more of their videos in the period are on a top-5 idea. Bullets: what is not working, from Parker\'s breakdown of every new video.">What to do <span class="qm">?</span></th></tr>`;
+  let h = `<div class="top5"><b>Top 5 ideas ${START.slice(5)} → ${END.slice(5)}:</b> ${T5.map(([key, v], k) => `${k + 1}. ${esc(topName(key))} <small>(${fmt(v)})</small>`).join(" · ")}</div><table class="rv"><tr><th>#</th><th>Creator</th><th>Views</th><th title="Days in the period with at least one new Guard video. The same video on IG, FB and TikTok counts once.">Posting daily? <span class="qm">?</span></th><th title="Each video\'s frames are compared with all of the creator\'s earlier videos. Fresh = new footage. Reused clips = old shots cut into a new video. Repost = the same video posted again.">New content or reposts? <span class="qm">?</span></th><th title="Top ideas = the 5 idea variations (an idea plus one way of doing it, e.g. Failed fix: tin foil) with the most views across all creators in the selected period (listed above the table). Iteration = a variation of one of those ideas. New to them = an idea this creator had never posted before this period.">Using top ideas? <span class="qm">?</span></th><th title="How many videos use the ideas the team posted in Discord most recently.">Using Discord picks? <span class="qm">?</span></th><th title="Whether the creator is a member of the Guard Discord server, checked with every daily run.">On Discord? <span class="qm">?</span></th><th title="For creators who started in the last 5 months: how many of their first 30 videos used one of the 8 ideas in the 30-video plan.">Following the 30-video plan? <span class="qm">?</span></th><th title="2+ videos in a day = more than one new video posted on the same day. Missing platforms = video not on every platform they post to. Month-end dump = half the videos in the last 3 days of a month. No proven ideas = no top idea and no Discord pick in the period.">Red flags <span class="qm">?</span></th><th title="Which of the three rules applies. Top creator = had a 5M+ 30-day stretch. Performing = 5M+ in the last 30 days. Using winning ideas = 70% or more of their videos in the period are on a top-5 idea. Bullets: what is not working, from Parker\'s breakdown of every new video.">What to do <span class="qm">?</span></th></tr>`;
   R.forEach((r, i) => {
     const n = r.att.length, cpd = r.days / N, nv = r.vids;
     const fl = flags(r);
@@ -454,7 +458,7 @@ function table() {
       <td><div class="name">${esc(r.c.name)}</div>${r.al ? `<span class="alarm" title="Reached 5M+ views in a 30-day stretch, now under 5M in the last 30 days.">⚠ Top performer, not performing</span>` : ""}<small class="${r.al ? "alv" : ""}" title="Best 30 days ended ${r.pk30.bestEnd || "-"} (view history starts Apr 29)">best 30d ${fmt(r.pk30.best)} · last 30d ${fmt(r.now30)}</small>${r.b ? `<span class="gp ${r.b.bucket}">${GNAME[r.b.bucket]}</span>` : ""}${r.c.term ? '<small style="color:var(--down)">terminated</small>' : ""}</td>
       <td class="num"><b class="big">${fmt(r.views)}</b><small>gained in period</small></td>
       <td class="num"><b class="${cls(cpd, 0.8, 0.4)}">${r.days} of ${N} days</b><small>${nv} video${nv === 1 ? "" : "s"}${r.days ? ` · on every platform ${r.fullDays} of ${r.days} days` : ""}</small></td>
-      <td class="num">${n ? (n - r.unk ? `<b class="${cls(r.ru[0] / (n - r.unk), 0.85, 0.5)}">${r.ru[0]} of ${n - r.unk} fresh</b><small>${r.ru[1]} reused old clips · ${r.ru[2]} straight reposts${r.unk ? ` · ${r.unk} not checked yet` : ""}</small>` : "<small>filled by the next daily run</small>") : "<small>no videos</small>"}</td>
+      <td class="num">${n ? (n - r.unk ? `<b class="${cls(r.ru[0] / (n - r.unk), 0.85, 0.5)}">${r.ru[0]} of ${n} fresh</b><small>${r.ru[1]} reused old clips · ${r.ru[2]} straight reposts${r.unk ? ` · ${r.unk} not checked yet` : ""}</small>` : "<small>filled by the next daily run</small>") : "<small>no videos</small>"}</td>
       <td class="num">${n ? `<b class="${cls(r.onTop / n, 0.5, 0.2)}">${r.onTop} of ${n} videos</b><small>on a top-5 idea · ${r.iter} were iterations · ${r.ideasUsed} different idea${r.ideasUsed === 1 ? "" : "s"}, ${r.newIdeas} new to them</small>` : ""}</td>
       <td class="num">${!n ? "" : r.pk ? `<b class="${cls(r.onPick / n, 0.4, 0.1)}">${r.onPick} of ${n} videos</b><small>use the Discord picks from ${r.pk.date}</small>` : "<small>filled by the next daily run</small>"}</td>
       <td class="num">${!OD ? "<small>filled by the next daily run</small>" : OD[r.c.key] ? `<b class="good">Yes</b><small>${esc(OD[r.c.key].u)} · joined ${OD[r.c.key].joined}</small>` : '<b class="bad">No</b>'}</td>
@@ -513,7 +517,7 @@ async function unlock(pw) {
   let B; try { B = await decryptFile("bundle.enc", pw); } catch (e) { return false; }
   try { localStorage.setItem("gcpd_pw", pw); } catch (e) {}
   PW = pw; $("#gate").style.display = "none";
-  CORE = B.core; BK = B.buckets || {}; ADV = B.advice || {}; NEWD = {}; ((B.newacc || {}).creators || []).forEach(c => { NEWD[c.key] = new Set(c.new.map(v => v.u)); });
+  CORE = B.core; BK = B.buckets || {}; ADV = B.advice || {}; NEWD = {}; ((B.newacc || {}).creators || []).forEach(c => { NEWD[c.key] = new Set(c.new.map(v => v.u)); c.new.forEach(v => NEWL.add(tailId(v.l))); });
   $("#status").textContent = "loading ideas…";
   try { const d = await decryptFile("ideas.enc", pw); IDEAS = d.ideas; } catch (e) { $("#status").textContent = "ideas not available"; return true; }
   $("#status").textContent = "data as of " + B.generated_at + ((IDEAS.review || {}).generated ? " · review as of " + IDEAS.review.generated : " · review builds with the next daily run");

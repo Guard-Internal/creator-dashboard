@@ -304,6 +304,9 @@ ul.sl { list-style: none; margin: 0; padding: 0; font-size: 12.5px; }
 .cbox .msg .who { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 3px; } .cbox .msg .who b { color: var(--ink2); }
 .dlabel .lm { text-transform: none; letter-spacing: 0; font-weight: 500; }
 .dlabel a { margin-left: auto; }
+.slackbtn { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; background: #4a154b; color: #fff !important; font: 700 12.5px system-ui !important; text-transform: none; letter-spacing: 0; text-decoration: none; border-radius: 8px; padding: 7px 14px; }
+.slackbtn:hover { background: #611f69; }
+#feedpop .hd { align-items: center; } #feedpop .hd .x { margin-left: 8px; }
 /* roomier table */
 .rv { font-size: 13px; }
 .rv th { padding: 14px 14px 12px; }
@@ -344,7 +347,7 @@ details.dfold[open] { padding-bottom: 18px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 12:41</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 13:09</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -710,7 +713,7 @@ function table() {
           ${RU.length ? `<details class="ru"><summary><b class="bad">${RU.length} video${RU.length === 1 ? "" : "s"} with old footage</b> <span>${nRep ? nRep + " repost" + (nRep === 1 ? "" : "s") : ""}${nRep && nCl ? " · " : ""}${nCl ? nCl + " with reused clips" : ""} · show which</span></summary>
             <ul>${RU.map(a => `<li><a href="${esc(vl(a))}" target="_blank" rel="noopener">${a.u.slice(5)}</a> ${a.ru === 2 ? "<b class=\"bad\">repost</b>" : "<b class=\"meh\">reused clips</b>"}${a.rs && a.rs.length ? " <span>same frames as " + a.rs.map(x => `<a href="${esc(x.l)}" target="_blank" rel="noopener">${x.u.slice(5)}</a>`).join(", ") + "</span>" : ""}</li>`).join("")}</ul></details>` : ""}
         </div>
-        ${(() => { const v = convo(r.c); return v ? `<div class="dside"><div class="dlabel">Conversation <span class="lm">last ${Math.min(10, v.m.length)} messages</span>${v.id ? `<a href="https://app.slack.com/client/T08CN0E2CPM/${esc(v.id)}" target="_blank" rel="noopener">open in Slack ↗</a>` : ""}</div><div class="cbox">${convoHtml(v, 10)}</div>${v.full ? "" : `<div class="dnote">Our messages only. Their replies show up after the next Slack sync.</div>`}</div>` : ""; })()}
+        ${(() => { const v = convo(r.c); return v ? `<div class="dside"><div class="dlabel">Conversation <span class="lm">last ${Math.min(10, v.m.length)} messages</span>${v.id ? `<a class="slackbtn" href="https://app.slack.com/client/T08CN0E2CPM/${esc(v.id)}" target="_blank" rel="noopener">Open in Slack ↗</a>` : ""}</div><div class="cbox">${convoHtml(v, 10)}</div>${v.full ? "" : `<div class="dnote">Our messages only. Their replies show up after the next Slack sync.</div>`}</div>` : ""; })()}
       </div>
       ${PT ? `<details class="dfold"><summary>30-video plan, video by video</summary>${PT}</details>` : ""}
       ${GS ? `<details class="dfold"><summary>Top ideas: their version vs the best version <span>${nGap} video${nGap === 1 ? "" : "s"}</span></summary>${GS}</details>` : ""}
@@ -797,7 +800,7 @@ function openFeed(k) {
   const r = sampleRows().find(x => (x.c.key || x.c.name) === k), cc = (CORE.creators || []).find(x => x.key === k), c = r ? r.c : cc ? { key: cc.key, name: cc.name } : { key: k, name: k }, v = convo(c);
   if (!v) return;
   const el = document.createElement("div"); el.id = "feedpop";
-  el.innerHTML = `<div class="box"><div class="hd"><b>${esc(c.name)}</b>${v.id ? `<a href="https://app.slack.com/client/T08CN0E2CPM/${esc(v.id)}" target="_blank" rel="noopener">#${esc(v.ch)} in Slack ↗</a>` : ""}<button class="x" aria-label="Close">×</button></div><div class="bd">${convoHtml(v, 10)}</div><div class="ft">${v.full ? "Last 10 messages in their Slack channel, oldest first. Ours on the right, theirs on the left." : "Our last messages only. Their replies show up after the next Slack sync."}</div></div>`;
+  el.innerHTML = `<div class="box"><div class="hd"><b>${esc(c.name)}</b>${v.id ? `<a class="slackbtn" href="https://app.slack.com/client/T08CN0E2CPM/${esc(v.id)}" target="_blank" rel="noopener">Open in Slack ↗</a>` : ""}<button class="x" aria-label="Close">×</button></div><div class="bd">${convoHtml(v, 10)}</div><div class="ft">${v.full ? "Last 10 messages in their Slack channel, oldest first. Ours on the right, theirs on the left." : "Our last messages only. Their replies show up after the next Slack sync."}</div></div>`;
   el.addEventListener("click", e => { if (e.target === el || e.target.closest(".x")) el.remove(); });
   document.body.appendChild(el); const bd = el.querySelector(".bd"); bd.scrollTop = bd.scrollHeight;
 }

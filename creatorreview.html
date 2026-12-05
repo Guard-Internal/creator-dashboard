@@ -157,7 +157,7 @@ body.embed .cpanel { margin-top: 10px; }
 #feedpop .box { background: var(--card); border: 1px solid var(--ring); border-radius: 14px; width: min(720px, 94vw); max-height: 86vh; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
 #feedpop .hd { display: flex; align-items: baseline; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--ring); }
 #feedpop .hd b { font-size: 15px; } #feedpop .hd a { font-size: 12px; color: var(--ink2); } #feedpop .hd .x { margin-left: auto; cursor: pointer; font-size: 20px; line-height: 1; background: none; border: 0; color: var(--ink2); }
-#feedpop .bd { overflow: auto; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+#feedpop .bd { overflow: auto; overscroll-behavior: contain; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
 #feedpop .msg { border-radius: 10px; padding: 9px 12px; max-width: 88%; font-size: 13px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
 #feedpop .msg.tm { background: var(--card2); align-self: flex-end; }
 #feedpop .msg.cr { background: #fff; border: 1px solid var(--ring); align-self: flex-start; }
@@ -347,7 +347,7 @@ details.dfold[open] { padding-bottom: 18px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 13:09</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 13:12</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -783,7 +783,7 @@ function convo(c) {
 // when the team last messaged them, and who; hover for the text, click for the conversation
 function lastSent(c) {
   const v = convo(c), m = v ? v.m.filter(x => x.tm).pop() : null, k = esc(c.key || c.name);
-  if (!m) return `<td class="c${v ? " feedcell" : ""}" data-fk="${k}"><b class="bad">never</b><small>no message from us</small></td>`;
+  if (!m) return feedOf(c) || v ? `<td class="c${v ? " feedcell" : ""}" data-fk="${k}"><b class="bad">never</b><small>no message from us</small></td>` : `<td class="c"><small>no Slack channel</small></td>`;
   const [n, txt] = ago(m.dt.slice(0, 10)), last = v.m[v.m.length - 1];
   const waiting = last && !last.tm ? `<small class="bad">they replied, no answer yet</small>` : "";
   return `<td class="c feedcell" data-fk="${k}" title="${esc(m.a)}, ${esc(m.dt)}\n\n${esc(m.t)}"><b class="${n <= 3 ? "good" : n <= 7 ? "meh" : "bad"}">${txt}</b><small>${esc(m.dt.slice(5, 16))} · ${esc((m.a || "").split(" ")[0])}</small>${waiting}<small class="open">open conversation ▸</small></td>`;
@@ -801,10 +801,12 @@ function openFeed(k) {
   if (!v) return;
   const el = document.createElement("div"); el.id = "feedpop";
   el.innerHTML = `<div class="box"><div class="hd"><b>${esc(c.name)}</b>${v.id ? `<a class="slackbtn" href="https://app.slack.com/client/T08CN0E2CPM/${esc(v.id)}" target="_blank" rel="noopener">Open in Slack ↗</a>` : ""}<button class="x" aria-label="Close">×</button></div><div class="bd">${convoHtml(v, 10)}</div><div class="ft">${v.full ? "Last 10 messages in their Slack channel, oldest first. Ours on the right, theirs on the left." : "Our last messages only. Their replies show up after the next Slack sync."}</div></div>`;
-  el.addEventListener("click", e => { if (e.target === el || e.target.closest(".x")) el.remove(); });
+  el.addEventListener("click", e => { if (e.target === el || e.target.closest(".x")) closeFeed(); });
+  document.documentElement.style.overflow = "hidden"; document.body.style.overflow = "hidden";
   document.body.appendChild(el); const bd = el.querySelector(".bd"); bd.scrollTop = bd.scrollHeight;
 }
-document.addEventListener("keydown", e => { if (e.key === "Escape") { const p = document.getElementById("feedpop"); if (p) p.remove(); } });
+function closeFeed() { const p = document.getElementById("feedpop"); if (p) p.remove(); document.documentElement.style.overflow = ""; document.body.style.overflow = ""; }
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeFeed(); });
 function samplesTable() {
   const S = sampleRows(), q = $("#q").value.trim().toLowerCase();
   let h = `<p class="intro">Everyone the master sheet marks <b>Sample Received</b>. Days waiting counts from the day the sample arrived (the sheet's start date). Guard videos counts what we track on their accounts since then.</p><table class="rv"><tr><th>#</th><th>Creator</th><th>Sample arrived</th><th>Days with the sample</th><th>Guard videos since</th><th title="When the team last messaged them in their Slack channel, and who. Hover to read it, click to open the last 10 messages of the conversation.">Last message</th><th title="That message. Hover to read all of it.">What we told them</th></tr>`;

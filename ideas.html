@@ -165,7 +165,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 09:09</div></header>
+<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 09:20</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -186,6 +186,8 @@ body.embed .cpanel { margin-top: 10px; }
   <span class="fld">To <input type="date" id="to"></span>
 </div>
 <div class="controls" id="lifebar">
+  <span class="seg" id="vmode" title="Views gained in period: every video that gained views in the selected dates, however old, ranked by the views it gained in those dates (like the Creator Performance cards). Posted in period: only videos posted in the selected dates, with all their views to date."><button class="chip vm active" data-v="gain">Views gained in period</button><button class="chip vm" data-v="posted">Posted in period</button></span>
+  <span class="sep"></span>
   <span class="fld">Creators with lifetime views</span>
   <button class="chip lf active" data-l="0">Any</button>
   <button class="chip lf" data-l="1000000">1M+</button>
@@ -207,6 +209,7 @@ body.embed .cpanel { margin-top: 10px; }
 </div>
 <script>
 const $ = s => document.querySelector(s);
+let VMODE = "gain";
 let BUNDLE = null, CORE = null, IDEAS = null, LIFE = [], RANGE = "all", MINLIFE = 0, START = null, END = null;
 const PN = ["Instagram", "Facebook", "TikTok"], OPEN = new Set(), OPEN_CARDS = new Set(); let SORTKEY = "total";
 function fmt(n) { n = Number(n) || 0; if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + "M"; if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + "K"; return String(Math.round(n)); }
@@ -329,8 +332,18 @@ function render() {
   const C = CORE.creators, act = $("#active").checked, q = $("#q").value.trim().toLowerCase();
   const okCreator = ci => (!act || !C[ci].term) && LIFE[ci] >= MINLIFE && C[ci].key !== "guard_brand";
   const cards = [];
+  // "gain" mode: every analysed video that gained views in the dates, valued at the views it gained (IG/FB cross-posts: the larger of the two, plus TikTok)
+  const GAIN = VMODE === "gain" && RANGE !== "all";
+  let WIN = null;
+  if (GAIN) {
+    if (!LINKIDX) { LINKIDX = new Map(); CORE.videos.forEach((v, i) => LINKIDX.set(v.l, i)); }
+    const G = gainVals(START, END); WIN = new Map();
+    Object.values(IDEAS.attempts).forEach(a => { const s3 = [0, 0, 0]; a.videos.forEach(v => { const i = LINKIDX.get(v.l); if (i != null) s3[v.p] += G.get(i) || 0; });
+      const g = Math.max(s3[0], s3[1]) + s3[2]; if (g >= 1) WIN.set(a.id, Object.assign({}, a, { views: Math.round(g), gained: 1 })); });
+  }
+  const pick = id => { const a = IDEAS.attempts[id]; if (!a) return null; return GAIN ? WIN.get(id) || null : (a.u >= START && a.u <= END ? a : null); };
   IDEAS.ideas.forEach((idea, k) => {
-    const atts = idea.members.map(id => IDEAS.attempts[id]).filter(a => a && a.u >= START && a.u <= END && okCreator(a.c));
+    const atts = idea.members.map(pick).filter(a => a && okCreator(a.c));
     const br = idea.brief, show = $("#ibrief").value;
     if (show === "briefed" && !br) return;
     if (show === "organic" && br) return;
@@ -347,9 +360,9 @@ function render() {
   const sk = $("#isort").value; SORTKEY = sk;
   cards.sort((a, b) => (sk === "recent" || sk === "introduced") ? b[sk].localeCompare(a[sk]) || b.total - a.total : (b[sk] - a[sk]) || (b.total - a.total));
   const tried = new Set();
-  $("#rnote").textContent = `${cards.length} ideas · attempts posted ${START} → ${END}, views to date · a creator's IG/FB/TikTok copies of one video count as one attempt (views = max(IG, FB) + TikTok)`;
+  $("#rnote").textContent = `${cards.length} ideas · ${GAIN ? `every video that gained views ${START} → ${END}, however old, ranked by the views gained in those dates` : `attempts posted ${START} → ${END}, views to date`} · a creator's IG/FB/TikTok copies of one video count as one attempt (views = max(IG, FB) + TikTok)`;
   $("#list").innerHTML = cards.map(({ k, idea, rows, atts, origin, total }) => {
-    const IT = idea.iterations || {}, IO = idea.iter_of || {}, inAll = atts, inRange = new Set(atts.map(a => a.id));
+    const IT = idea.iterations || {}, IO = idea.iter_of || {}, inAll = atts, inRange = new Set(atts.map(a => a.id)), inMap = new Map(atts.map(a => [a.id, a]));
     let F = ITF.get(k); if (F && !IT[F]) F = undefined;
     const FN = F == null ? "" : F ? IT[F].name : "Original form";
     if (F != null) {  // everything on the card below shows only this iteration
@@ -378,7 +391,7 @@ function render() {
       allM.forEach(a => { const t = IO[a.id] || ""; if (grp.has(t)) grp.get(t).push(a); });
       const rowsIt = [...grp.entries()].filter(([, l]) => l.length).map(([t, l]) => {
         l.sort((x, y) => x.u.localeCompare(y.u));
-        const inR = l.filter(a => inRange.has(a.id)), v = inR.reduce((s2, a) => s2 + a.views, 0);
+        const inR = l.filter(a => inRange.has(a.id)).map(a => inMap.get(a.id)), v = inR.reduce((s2, a) => s2 + a.views, 0);
         return { t, l, inR, v };
       }).sort((x, y) => y.v - x.v || y.l.length - x.l.length);
       itHtml = `<div class="its"><h4>Iterations <small>${F == null ? "click one to see only its videos" : ""}</small>${F == null ? "" : `<button class="itclear">✕ Show all iterations</button>`}</h4><table>${rowsIt.map(x => `<tr class="${x.inR.length ? "" : "dim"}${F === x.t ? " on" : ""}" data-t="${esc(x.t)}"><td class="itn" title="${esc(x.t ? IT[x.t].change : "The idea as first done")}"><button aria-pressed="${F === x.t}">${esc(x.t ? IT[x.t].name : "Original form")}</button></td><td>${fmt(x.v)}<small> views</small></td><td>${x.inR.length}<small> in period · ${x.l.length} all-time</small></td><td><small>first</small> ${esc(x.l[0].creator)}, ${esc(x.l[0].u)}</td></tr>`).join("")}</table></div>`;
@@ -393,7 +406,7 @@ function render() {
           <div class="cbest">${fmt(r.best)}<small style="font:500 11px system-ui;color:var(--muted)"> best</small>${r.list.length > 1 ? ` <span style="color:var(--muted);font-weight:400">·</span> ${fmt(r.total)}<small style="font:500 11px system-ui;color:var(--muted)"> total across ${r.list.length}</small>` : ""}</div>${hk}</div>
         <div class="atts">${r.list.map(a => {
           const v0 = a.videos.slice().sort((x, y) => y.v - x.v)[0], img = thumbOf(a);
-          return `<a class="att" href="${esc(v0.l)}" target="_blank" rel="noopener" title="${esc(a.t)}"><div class="im">${img ? `<img loading="lazy" src="data:image/jpeg;base64,${img}">` : ""}<span class="pl p${v0.p}"></span></div><div class="v">${fmt(a.views)}</div><div class="d">${esc(a.u)}${a.videos.length > 1 ? "<br>" + a.videos.length + " platforms" : ""}</div>${itTag(a)}</a>`;
+          return `<a class="att" href="${esc(v0.l)}" target="_blank" rel="noopener" title="${esc(a.t)}"><div class="im">${img ? `<img loading="lazy" src="data:image/jpeg;base64,${img}">` : ""}<span class="pl p${v0.p}"></span></div><div class="v">${a.gained ? "+" : ""}${fmt(a.views)}</div><div class="d">${a.gained ? "posted " : ""}${esc(a.u)}${a.videos.length > 1 ? "<br>" + a.videos.length + " platforms" : ""}</div>${itTag(a)}</a>`;
         }).join("")}</div></div>`;
     }).join("");
     const best = atts.slice().sort((x, y) => y.views - x.views)[0] || origin;
@@ -431,6 +444,7 @@ function recompute() {
 $("#rangebar").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; CARD_TOTAL = null; RANGE = b.dataset.r; document.querySelectorAll("[data-r]").forEach(x => x.classList.toggle("active", x === b)); recompute(); });
 ["#from", "#to"].forEach(s => $(s).addEventListener("change", () => { if (!$("#from").value || !$("#to").value) return; CARD_TOTAL = null; RANGE = "custom"; document.querySelectorAll("[data-r]").forEach(x => x.classList.remove("active")); recompute(); }));
 $("#lifebar").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; MINLIFE = Number(b.dataset.l); document.querySelectorAll(".lf").forEach(x => x.classList.toggle("active", x === b)); render(); });
+$("#vmode").addEventListener("click", e => { const b = e.target.closest(".vm"); if (!b) return; VMODE = b.dataset.v; document.querySelectorAll(".vm").forEach(x => x.classList.toggle("active", x === b)); render(); });
 $("#active").addEventListener("change", render); $("#isort").addEventListener("change", render); $("#ibrief").addEventListener("change", render);
 $("#cpanel").addEventListener("click", e => { const b = e.target.closest(".cmode"); if (!b) return; CMODE = b.dataset.m; CARD_TOTAL = null; render(); });
 $("#icreator").addEventListener("change", () => { CARD_TOTAL = null; const v = $("#icreator").value; CREATOR = v === "" ? null : +v; render(); });

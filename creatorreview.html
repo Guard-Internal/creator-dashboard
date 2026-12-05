@@ -207,6 +207,19 @@ body.embed .cpanel { margin-top: 10px; }
 .wk td.c { border-left: 1px solid var(--grid); min-width: 88px; } .wk td.c b { display: block; font-size: 12.5px; }
 .wk td.c small { color: var(--muted); } .wk td.c.z { color: var(--muted); }
 @media (max-width: 900px) { .rv .hide-s { display: none; } }
+.plinks { display: flex; gap: 6px; margin: 2px 0 3px; }
+.plinks a { font: 700 10.5px system-ui; color: #fff; border-radius: 4px; padding: 1px 5px; text-decoration: none; }
+.plinks a.p0 { background: var(--ig); } .plinks a.p1 { background: var(--fb); } .plinks a.p2 { background: var(--tt); }
+.mo { display: flex; gap: 3px; align-items: flex-end; height: 34px; margin: 4px 0 2px; }
+.mo span { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 30px; height: 100%; font-size: 9.5px; color: var(--muted); }
+.mo i { display: block; width: 18px; background: var(--ink2); border-radius: 2px 2px 0 0; min-height: 1px; }
+.mo span.cur i { background: var(--muted); opacity: .5; }
+.trend { font: 700 12px system-ui; } .trend.up { color: var(--up); } .trend.down { color: var(--down); } .trend.flat { color: var(--muted); }
+table.p30 { border-collapse: collapse; font-size: 12px; margin: 6px 0 10px; width: 100%; max-width: 1300px; }
+table.p30 td, table.p30 th { border-bottom: 1px solid var(--grid); padding: 4px 6px; text-align: left; vertical-align: top; }
+table.p30 th { font-size: 11px; color: var(--muted); }
+.rp { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin: 0 1px; font: 700 9px/14px system-ui; text-align: center; color: #fff; cursor: help; }
+.rp.p { background: var(--up); } .rp.f { background: var(--down); } .rp.u { background: var(--grid); color: var(--muted); }
 </style>
 </head>
 <body>
@@ -216,7 +229,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 08:50</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 09:09</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -421,6 +434,58 @@ function lastMsg(c) {
   const m = l[l.length - 1], n = Math.max(0, dayDiff(m.d, todayIso()));
   return `<b class="${n <= 7 ? "good" : n <= 14 ? "meh" : "bad"}" title="${esc(m.t)}">${n === 0 ? "today" : n === 1 ? "yesterday" : n + " days ago"}</b><small title="${esc(m.t)}">${esc(m.dt.slice(5, 16))} · ${esc((m.a || "").split(" ")[0])}</small>`;
 }
+// profile links (from the payment sheet's social links)
+const PL = [["instagram", "IG", 0], ["tiktok", "TT", 2], ["facebook", "FB", 1]];
+function plinks(c) { const L = c.links || {}; const a = []; PL.forEach(([k, lb, p]) => (L[k] || []).forEach(x => x.url && a.push(`<a class="p${p}" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.u || "")}">${lb}</a>`))); return a.length ? `<div class="plinks">${a.join("")}</div>` : ""; }
+// views gained per calendar month (same daily series as best/last 30 days; history starts Apr 29)
+const MN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function months(key) {
+  const s = (CORE.series || {})[key] || {}, m = new Map(), cur = todayIso().slice(0, 7), out = [];
+  Object.keys(s).forEach(d => { if (d >= "2026-05-01") m.set(d.slice(0, 7), (m.get(d.slice(0, 7)) || 0) + s[d]); });
+  for (let y = 2026, mo = 5; ; ) { const k = `${y}-${String(mo).padStart(2, "0")}`; if (k > cur) break; out.push([k, m.get(k) || 0]); if (mo === 12) { y++; mo = 1; } else mo++; }
+  return out;
+}
+const mname = k => MN[+k.slice(5) - 1];
+function monthCell(c, start) {
+  const t = todayIso(), cur = t.slice(0, 7), M = months(c.key).filter(([k]) => !start || k >= start.slice(0, 7));
+  if (!M.length) return "<small>no views yet</small>";
+  const full = M.filter(([k]) => k < cur), dIn = +t.slice(8, 10) - 1, curV = (M.find(([k]) => k === cur) || [0, 0])[1];
+  const pace = dIn >= 5 ? curV * new Date(+t.slice(0, 4), +t.slice(5, 7), 0).getDate() / dIn : null;
+  let tr;
+  if (full.length >= 2) {
+    const a = full[full.length - 2], b = full[full.length - 1], ch = a[1] ? (b[1] - a[1]) / a[1] : (b[1] ? 1 : 0);
+    const c3 = full.length >= 3 ? full.slice(-3).map(x => x[1]) : null, up3 = c3 && c3[0] < c3[1] && c3[1] < c3[2], dn3 = c3 && c3[0] > c3[1] && c3[1] > c3[2];
+    const k = ch >= 0.15 ? "up" : ch <= -0.15 ? "down" : "flat";
+    const why = `${mname(b[0])} vs ${mname(a[0])}: ${ch >= 0 ? "+" : ""}${Math.round(ch * 100)}%${up3 ? " · 3 months up in a row" : dn3 ? " · 3 months down in a row" : ""}`;
+    tr = `<b class="trend ${k}">${k === "up" ? "↑ climbing" : k === "down" ? "↓ declining" : "→ flat"}</b><small>${esc(why)}</small>`;
+  } else tr = "<small>under 2 full months of data</small>";
+  const show = M.slice(-5), mx = Math.max(1, ...show.map(([k, v]) => k === cur && pace ? Math.max(v, pace) : v));
+  const bars = show.map(([k, v]) => `<span class="${k === cur ? "cur" : ""}" title="${mname(k)} ${k.slice(0, 4)}: ${fmt(v)}${k === cur ? " so far" + (pace ? ", on pace for " + fmt(pace) : "") : ""}"><i style="height:${Math.round(24 * v / mx)}px"></i>${mname(k)}</span>`).join("");
+  const nums = show.map(([k, v]) => `${mname(k)} ${fmt(v)}`).join(" · ");
+  const mo = start ? Math.floor(dayDiff(start, t) / 30.4) + 1 : null;
+  return `<div class="mo">${bars}</div>${tr}<small>${nums}${pace ? ` (this month on pace for ${fmt(pace)})` : ""}</small>${mo && mo <= 6 ? `<small>month ${mo} since they started</small>` : ""}`;
+}
+// 30-video plan, judged video by video against the plan (built nightly from Parker's breakdowns)
+const RL = { hook: "Hook", text: "On-screen text", sound: "Sound", assembly_sounds: "6 assembly sounds", framing: "Framing", background: "Background", light: "Daylight", product_moment: "Product moment", payoff: "Blackout + reopen", length: "12-15 s", idea_specifics: "Idea done as written", variation: "Changed up from last time" };
+const RC = { hook: "H", text: "T", sound: "S", assembly_sounds: "6", framing: "F", background: "B", light: "L", product_moment: "P", payoff: "D", length: "s", idea_specifics: "I", variation: "V" };
+const PLAN30 = c => ((IDEAS.review || {}).plan30 || {})[c.key];
+function planCell(r) {
+  const p = PLAN30(r.c);
+  if (!p) return null;
+  const sent = p.src === "slack" ? `sent in Slack ${p.from.slice(5)}` : `given at onboarding (started ${p.from.slice(5)})`;
+  const re = p.sends.length > 1 ? ` · brought up in Slack ${p.sends.length}×` : p.src === "onboarding" && p.sends.length ? ` · brought up in Slack ${p.sends[0].d.slice(5)}` : "";
+  if (!p.n) return `<b class="bad">0 of 30 videos</b><small>${sent}${re}</small>`;
+  const g = p.graded;
+  return `<b class="${cls(p.n / 30, 0.99, 0.3)}">${p.n} of 30 videos</b><small>${sent}${re}</small>` +
+    (g ? `<small><b class="${cls(p.slot_ok / g, 0.7, 0.4)}">${p.slot_ok} of ${g}</b> the idea the plan says for that video${p.rule_pct != null ? ` · <b class="${cls(p.rule_pct, 70, 45)}">${p.rule_pct}%</b> of the rules met` : ""}</small>${p.missed.length ? `<small>most missed: ${esc(p.missed.slice(0, 3).map(m => m[0] + " (" + m[1] + ")").join(", "))}</small>` : ""}${g < p.n ? `<small>${p.n - g} still being checked</small>` : ""}`
+      : "<small>being checked with Parker, fills in over the next nightly runs</small>");
+}
+function planTable(r) {
+  const p = PLAN30(r.c); if (!p || !p.vids.length) return "";
+  const keys = Object.keys(RL);
+  return `<b>30-video plan, video by video</b> <small style="display:inline">(${p.src === "slack" ? "sent in Slack" : "given at onboarding"} ${p.from}. Squares: H hook, T text, S sound, 6 assembly sounds, F framing, B background, L daylight, P product moment, D blackout and reopen, s length, I the idea as written, V changed up from last time. Green = met, red = missed, grey = can't tell. Hover a square for what was seen.)</small>
+  <table class="p30"><tr><th>#</th><th>Posted</th><th>Plan says</th><th>They posted</th><th>Views</th><th>Fresh</th><th>Rules</th><th>Fix first</th></tr>${p.vids.map(v => `<tr><td>${v.n}</td><td><a href="${esc(v.l)}" target="_blank" rel="noopener">${v.u.slice(5)}</a></td><td>${esc(v.exp)}</td><td>${v.got ? `<b class="${v.ok ? "good" : "bad"}">${esc(v.got === "other" ? "not a plan idea" : v.got)}</b>` : "<small>not checked yet</small>"}</td><td class="num">${fmt(v.v)}</td><td>${v.fresh == null ? "" : v.fresh ? '<span class="good">yes</span>' : '<span class="bad">no</span>'}</td><td>${v.r ? keys.map(k => { const x = v.r[k]; return x ? `<span class="rp ${x[0]}" title="${esc(RL[k] + ": " + x[1])}">${RC[k]}</span>` : ""; }).join("") + (v.pk ? "" : ' <small style="display:inline">(no Parker breakdown, judged from stills)</small>') : ""}</td><td><small>${esc(v.fix || "")}</small></td></tr>`).join("")}</table>`;
+}
 function flags(r) {
   const f = [];
   if (r.low) f.push(`posted ${r.wk} of last 7 days`);
@@ -465,26 +530,27 @@ function tile(a) {
 function table() {
   const OD = (IDEAS.review || {}).on_discord;
   const R = rows(), N = Math.max(1, dayDiff(START, END) + 1), T5 = topFor(gainVals(START, END)).list;
-  let h = `<div class="top5"><b>Top 5 ideas ${START.slice(5)} → ${END.slice(5)}:</b> ${T5.map(([key, v], k) => `${k + 1}. ${esc(topName(key))} <small>(${fmt(v)})</small>`).join(" · ")}</div><table class="rv"><tr><th>#</th><th>Creator</th><th>Views</th><th title="Days in the period with at least one Guard video, then the number of days on each platform. One posting day counts as one video, and every other column is out of those videos.">Posting daily? <span class="qm">?</span></th><th title="Out of one video per posting day (a day with several videos counts the new one). Each video\'s frames are compared with all of the creator\'s earlier videos. Fresh = new footage. Reused clips = old shots cut into a new video. Repost = the same video posted again.">New content or reposts? <span class="qm">?</span></th><th title="Top ideas = the 5 idea variations (an idea plus one way of doing it, e.g. Failed fix: tin foil) with the most views across all creators in the selected period (listed above the table). Iteration = a variation of one of those ideas. New to them = an idea this creator had never posted before this period.">Using top ideas? <span class="qm">?</span></th><th title="How many of their videos (one per posting day) use the ideas the team posted in Discord most recently.">Using Discord picks? <span class="qm">?</span></th><th title="Whether the creator is a member of the Guard Discord server, checked with every daily run.">On Discord? <span class="qm">?</span></th><th title="For creators who started in the last 5 months: how many of their videos in the period (one per posting day) use one of the 8 ideas in the 30-video plan.">Following the 30-video plan? <span class="qm">?</span></th><th title="2+ videos in a day = more than one new video posted on the same day. Missing platforms = video not on every platform they post to. Month-end dump = half the videos in the last 3 days of a month. No proven ideas = no top idea and no Discord pick in the period.">Red flags <span class="qm">?</span></th><th title="When the team last gave this creator feedback on their content in their Slack channel. Payments, shipping, admin and announcements sent to every creator are left out. Hover the date to read the message. Slack last read ${esc(ADVAT)}.">Last feedback <span class="qm">?</span></th><th title="Which of the three rules applies. Top creator = had a 5M+ 30-day stretch. Performing = 5M+ in the last 30 days. Using winning ideas = 70% or more of their videos in the period are on a top-5 idea. Bullets: what is not working, from Parker\'s breakdown of every new video.">What to do <span class="qm">?</span></th></tr>`;
+  let h = `<div class="top5"><b>Top 5 ideas ${START.slice(5)} → ${END.slice(5)}:</b> ${T5.map(([key, v], k) => `${k + 1}. ${esc(topName(key))} <small>(${fmt(v)})</small>`).join(" · ")}</div><table class="rv"><tr><th>#</th><th>Creator</th><th>Views</th><th title="Views gained per calendar month since they started (view history starts Apr 29). Climbing or declining compares the last full month with the one before (15% or more either way). The faded bar is this month so far.">Views by month <span class="qm">?</span></th><th title="Days in the period with at least one Guard video, then the number of days on each platform. One posting day counts as one video, and every other column is out of those videos.">Posting daily? <span class="qm">?</span></th><th title="Out of one video per posting day (a day with several videos counts the new one). Each video\'s frames are compared with all of the creator\'s earlier videos. Fresh = new footage. Reused clips = old shots cut into a new video. Repost = the same video posted again.">New content or reposts? <span class="qm">?</span></th><th title="Top ideas = the 5 idea variations (an idea plus one way of doing it, e.g. Failed fix: tin foil) with the most views across all creators in the selected period (listed above the table). Iteration = a variation of one of those ideas. New to them = an idea this creator had never posted before this period.">Using top ideas? <span class="qm">?</span></th><th title="How many of their videos (one per posting day) use the ideas the team posted in Discord most recently.">Using Discord picks? <span class="qm">?</span></th><th title="Whether the creator is a member of the Guard Discord server, checked with every daily run.">On Discord? <span class="qm">?</span></th><th title="Whether they got the 30-video plan (a Slack message with the plan, or onboarding for creators who started after Sep 8), how many of its 30 videos they have posted since, how many were the idea the plan says for that video number, and how many of the plan's rules they met: hook, on-screen text, sound, the six assembly sounds, framing, background, daylight, product moment, blackout and reopen, 12 to 15 seconds, the idea's own specifics, fresh footage, changed up on repeats. Each video is checked against the plan from Parker's breakdown. Click the row to see every video.">30-video plan <span class="qm">?</span></th><th title="2+ videos in a day = more than one new video posted on the same day. Missing platforms = video not on every platform they post to. Month-end dump = half the videos in the last 3 days of a month. No proven ideas = no top idea and no Discord pick in the period.">Red flags <span class="qm">?</span></th><th title="When the team last gave this creator feedback on their content in their Slack channel. Payments, shipping, admin and announcements sent to every creator are left out. Hover the date to read the message. Slack last read ${esc(ADVAT)}.">Last feedback <span class="qm">?</span></th><th title="Which of the three rules applies. Top creator = had a 5M+ 30-day stretch. Performing = 5M+ in the last 30 days. Using winning ideas = 70% or more of their videos in the period are on a top-5 idea. Bullets: what is not working, from Parker\'s breakdown of every new video.">What to do <span class="qm">?</span></th></tr>`;
   R.forEach((r, i) => {
     const n = r.att.length, cpd = r.days / N;
     const fl = flags(r);
     const showPlan = r.start && dayDiff(r.start, END) <= 150, X0 = prepIdx();
     h += `<tr class="row${r.al ? " g-alarm" : r.b ? " g-" + r.b.bucket : ""}" data-ci="${r.ci}"><td class="num" style="color:var(--muted)">${i + 1}</td>
-      <td><div class="name">${esc(r.c.name)}</div>${r.al ? `<span class="alarm" title="Reached 5M+ views in a 30-day stretch, now under 5M in the last 30 days.">⚠ Top performer, not performing</span>` : ""}<small class="${r.al ? "alv" : ""}" title="Best 30 days ended ${r.pk30.bestEnd || "-"} (view history starts Apr 29)">best 30d ${fmt(r.pk30.best)} · last 30d ${fmt(r.now30)}</small>${r.b ? `<span class="gp ${r.b.bucket}">${GNAME[r.b.bucket]}</span>` : ""}${r.c.term ? '<small style="color:var(--down)">terminated</small>' : ""}</td>
+      <td><div class="name">${esc(r.c.name)}</div>${plinks(r.c)}${r.al ? `<span class="alarm" title="Reached 5M+ views in a 30-day stretch, now under 5M in the last 30 days.">⚠ Top performer, not performing</span>` : ""}<small class="${r.al ? "alv" : ""}" title="Best 30 days ended ${r.pk30.bestEnd || "-"} (view history starts Apr 29)">best 30d ${fmt(r.pk30.best)} · last 30d ${fmt(r.now30)}</small>${r.b ? `<span class="gp ${r.b.bucket}">${GNAME[r.b.bucket]}</span>` : ""}${r.c.term ? '<small style="color:var(--down)">terminated</small>' : ""}</td>
       <td class="num"><b class="big">${fmt(r.views)}</b><small>gained in period</small></td>
+      <td>${monthCell(r.c, r.start)}</td>
       <td class="num"><b class="${cls(cpd, 0.8, 0.4)}">${r.days} of ${N} days</b>${r.days ? `<small>Instagram ${r.platDays[0]} · TikTok ${r.platDays[2]} · Facebook ${r.platDays[1]}</small>` : ""}</td>
       <td class="num">${n ? (n - r.unk ? `<b class="${cls(r.ru[0] / (n - r.unk), 0.85, 0.5)}">${r.ru[0]} of ${n} fresh</b><small>${r.ru[1]} reused old clips · ${r.ru[2]} straight repost${r.ru[2] === 1 ? "" : "s"}${r.unk ? ` · ${r.unk} not checked yet` : ""}</small>` : "<small>filled by the next daily run</small>") : "<small>no videos</small>"}</td>
       <td class="num">${n ? `<b class="${cls(r.onTop / n, 0.5, 0.2)}">${r.onTop} of ${n} videos</b><small>on a top-5 idea · ${r.iter} were iterations · ${r.ideasUsed} different idea${r.ideasUsed === 1 ? "" : "s"}, ${r.newIdeas} new to them</small>` : ""}</td>
       <td class="num">${!n ? "" : r.pk ? `<b class="${cls(r.onPick / n, 0.4, 0.1)}">${r.onPick} of ${n} videos</b><small>use the Discord picks from ${r.pk.date}</small>` : "<small>filled by the next daily run</small>"}</td>
       <td class="num">${!OD ? "<small>filled by the next daily run</small>" : OD[r.c.key] ? `<b class="good">Yes</b><small>${esc(OD[r.c.key].u)} · joined ${OD[r.c.key].joined}</small>` : '<b class="bad">No</b>'}</td>
-      <td class="num">${!showPlan ? '<small>not on the plan</small>' : !X0.plan.size ? "<small>filled by the next daily run</small>" : (n ? `<b class="${cls(r.planNow / n, 0.6, 0.3)}">${r.planNow} of ${n} videos</b><small>on plan ideas</small>` : "") + `<small>${r.planDone >= 30 ? "past their first 30 videos" : `video ${r.planDone} of their first 30`}</small>`}</td>
+      <td class="num">${planCell(r) || (!showPlan ? '<small>not on the plan</small>' : !X0.plan.size ? "<small>filled by the next daily run</small>" : (n ? `<b class="${cls(r.planNow / n, 0.6, 0.3)}">${r.planNow} of ${n} videos</b><small>on plan ideas</small>` : "") + `<small>${r.planDone >= 30 ? "past their first 30 videos" : `video ${r.planDone} of their first 30`}</small>`)}</td>
       <td>${fl.map(f => `<span class="flag">${esc(f)}</span>`).join("") || '<small>none</small>'}</td>
       <td class="num">${lastMsg(r.c)}</td>
       <td class="diag"><span class="st ${r.rule}" title="${esc(RULE[r.rule][1])}">${RULE[r.rule][0]}</span>${r.low ? `<span class="st r4" title="Every creator posts at least 5 days a week. ${r.wk} of the last 7 days had a new video.">4 · Post 5+ days a week</span>` : ""}${r.rule === "r7" && r.inPlan ? `<small>post ${r.planDone} of 30 · advice due at post ${(Math.floor(r.planDone / 7) + 1) * 7}</small>` : ""}${r.d ? (r.d.problems ? (r.d.problems.length ? `<ul class="pb">${r.d.problems.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : '<small>nothing wrong this week</small>') : "") : ""}</td></tr>`;
     if (OPEN.has(r.ci)) {
       r.allAtt.forEach(a => { const idea = prepIdx().ideaOf[a.id]; if (idea) ensureThumbs(idea.tf); });
-      h += `<tr class="detail"><td></td><td colspan="11">${r.d ? `<b>What to tell them</b><ul class="fx">${r.d.fixes.map(f => `<li>${esc(f)}</li>`).join("")}</ul><small style="margin-bottom:8px">From the last 7 days, as of ${esc(r.d.as_of || "")}. Every video posted in the period is below.</small>` : ""}
+      h += `<tr class="detail"><td></td><td colspan="12">${planTable(r)}${r.d ? `<b>What to tell them</b><ul class="fx">${r.d.fixes.map(f => `<li>${esc(f)}</li>`).join("")}</ul><small style="margin-bottom:8px">From the last 7 days, as of ${esc(r.d.as_of || "")}. Every video posted in the period is below.</small>` : ""}
         <div class="tiles">${r.allAtt.slice().sort((a, b) => b.u.localeCompare(a.u)).map(tile).join("") || "<small>No videos in this period.</small>"}</div>
         ${r.pk ? `<div class="pkline"><b>Latest Discord picks (${r.pk.date}):</b> ${esc(r.pk.ids.map(id => (IDEAS.ideas.find(i => i.id === id) || {}).name || id).join(", "))}</div>` : ""}</td></tr>`;
     }

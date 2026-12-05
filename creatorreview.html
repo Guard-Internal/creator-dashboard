@@ -229,7 +229,7 @@ table.p30 th { font-size: 11px; color: var(--muted); }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 09:20</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 09:29</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -242,15 +242,15 @@ table.p30 th { font-size: 11px; color: var(--muted); }
 <div class="rulesets">
 <div class="rules"><b>Top creators</b> <small>(had a 5M+ 30-day stretch)</small><ol>
 <li><b>Performing (5M+ views in the last 30 days, whatever ideas they post)</b> → give them brand new ideas made by us.</li>
-<li><b>Not performing, under 70% of videos on top ideas</b> → show them what's performing and tell them to post what's working for others.</li>
-<li><b>Not performing, 70%+ of videos on top ideas</b> → give them brand new ideas they haven't tested before.</li>
+<li><b>Not performing, under 70% of videos on a top-10 iteration</b> → show them what's performing and tell them to post what's working for others.</li>
+<li><b>Not performing, 70%+ of videos on a top-10 iteration</b> → give them brand new ideas they haven't tested before.</li>
 </ol></div>
 <div class="rules r4b"><b>Everyone</b><ol start="4">
 <li><b>Posting on fewer than 5 of the last 7 days</b> → tell them to post at least 5 days a week. The best creators should be posting the most.</li>
 </ol></div>
 <div class="rules rnb"><b>Not top creators yet</b> <small>(never had a 5M+ 30-day stretch)</small><ol start="5">
 <li><b>New creator, under 80% of videos on the 30-video plan</b> → push them to follow the plan.</li>
-<li><b>Past the plan (or not on it), under 70% of videos on top ideas</b> → tell them they're not executing the best ideas and give them the ideas to try.</li>
+<li><b>Past the plan (or not on it), under 70% of videos on a top-10 iteration</b> → tell them they're not executing the best ideas and give them the ideas to try.</li>
 <li><b>Following the plan or the top ideas but not popping off</b> → go through their 5 most recent videos and send a Loom on what to fix if needed. New creators get this every 7 posts, but only while they follow the plan or the top ideas.</li>
 </ol></div>
 </div>
@@ -289,7 +289,7 @@ const RULE = {
   r2: ["2 · Show what's working", "Top creator, not performing, not using winning ideas: show them what's performing and tell them to post what's working for others."],
   r3: ["3 · Untested ideas", "Top creator, not performing, already using winning ideas: give them brand new ideas they haven't tested before."],
   r5: ["5 · Follow the 30-video plan", "New creator, under 80% of their videos so far follow the 30-video plan: push them to follow it."],
-  r6: ["6 · Give them the top ideas", "Not a top creator, under 70% of their videos in the period are on top-5 ideas: tell them they're not executing the best ideas and give them these to try."],
+  r6: ["6 · Give them the top ideas", "Not a top creator, under 70% of their videos in the period are on top-10 iterations: tell them they're not executing the best ideas and give them these to try."],
   r7: ["7 · Review last 5 videos", "Doing the right things (plan or top ideas) but not popping off: go through their 5 most recent videos and send a Loom on what to fix if needed. New creators get this every 7 posts."],
   r0: ["No videos this period", "Nothing posted in the selected period."] };
 function rule(r) {
@@ -347,7 +347,7 @@ function prepIdx() {
   IDX = { ideaOf, itOf, top, byC, linkIdx, plan, disc, ideaVids };
   return IDX;
 }
-// top ideas = the 5 idea variations (idea + iteration) with the most views gained in the selected window, across all creators
+// top ideas = the 10 iterations (idea + one way of doing it) with the most views gained in the selected window, across all creators
 function topName(key) {
   const [id, it] = key.split("|"), idea = IDEAS.ideas.find(i => i.id === id) || {};
   const t = it && (idea.iterations || {})[it]; const tn = t && (typeof t === "string" ? t : t.name);
@@ -357,7 +357,7 @@ const TOPC = new WeakMap();
 function topFor(G) {
   if (TOPC.has(G)) return TOPC.get(G);
   const sum = new Map(); prepIdx().ideaVids.forEach(([id, i]) => { const g = G.get(i); if (g) sum.set(id, (sum.get(id) || 0) + g); });
-  const list = [...sum].sort((a, b) => b[1] - a[1]).slice(0, 5), r = { set: new Set(list.map(x => x[0])), list };
+  const list = [...sum].sort((a, b) => b[1] - a[1]).slice(0, 10), r = { set: new Set(list.map(x => x[0])), list };
   TOPC.set(G, r); return r;
 }
 // "proven" = reached 5M+ views in some 30-day stretch; alarm = proven but under 5M in the 30 days to the end date
@@ -530,7 +530,7 @@ function tile(a) {
 function table() {
   const OD = (IDEAS.review || {}).on_discord;
   const R = rows(), N = Math.max(1, dayDiff(START, END) + 1), T5 = topFor(gainVals(START, END)).list;
-  let h = `<div class="top5"><b>Top 5 ideas ${START.slice(5)} → ${END.slice(5)}:</b> ${T5.map(([key, v], k) => `${k + 1}. ${esc(topName(key))} <small>(${fmt(v)})</small>`).join(" · ")}</div><table class="rv"><tr><th>#</th><th>Creator</th><th>Views</th><th title="Views gained per calendar month since they started (view history starts Apr 29). Climbing or declining compares the last full month with the one before (15% or more either way). The faded bar is this month so far.">Views by month <span class="qm">?</span></th><th title="Days in the period with at least one Guard video, then the number of days on each platform. One posting day counts as one video, and every other column is out of those videos.">Posting daily? <span class="qm">?</span></th><th title="Out of one video per posting day (a day with several videos counts the new one). Each video\'s frames are compared with all of the creator\'s earlier videos. Fresh = new footage. Reused clips = old shots cut into a new video. Repost = the same video posted again.">New content or reposts? <span class="qm">?</span></th><th title="Top ideas = the 5 idea variations (an idea plus one way of doing it, e.g. Failed fix: tin foil) with the most views across all creators in the selected period (listed above the table). Iteration = a variation of one of those ideas. New to them = an idea this creator had never posted before this period.">Using top ideas? <span class="qm">?</span></th><th title="How many of their videos (one per posting day) use the ideas the team posted in Discord most recently.">Using Discord picks? <span class="qm">?</span></th><th title="Whether the creator is a member of the Guard Discord server, checked with every daily run.">On Discord? <span class="qm">?</span></th><th title="Whether they got the 30-video plan (a Slack message with the plan, or onboarding for creators who started after Sep 8), how many of its 30 videos they have posted since, how many were the idea the plan says for that video number, and how many of the plan's rules they met: hook, on-screen text, sound, the six assembly sounds, framing, background, daylight, product moment, blackout and reopen, 12 to 15 seconds, the idea's own specifics, fresh footage, changed up on repeats. Each video is checked against the plan from Parker's breakdown. Click the row to see every video.">30-video plan <span class="qm">?</span></th><th title="2+ videos in a day = more than one new video posted on the same day. Missing platforms = video not on every platform they post to. Month-end dump = half the videos in the last 3 days of a month. No proven ideas = no top idea and no Discord pick in the period.">Red flags <span class="qm">?</span></th><th title="When the team last gave this creator feedback on their content in their Slack channel. Payments, shipping, admin and announcements sent to every creator are left out. Hover the date to read the message. Slack last read ${esc(ADVAT)}.">Last feedback <span class="qm">?</span></th><th title="Which of the three rules applies. Top creator = had a 5M+ 30-day stretch. Performing = 5M+ in the last 30 days. Using winning ideas = 70% or more of their videos in the period are on a top-5 idea. Bullets: what is not working, from Parker\'s breakdown of every new video.">What to do <span class="qm">?</span></th></tr>`;
+  let h = `<div class="top5"><b>Top 10 iterations ${START.slice(5)} → ${END.slice(5)}:</b> ${T5.map(([key, v], k) => `${k + 1}. ${esc(topName(key))} <small>(${fmt(v)})</small>`).join(" · ")}</div><table class="rv"><tr><th>#</th><th>Creator</th><th>Views</th><th title="Views gained per calendar month since they started (view history starts Apr 29). Climbing or declining compares the last full month with the one before (15% or more either way). The faded bar is this month so far.">Views by month <span class="qm">?</span></th><th title="Days in the period with at least one Guard video, then the number of days on each platform. One posting day counts as one video, and every other column is out of those videos.">Posting daily? <span class="qm">?</span></th><th title="Out of one video per posting day (a day with several videos counts the new one). Each video\'s frames are compared with all of the creator\'s earlier videos. Fresh = new footage. Reused clips = old shots cut into a new video. Repost = the same video posted again.">New content or reposts? <span class="qm">?</span></th><th title="Top ideas = the 10 iterations (an idea plus one way of doing it, e.g. Failed fix: tin foil) with the most views across all creators in the selected period (listed above the table). Iteration = a variation of one of those ideas. New to them = an idea this creator had never posted before this period.">Using top ideas? <span class="qm">?</span></th><th title="How many of their videos (one per posting day) use the ideas the team posted in Discord most recently.">Using Discord picks? <span class="qm">?</span></th><th title="Whether the creator is a member of the Guard Discord server, checked with every daily run.">On Discord? <span class="qm">?</span></th><th title="Whether they got the 30-video plan (a Slack message with the plan, or onboarding for creators who started after Sep 8), how many of its 30 videos they have posted since, how many were the idea the plan says for that video number, and how many of the plan's rules they met: hook, on-screen text, sound, the six assembly sounds, framing, background, daylight, product moment, blackout and reopen, 12 to 15 seconds, the idea's own specifics, fresh footage, changed up on repeats. Each video is checked against the plan from Parker's breakdown. Click the row to see every video.">30-video plan <span class="qm">?</span></th><th title="2+ videos in a day = more than one new video posted on the same day. Missing platforms = video not on every platform they post to. Month-end dump = half the videos in the last 3 days of a month. No proven ideas = no top idea and no Discord pick in the period.">Red flags <span class="qm">?</span></th><th title="When the team last gave this creator feedback on their content in their Slack channel. Payments, shipping, admin and announcements sent to every creator are left out. Hover the date to read the message. Slack last read ${esc(ADVAT)}.">Last feedback <span class="qm">?</span></th><th title="Which of the three rules applies. Top creator = had a 5M+ 30-day stretch. Performing = 5M+ in the last 30 days. Using winning ideas = 70% or more of their videos in the period are on a top-10 iteration. Bullets: what is not working, from Parker\'s breakdown of every new video.">What to do <span class="qm">?</span></th></tr>`;
   R.forEach((r, i) => {
     const n = r.att.length, cpd = r.days / N;
     const fl = flags(r);
@@ -541,7 +541,7 @@ function table() {
       <td>${monthCell(r.c, r.start)}</td>
       <td class="num"><b class="${cls(cpd, 0.8, 0.4)}">${r.days} of ${N} days</b>${r.days ? `<small>Instagram ${r.platDays[0]} · TikTok ${r.platDays[2]} · Facebook ${r.platDays[1]}</small>` : ""}</td>
       <td class="num">${n ? (n - r.unk ? `<b class="${cls(r.ru[0] / (n - r.unk), 0.85, 0.5)}">${r.ru[0]} of ${n} fresh</b><small>${r.ru[1]} reused old clips · ${r.ru[2]} straight repost${r.ru[2] === 1 ? "" : "s"}${r.unk ? ` · ${r.unk} not checked yet` : ""}</small>` : "<small>filled by the next daily run</small>") : "<small>no videos</small>"}</td>
-      <td class="num">${n ? `<b class="${cls(r.onTop / n, 0.5, 0.2)}">${r.onTop} of ${n} videos</b><small>on a top-5 idea · ${r.iter} were iterations · ${r.ideasUsed} different idea${r.ideasUsed === 1 ? "" : "s"}, ${r.newIdeas} new to them</small>` : ""}</td>
+      <td class="num">${n ? `<b class="${cls(r.onTop / n, 0.5, 0.2)}">${r.onTop} of ${n} videos</b><small>on a top-10 iteration · ${r.iter} were iterations · ${r.ideasUsed} different idea${r.ideasUsed === 1 ? "" : "s"}, ${r.newIdeas} new to them</small>` : ""}</td>
       <td class="num">${!n ? "" : r.pk ? `<b class="${cls(r.onPick / n, 0.4, 0.1)}">${r.onPick} of ${n} videos</b><small>use the Discord picks from ${r.pk.date}</small>` : "<small>filled by the next daily run</small>"}</td>
       <td class="num">${!OD ? "<small>filled by the next daily run</small>" : OD[r.c.key] ? `<b class="good">Yes</b><small>${esc(OD[r.c.key].u)} · joined ${OD[r.c.key].joined}</small>` : '<b class="bad">No</b>'}</td>
       <td class="num">${planCell(r) || (!showPlan ? '<small>not on the plan</small>' : !X0.plan.size ? "<small>filled by the next daily run</small>" : (n ? `<b class="${cls(r.planNow / n, 0.6, 0.3)}">${r.planNow} of ${n} videos</b><small>on plan ideas</small>` : "") + `<small>${r.planDone >= 30 ? "past their first 30 videos" : `video ${r.planDone} of their first 30`}</small>`)}</td>
@@ -566,7 +566,7 @@ function weeks() {
     h += `<tr><td class="l"><b>${esc(r.c.name)}</b>${r.b ? `<br><span class="gp ${r.b.bucket}">${GNAME[r.b.bucket]}</span>` : ""}</td>` + W.map(([s, e], k) => {
       const x = stats(r.ci, s, e, Gs[k]), n = x.att.length;
       if (!n && !x.views) return `<td class="c z">·</td>`;
-      return `<td class="c"><b>${fmt(x.views)}</b><small class="${cls(x.days / 7, 0.8, 0.4)}">${x.days}/7 days</small><br><small>${n ? `${x.onTop} of ${n} on top-5` : "no videos"}${x.batch ? ` · <span class="bad">batch</span>` : ""}${x.ru[2] + x.ru[1] ? ` · <span class="bad">${x.ru[2] + x.ru[1]} recycled</span>` : ""}</small></td>`;
+      return `<td class="c"><b>${fmt(x.views)}</b><small class="${cls(x.days / 7, 0.8, 0.4)}">${x.days}/7 days</small><br><small>${n ? `${x.onTop} of ${n} on top-10` : "no videos"}${x.batch ? ` · <span class="bad">batch</span>` : ""}${x.ru[2] + x.ru[1] ? ` · <span class="bad">${x.ru[2] + x.ru[1]} recycled</span>` : ""}</small></td>`;
     }).join("") + `</tr>`;
   });
   return h + "</table>";

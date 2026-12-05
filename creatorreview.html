@@ -216,7 +216,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 03:02</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 08:50</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -255,7 +255,7 @@ body.embed .cpanel { margin-top: 10px; }
   <span class="fld">View <select id="view"><option value="table">Table</option><option value="weeks">Week by week</option></select></span>
   <span class="fld">Group <select id="grp"><option value="">Everyone</option><option value="alarm">⚠ Top performers not performing</option><option value="top">Top performers</option><option value="trying">Trying but missing things</option><option value="new">New creators</option><option value="cut">Should be cut</option><option value="stopped">Stopped posting</option></select></span>
   <span class="fld">What to do <select id="dg"><option value="">Any</option><option value="r1">1 · New ideas from us</option><option value="r2">2 · Show what's working</option><option value="r3">3 · Untested ideas</option><option value="r4">4 · Post 5+ days a week</option><option value="r5">5 · Follow the 30-video plan</option><option value="r6">6 · Give them the top ideas</option><option value="r7">7 · Review last 5 videos</option><option value="r0">No videos this period</option></select></span>
-  <span class="fld">Sort <select id="sort"><option value="views">Views</option><option value="group">Group (top → cut)</option><option value="days">Posting days</option><option value="fresh">Fresh footage</option><option value="top">On top ideas</option><option value="best30">Best 30 days</option><option value="msg">Longest without a message</option></select></span>
+  <span class="fld">Sort <select id="sort"><option value="views">Views</option><option value="group">Group (top → cut)</option><option value="days">Posting days</option><option value="fresh">Fresh footage</option><option value="top">On top ideas</option><option value="best30">Best 30 days</option><option value="msg">Longest without feedback</option></select></span>
   <span class="fld">Search <input id="q" placeholder="creator" size="12"></span>
   <label class="tog"><input type="checkbox" id="hideterm" checked> Hide terminated</label>
 </div>
@@ -414,9 +414,10 @@ function stats(ci, s, e, G) {
 }
 const pc = (a, b) => b ? Math.round(100 * a / b) + "%" : "0%";
 function cls(v, good, bad) { return v >= good ? "good" : v <= bad ? "bad" : "meh"; }
-// the team's last message in the creator's Slack channel (from anyone on the team, thread replies included)
+// the team's last feedback on the creator's own content (messages labelled in data/feedback_labels.json)
+const fb = c => (ADV[c.key] || []).filter(m => m.f);
 function lastMsg(c) {
-  const l = ADV[c.key] || []; if (!l.length) return '<small>no messages found</small>';
+  const l = fb(c); if (!l.length) return '<small>no feedback found</small>';
   const m = l[l.length - 1], n = Math.max(0, dayDiff(m.d, todayIso()));
   return `<b class="${n <= 7 ? "good" : n <= 14 ? "meh" : "bad"}" title="${esc(m.t)}">${n === 0 ? "today" : n === 1 ? "yesterday" : n + " days ago"}</b><small title="${esc(m.t)}">${esc(m.dt.slice(5, 16))} · ${esc((m.a || "").split(" ")[0])}</small>`;
 }
@@ -432,7 +433,7 @@ function flags(r) {
   if (r.att.length && r.onTop === 0 && r.onPick === 0) f.push("no proven ideas");
   return f;
 }
-const lastD = r => { const l = ADV[r.c.key] || []; return l.length ? l[l.length - 1].dt : ""; };
+const lastD = r => { const l = fb(r.c); return l.length ? l[l.length - 1].dt : ""; };
 function rows() {
   const G = gainVals(START, END), q = $("#q").value.trim().toLowerCase(), g = $("#grp").value, dg = $("#dg").value;
   const D = (IDEAS.review || {}).diag || {};
@@ -464,7 +465,7 @@ function tile(a) {
 function table() {
   const OD = (IDEAS.review || {}).on_discord;
   const R = rows(), N = Math.max(1, dayDiff(START, END) + 1), T5 = topFor(gainVals(START, END)).list;
-  let h = `<div class="top5"><b>Top 5 ideas ${START.slice(5)} → ${END.slice(5)}:</b> ${T5.map(([key, v], k) => `${k + 1}. ${esc(topName(key))} <small>(${fmt(v)})</small>`).join(" · ")}</div><table class="rv"><tr><th>#</th><th>Creator</th><th>Views</th><th title="Days in the period with at least one Guard video, then the number of days on each platform. One posting day counts as one video, and every other column is out of those videos.">Posting daily? <span class="qm">?</span></th><th title="Out of one video per posting day (a day with several videos counts the new one). Each video\'s frames are compared with all of the creator\'s earlier videos. Fresh = new footage. Reused clips = old shots cut into a new video. Repost = the same video posted again.">New content or reposts? <span class="qm">?</span></th><th title="Top ideas = the 5 idea variations (an idea plus one way of doing it, e.g. Failed fix: tin foil) with the most views across all creators in the selected period (listed above the table). Iteration = a variation of one of those ideas. New to them = an idea this creator had never posted before this period.">Using top ideas? <span class="qm">?</span></th><th title="How many of their videos (one per posting day) use the ideas the team posted in Discord most recently.">Using Discord picks? <span class="qm">?</span></th><th title="Whether the creator is a member of the Guard Discord server, checked with every daily run.">On Discord? <span class="qm">?</span></th><th title="For creators who started in the last 5 months: how many of their videos in the period (one per posting day) use one of the 8 ideas in the 30-video plan.">Following the 30-video plan? <span class="qm">?</span></th><th title="2+ videos in a day = more than one new video posted on the same day. Missing platforms = video not on every platform they post to. Month-end dump = half the videos in the last 3 days of a month. No proven ideas = no top idea and no Discord pick in the period.">Red flags <span class="qm">?</span></th><th title="When someone on the team last wrote in the creator\'s Slack channel. Hover the date to read the message. Slack last read ${esc(ADVAT)}.">Last message <span class="qm">?</span></th><th title="Which of the three rules applies. Top creator = had a 5M+ 30-day stretch. Performing = 5M+ in the last 30 days. Using winning ideas = 70% or more of their videos in the period are on a top-5 idea. Bullets: what is not working, from Parker\'s breakdown of every new video.">What to do <span class="qm">?</span></th></tr>`;
+  let h = `<div class="top5"><b>Top 5 ideas ${START.slice(5)} → ${END.slice(5)}:</b> ${T5.map(([key, v], k) => `${k + 1}. ${esc(topName(key))} <small>(${fmt(v)})</small>`).join(" · ")}</div><table class="rv"><tr><th>#</th><th>Creator</th><th>Views</th><th title="Days in the period with at least one Guard video, then the number of days on each platform. One posting day counts as one video, and every other column is out of those videos.">Posting daily? <span class="qm">?</span></th><th title="Out of one video per posting day (a day with several videos counts the new one). Each video\'s frames are compared with all of the creator\'s earlier videos. Fresh = new footage. Reused clips = old shots cut into a new video. Repost = the same video posted again.">New content or reposts? <span class="qm">?</span></th><th title="Top ideas = the 5 idea variations (an idea plus one way of doing it, e.g. Failed fix: tin foil) with the most views across all creators in the selected period (listed above the table). Iteration = a variation of one of those ideas. New to them = an idea this creator had never posted before this period.">Using top ideas? <span class="qm">?</span></th><th title="How many of their videos (one per posting day) use the ideas the team posted in Discord most recently.">Using Discord picks? <span class="qm">?</span></th><th title="Whether the creator is a member of the Guard Discord server, checked with every daily run.">On Discord? <span class="qm">?</span></th><th title="For creators who started in the last 5 months: how many of their videos in the period (one per posting day) use one of the 8 ideas in the 30-video plan.">Following the 30-video plan? <span class="qm">?</span></th><th title="2+ videos in a day = more than one new video posted on the same day. Missing platforms = video not on every platform they post to. Month-end dump = half the videos in the last 3 days of a month. No proven ideas = no top idea and no Discord pick in the period.">Red flags <span class="qm">?</span></th><th title="When the team last gave this creator feedback on their content in their Slack channel. Payments, shipping, admin and announcements sent to every creator are left out. Hover the date to read the message. Slack last read ${esc(ADVAT)}.">Last feedback <span class="qm">?</span></th><th title="Which of the three rules applies. Top creator = had a 5M+ 30-day stretch. Performing = 5M+ in the last 30 days. Using winning ideas = 70% or more of their videos in the period are on a top-5 idea. Bullets: what is not working, from Parker\'s breakdown of every new video.">What to do <span class="qm">?</span></th></tr>`;
   R.forEach((r, i) => {
     const n = r.att.length, cpd = r.days / N;
     const fl = flags(r);

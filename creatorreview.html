@@ -221,6 +221,281 @@ table.p30 td, table.p30 th { border-bottom: 1px solid var(--grid); padding: 4px 
 table.p30 th { font-size: 11px; color: var(--muted); }
 .rp { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin: 0 1px; font: 700 9px/14px system-ui; text-align: center; color: #fff; cursor: help; }
 .rp.p { background: var(--up); } .rp.f { background: var(--down); } .rp.u { background: var(--grid); color: var(--muted); }
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Creator Review</title>
+<style>
+:root {
+  --page: #e9e9e7; --card: #f8f8f7; --card2: #efefed;
+  --ink: #101010; --ink2: #4c4b48; --muted: #8a8880;
+  --grid: #dcdbd6; --ring: rgba(16,16,16,0.09);
+  --accent: #1c5cab; --up: #0a7d0a; --up-bg: rgba(12,163,12,0.12); --down: #c43434;
+  --fb: #2a78d6; --ig: #e87ba4; --tt: #1baf7a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 0 18px 70px; }
+.wrap { max-width: 1800px; margin: 0 auto; }
+a { color: var(--accent); }
+header { padding: 26px 0 6px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+h1 { font-size: 21px; margin: 0; letter-spacing: -0.01em; }
+#status, .sub { font-size: 12px; color: var(--muted); }
+nav.tabs { display: flex; gap: 6px; margin: 10px 0 16px; border-bottom: 1px solid var(--grid); }
+nav.tabs a { font: 600 13px system-ui, sans-serif; color: var(--ink2); text-decoration: none;
+  padding: 8px 14px; border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0;
+  position: relative; top: 1px; }
+nav.tabs a:hover { color: var(--accent); }
+nav.tabs a.on { background: var(--card); border-color: var(--ring); border-bottom: 1px solid var(--card); color: var(--ink); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 16px; }
+.chip { font: 600 12.5px system-ui, sans-serif; color: var(--ink2); background: var(--card);
+  border: 1px solid var(--ring); border-radius: 999px; padding: 6px 13px; cursor: pointer; }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.chip.active { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.sep { width: 1px; height: 22px; background: var(--grid); margin: 0 4px; }
+.fld { display: flex; align-items: center; gap: 6px; font: 600 12.5px system-ui; color: var(--ink2);
+  background: var(--card); border: 1px solid var(--ring); border-radius: 999px; padding: 4px 12px; }
+.fld input, .fld select { border: none; background: transparent; font: 12.5px system-ui; color: var(--ink); outline: none; }
+label.tog { display: flex; gap: 6px; align-items: center; font: 600 12.5px system-ui; color: var(--ink2);
+  background: var(--card); border: 1px solid var(--ring); border-radius: 999px; padding: 6px 13px; cursor: pointer; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+.card { background: var(--card); border: 1px solid var(--ring); border-radius: 12px; overflow: hidden;
+  display: flex; flex-direction: column; position: relative; }
+.card a.thumb { display: block; aspect-ratio: 9 / 16; background: var(--card2); position: relative; overflow: hidden; }
+.card a.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card a.thumb .noimg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: var(--muted); font-size: 12px; text-align: center; padding: 10px; }
+.rank { position: absolute; top: 8px; left: 8px; background: rgba(16,16,16,.78); color: #fff;
+  font: 700 12px system-ui; padding: 2px 8px; border-radius: 999px; }
+.plat { position: absolute; top: 8px; right: 8px; width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid #fff; }
+.p0 { background: var(--ig); } .p1 { background: var(--fb); } .p2 { background: var(--tt); }
+.meta { padding: 9px 11px 11px; display: flex; flex-direction: column; gap: 3px; }
+.who { font: 700 13px system-ui; display: flex; justify-content: space-between; gap: 6px; }
+.who .d { font-weight: 500; color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+.nums { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.big { font: 700 16px system-ui; font-variant-numeric: tabular-nums; }
+.gain { font: 600 11.5px system-ui; color: var(--up); background: var(--up-bg); border-radius: 999px; padding: 1px 7px; }
+.cap { font-size: 11.5px; color: var(--ink2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.term { font-size: 10.5px; color: var(--down); font-weight: 600; }
+.seg { display: inline-flex; gap: 4px; }
+.note { font-size: 12px; color: var(--muted); margin: -6px 0 14px; }
+#more { display: none; margin: 22px auto 0; font: 700 13px system-ui; background: var(--ink); color: var(--card);
+  border: none; border-radius: 8px; padding: 10px 22px; cursor: pointer; }
+.empty { color: var(--muted); padding: 40px 0; text-align: center; }
+#gate { position: fixed; inset: 0; background: var(--page); display: none; align-items: center; justify-content: center; z-index: 50; }
+#gate .gbox { background: var(--card); border: 1px solid var(--ring); border-radius: 12px; padding: 28px 30px; width: 330px; }
+#gate h2 { margin: 0 0 4px; font-size: 17px; }
+#gate p { margin: 0 0 14px; color: var(--muted); font-size: 12.5px; }
+#gatePw { width: 100%; font: 14px system-ui, sans-serif; padding: 9px 12px; border: 1px solid var(--grid); border-radius: 8px; background: var(--page); color: var(--ink); }
+#gateGo { margin-top: 10px; width: 100%; font: 700 13.5px system-ui, sans-serif; background: var(--ink); color: var(--card); border: none; border-radius: 8px; padding: 10px; cursor: pointer; }
+#gateErr { color: var(--down); font-size: 12px; min-height: 16px; margin-top: 8px; }
+@media (max-width: 520px) { .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+
+.idea { background: var(--card); border: 1px solid var(--ring); border-radius: 12px; margin: 0 0 12px; overflow: hidden; }
+.idea > summary { list-style: none; cursor: pointer; padding: 14px 18px; display: grid; grid-template-columns: 1fr auto 20px; gap: 18px; align-items: start; }
+.idea > summary::-webkit-details-marker { display: none; }
+.idea > summary:hover { background: var(--card2); }
+.idea h3 { margin: 0 0 8px; font-size: 16px; line-height: 1.3; }
+.facts { display: grid; grid-template-columns: 110px 1fr; gap: 4px 12px; font-size: 13px; line-height: 1.45; max-width: 900px; }
+.facts dt { color: var(--muted); font-weight: 600; font-size: 12px; padding-top: 1px; }
+.facts dd { margin: 0; color: var(--ink2); }
+.facts dd a { color: var(--ink2); }
+.istats { display: flex; gap: 20px; }
+.istat { text-align: right; min-width: 52px; } .istat b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; }
+.istat span { font-size: 11px; color: var(--muted); }
+.istat.on b { color: var(--accent); } .istat.on span { color: var(--accent); font-weight: 700; }
+.chev { font-size: 14px; color: var(--muted); transition: transform .15s; padding-top: 2px; }
+.idea[open] .chev { transform: rotate(90deg); }
+.idea[open] > summary { border-bottom: 1px solid var(--grid); }
+.crow { display: grid; grid-template-columns: 34px 230px 1fr; gap: 14px; padding: 12px 18px; border-bottom: 1px solid var(--grid); align-items: start; }
+.crank { font: 700 13px system-ui; color: var(--muted); padding-top: 2px; }
+.cname { font: 700 13.5px system-ui; } .cname small { display: block; font-weight: 500; color: var(--muted); font-size: 11.5px; margin-top: 1px; }
+.bar { height: 6px; border-radius: 3px; background: var(--card2); margin: 6px 0 6px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--up); }
+.crow.low .bar i { background: var(--down); }
+.chook { font-size: 12px; color: var(--ink2); font-style: italic; line-height: 1.4; }
+.cbest { font: 700 15px system-ui; font-variant-numeric: tabular-nums; }
+.atts { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.att { flex: 0 0 auto; width: 92px; text-decoration: none; color: var(--ink); }
+.att .im { width: 92px; height: 140px; border-radius: 8px; background: var(--card2); overflow: hidden; position: relative; }
+.att .im img { width: 100%; height: 100%; object-fit: cover; }
+.att .im .pl { position: absolute; top: 5px; right: 5px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid #fff; }
+.att .v { font: 700 12.5px system-ui; margin-top: 4px; } .att .d { font-size: 10.5px; color: var(--muted); line-height: 1.3; }
+.nottried { padding: 12px 18px 14px; font-size: 12.5px; color: var(--ink2); background: var(--card2); }
+.nottried b { color: var(--ink); } .nottried small { color: var(--muted); }
+.toggle { font: 600 12px system-ui; color: var(--accent); cursor: pointer; padding: 10px 18px; display: block; background: none; border: none; }
+.expall { font: 600 12.5px system-ui; color: var(--accent); background: none; border: none; cursor: pointer; padding: 0; margin: -8px 0 12px; }
+@media (max-width: 760px) { .idea > summary { grid-template-columns: 1fr 20px; } .istats { grid-column: 1; } .facts { grid-template-columns: 1fr; } .crow { grid-template-columns: 26px 1fr; } .crow .atts { grid-column: 1 / -1; } }
+.tier { display: inline-block; font: 700 11px system-ui; padding: 2px 8px; border-radius: 999px; margin-top: 3px; white-space: nowrap; }
+.t100 { background: #e2e1dc; color: #3b3a36; } .t50 { background: #fbd5b5; color: #8a4510; }
+.t25 { background: #f9ddd2; color: #96432b; } .t10 { background: #f7d0d0; color: #9e2424; }
+.t1 { background: #d3e2f5; color: #1d4b86; } .t0 { background: #d8eed8; color: #276627; }
+.nottried .tier { margin: 2px 2px 2px 0; font-weight: 600; }
+.chip.lf[data-l] { border-left-width: 4px; }
+.chip.lf[data-l="1000000"] { border-left-color: #8fb3e3; } .chip.lf[data-l="10000000"] { border-left-color: #e79a9a; }
+.chip.lf[data-l="25000000"] { border-left-color: #eeb39c; } .chip.lf[data-l="50000000"] { border-left-color: #f2a66a; }
+.why { margin: 0; padding: 14px 18px; border-bottom: 1px solid var(--grid); background: #fbfaf6; }
+.why h4 { margin: 0 0 6px; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); }
+.why .verdict { font: 600 14px/1.45 system-ui; margin: 0 0 10px; max-width: 1000px; }
+.why .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 1100px; }
+.why .cols b { font-size: 12px; display: block; margin-bottom: 4px; }
+.why .cols .w b { color: var(--up); } .why .cols .f b { color: var(--down); }
+.why ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--ink2); }
+.why .fix { margin-top: 10px; font-size: 13px; background: var(--card); border: 1px solid var(--ring); border-radius: 8px; padding: 8px 12px; max-width: 1000px; }
+.why .fix b { color: var(--accent); }
+.tagw, .tagf { position: absolute; left: 5px; bottom: 5px; font: 700 9.5px system-ui; padding: 1px 6px; border-radius: 999px; color: #fff; }
+.tagw { background: var(--up); } .tagf { background: var(--down); }
+.whyflag { font: 600 10.5px system-ui; color: var(--accent); background: rgba(28,92,171,.1); border-radius: 999px; padding: 1px 7px; margin-left: 6px; vertical-align: 2px; }
+.brflag { font: 700 10.5px system-ui; color: #7c4dd6; background: rgba(124,77,214,.12); border-radius: 999px; padding: 1px 7px; margin-left: 6px; vertical-align: 2px; }
+.idea.briefed { border-left: 3px solid rgba(124,77,214,.55); }
+.idea.untried .istats b { color: var(--muted); }
+.facts dd ul { margin: 0; padding-left: 16px; }
+.none { color: var(--down); font-weight: 600; }
+.cpanel { background: var(--card); border: 1px solid var(--ring); border-radius: 12px; padding: 16px 18px; margin: 0 0 16px; }
+.cpanel h2 { margin: 0 0 4px; font-size: 18px; } .cpanel .csum { color: var(--ink2); font-size: 13px; margin: 0 0 12px; }
+.cpanel h4 { margin: 14px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.crow2 { display: grid; grid-template-columns: 260px 1fr; gap: 14px; padding: 10px 0; border-top: 1px solid var(--grid); align-items: start; }
+.crow2 .iname { font: 700 13.5px system-ui; } .crow2 .imeta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.irank { display: inline-block; font: 700 11px system-ui; background: var(--ink); color: var(--card); border-radius: 999px; padding: 1px 7px; margin-right: 6px; }
+.missing { display: flex; flex-wrap: wrap; gap: 6px; } .missing span { font-size: 12.5px; background: var(--card2); border-radius: 999px; padding: 3px 10px; }
+.missing b { font-weight: 700; margin-right: 4px; }
+@media (max-width: 760px) { .crow2 { grid-template-columns: 1fr; } }
+body.embed { padding-top: 0; } body.embed header, body.embed nav.tabs, body.embed #rangebar, body.embed #lifebar, body.embed .expall { display: none !important; }
+body.embed .cpanel { margin-top: 10px; }
+.its { padding: 12px 18px; border-bottom: 1px solid var(--grid); }
+.its h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.its table { border-collapse: collapse; font-size: 13px; width: 100%; max-width: 900px; }
+.its td { padding: 4px 14px 4px 0; border-top: 1px solid var(--grid); white-space: nowrap; } .its td.itn { font-weight: 600; white-space: normal; width: 40%; cursor: help; }
+.its td small { color: var(--muted); font-size: 11px; } .its tr.dim td { opacity: .5; }
+.itag { font: 600 10px system-ui; color: #7c4dd6; margin-top: 2px; line-height: 1.2; }
+@media (max-width: 760px) { .why .cols { grid-template-columns: 1fr; } }
+</style>
+<style>
+.rulesets { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; max-width: 1800px; margin: 0 0 12px; align-items: start; }
+.rules { margin: 0; padding: 10px 14px; background: var(--card); border: 1px solid var(--ring); border-left: 4px solid #e8590c; border-radius: 6px; font-size: 13px; line-height: 1.5; }
+.rules ol { margin: 4px 0 0; padding-left: 20px; }
+.rules.r4b { border-left-color: var(--down); } .rules.rnb { border-left-color: #1d4b86; }
+.intro { font-size: 13px; color: var(--ink2); max-width: 1100px; margin: 0 0 12px; line-height: 1.5; }
+.rv { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card); border: 1px solid var(--ring); border-radius: 10px; font-size: 12.5px; }
+.rv th { text-align: left; font-size: 10.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding: 9px 10px; border-bottom: 1px solid var(--grid); white-space: normal; vertical-align: bottom; position: sticky; top: 0; background: var(--card); z-index: 2; }
+.rv td small { white-space: normal; }
+.rv td { padding: 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+.rv tr.row { cursor: pointer; }
+.rv tr.g-top td { background: #fdf6e0; } .rv tr.g-new td { background: #e9f6ea; } .rv tr.g-trying td { background: #f3eefb; }
+.rv tr.g-cut td { background: #fbefee; } .rv tr.g-stopped td { background: #f1f0ec; }
+.rv tr.row:hover td { filter: brightness(.97); }
+.rv tr.row td:first-child { border-left: 4px solid transparent; }
+.rv tr.g-top td:first-child { border-left-color: rgba(212,160,23,.85); } .rv tr.g-new td:first-child { border-left-color: rgba(34,139,68,.6); }
+.rv tr.g-trying td:first-child { border-left-color: rgba(124,77,214,.55); } .rv tr.g-cut td:first-child { border-left-color: rgba(196,52,52,.6); }
+.rv tr.g-stopped td:first-child { border-left-color: #a5a5a0; }
+.rv .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rv b.big { font-size: 15px; display: block; }
+.rv small { color: var(--muted); font-size: 11px; display: block; line-height: 1.35; }
+.rv .name { font-weight: 700; font-size: 13.5px; }
+.gp { font: 700 10.5px system-ui; border-radius: 4px; padding: 1.5px 6px; display: inline-block; margin-top: 3px; white-space: nowrap; }
+.gp.top { color: #8a6400; background: rgba(212,160,23,.18); } .gp.new { color: var(--up); background: var(--up-bg); }
+.gp.trying { color: #6a3fc4; background: rgba(124,77,214,.14); } .gp.cut { color: var(--down); background: var(--down-bg); } .gp.stopped { color: var(--ink2); background: var(--card2); }
+.st { font: 700 11px system-ui; border-radius: 4px; padding: 2px 7px; white-space: nowrap; }
+.st.working { color: var(--up); background: var(--up-bg); } .st.trying_wrong { color: #6a3fc4; background: rgba(124,77,214,.14); }
+.st.not_trying { color: var(--down); background: var(--down-bg); } .st.coasting { color: #8a4510; background: #fbd5b5; }
+.st.learning { color: #1d4b86; background: #d3e2f5; } .st.stopped { color: var(--ink2); background: var(--card2); }
+.st.r1 { color: var(--up); background: var(--up-bg); } .st.r2 { color: #8a4510; background: #fbd5b5; }
+.st.r4 { color: var(--down); background: rgba(196,52,52,.12); display: inline-block; margin-top: 4px; } .st.r5 { color: #1d4b86; background: #d3e2f5; } .st.r6 { color: #8a4510; background: #fbd5b5; } .st.r7 { color: #6a3fc4; background: rgba(124,77,214,.14); } .st.r3 { color: #6a3fc4; background: rgba(124,77,214,.14); } .st.r0 { color: var(--ink2); background: var(--card2); }
+.good { color: var(--up); font-weight: 700; } .bad { color: var(--down); font-weight: 700; } .meh { color: #8a6400; font-weight: 700; }
+.flag { display: inline-block; font: 700 10.5px system-ui; color: var(--down); background: var(--down-bg); border-radius: 4px; padding: 1px 6px; margin: 0 3px 3px 0; white-space: nowrap; }
+.rv th .qm { display:inline-block; width:14px; height:14px; line-height:14px; border-radius:50%; background:#e4e2dc; color:#666; font-size:10px; text-align:center; cursor:help; }
+.top5 { margin: 0 0 10px; font-size: 13px; line-height: 1.6; } .top5 small { color: var(--muted); }
+.rv tr.g-alarm td { background: #ffe1cc; } .rv tr.g-alarm td:first-child { border-left-color: #e8590c !important; }
+.alarm { display: inline-block; font: 700 10.5px system-ui; color: #fff; background: #e8590c; border-radius: 4px; padding: 2px 6px; margin-top: 3px; white-space: nowrap; }
+.alv { color: #b8440a !important; font-weight: 600; }
+.pb { margin: 5px 0 0; padding-left: 16px; } .pb li { margin: 2px 0; line-height: 1.35; }
+.diag { max-width: 380px; line-height: 1.4; }
+.detail td { background: #fbfaf6; cursor: default; }
+.drbox { white-space: pre-wrap; border-left: 3px solid #1f5d46; padding: 6px 10px; margin: 4px 0 6px; background: #fff; font-size: 13px; }
+.detail .fx { margin: 0 0 8px; padding-left: 18px; } .detail .fx li { margin: 2px 0; }
+.tiles { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 6px; }
+.tile { flex: 0 0 auto; width: 104px; text-decoration: none; color: var(--ink); font-size: 11px; }
+.tile .im { width: 104px; height: 158px; border-radius: 8px; background: var(--card2); overflow: hidden; position: relative; }
+.tile img { width: 100%; height: 100%; object-fit: cover; }
+.tile .tag { position: absolute; left: 4px; bottom: 4px; font: 700 9.5px system-ui; padding: 1px 6px; border-radius: 999px; color: #fff; }
+.tile .tag.r2 { background: var(--down); } .tile .tag.r1 { background: #c27a00; } .tile .tag.r0 { background: var(--up); }
+.tile b { display: block; margin-top: 3px; font-size: 12px; } .tile .i { color: #6a3fc4; font-weight: 600; line-height: 1.25; } .tile .d { color: var(--muted); }
+.pkline { font-size: 11.5px; color: var(--ink2); margin: 6px 0 0; }
+.wk { border-collapse: collapse; font-size: 11.5px; width: 100%; background: var(--card); border: 1px solid var(--ring); border-radius: 10px; overflow: hidden; }
+.wk th, .wk td { padding: 6px 8px; border-bottom: 1px solid var(--grid); text-align: center; white-space: nowrap; }
+.wk th { font-size: 10.5px; color: var(--muted); } .wk td.l, .wk th.l { text-align: left; }
+.wk td.c { border-left: 1px solid var(--grid); min-width: 88px; } .wk td.c b { display: block; font-size: 12.5px; }
+.wk td.c small { color: var(--muted); } .wk td.c.z { color: var(--muted); }
+@media (max-width: 900px) { .rv .hide-s { display: none; } }
+.plinks { display: flex; gap: 6px; margin: 2px 0 3px; }
+.plinks a { font: 700 10.5px system-ui; color: #fff; border-radius: 4px; padding: 1px 5px; text-decoration: none; }
+.plinks a.p0 { background: var(--ig); } .plinks a.p1 { background: var(--fb); } .plinks a.p2 { background: var(--tt); }
+.mo { display: flex; gap: 3px; align-items: flex-end; height: 34px; margin: 4px 0 2px; }
+.mo span { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 30px; height: 100%; font-size: 9.5px; color: var(--muted); }
+.mo i { display: block; width: 18px; background: var(--ink2); border-radius: 2px 2px 0 0; min-height: 1px; }
+.mo span.cur i { background: var(--muted); opacity: .5; }
+.trend { font: 700 12px system-ui; } .trend.up { color: var(--up); } .trend.down { color: var(--down); } .trend.flat { color: var(--muted); }
+table.p30 { border-collapse: collapse; font-size: 12px; margin: 6px 0 10px; width: 100%; max-width: 1300px; }
+table.p30 td, table.p30 th { border-bottom: 1px solid var(--grid); padding: 4px 6px; text-align: left; vertical-align: top; }
+table.p30 th { font-size: 11px; color: var(--muted); }
+.rp { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin: 0 1px; font: 700 9px/14px system-ui; text-align: center; color: #fff; cursor: help; }
+.rp.p { background: var(--up); } .rp.f { background: var(--down); } .rp.u { background: var(--grid); color: var(--muted); }
+</style>
+<style>
+/* layout pass: calmer page, one headline + one line per cell */
+.howto { background: var(--card); border: 1px solid var(--ring); border-radius: 10px; margin: 0 0 12px; }
+.howto > summary { cursor: pointer; padding: 10px 14px; font: 600 13px system-ui; list-style: none; }
+.howto > summary::-webkit-details-marker { display: none; }
+.howto > summary::before { content: "▸"; display: inline-block; margin-right: 8px; color: var(--muted); transition: transform .15s; }
+.howto[open] > summary::before { transform: rotate(90deg); }
+.howto > summary span { font-weight: 500; color: var(--muted); margin-left: 6px; font-size: 12px; }
+.howto .rulesets { padding: 0 12px 12px; margin: 0; }
+.toolbar { background: var(--card); border: 1px solid var(--ring); border-radius: 10px; padding: 10px 12px 8px; margin: 0 0 14px; }
+.toolbar .controls { margin: 0 0 8px; }
+.toolbar .chip, .toolbar .fld, .toolbar label.tog { background: var(--page); border-color: transparent; }
+.toolbar .chip.active { background: var(--ink); }
+.hint { font-size: 11.5px; color: var(--muted); }
+.sumrow { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 12px; margin: 0 0 14px; }
+.scard { background: var(--card); border: 1px solid var(--ring); border-radius: 10px; padding: 12px 16px; }
+.scard.warn { border-left: 4px solid #c27a00; }
+.sh { font: 700 13px system-ui; margin-bottom: 8px; } .sh span { font-weight: 500; color: var(--muted); font-size: 12px; margin-left: 6px; }
+ol.t10 { margin: 0; padding-left: 22px; columns: 2; column-gap: 28px; font-size: 12.5px; }
+ol.t10 li, ul.sl li { break-inside: avoid; padding: 2px 0; }
+ol.t10 li span, ul.sl li span { color: var(--ink2); } ol.t10 li b, ul.sl li b { float: right; font-variant-numeric: tabular-nums; margin-left: 10px; }
+ol.t10 li b { color: var(--ink); }
+ul.sl { list-style: none; margin: 0; padding: 0; font-size: 12.5px; }
+.lnk { background: none; border: 0; padding: 6px 0 0; color: var(--accent); font: 600 12px system-ui; cursor: pointer; }
+.rv { table-layout: fixed; font-size: 12.5px; }
+.rv th { font-size: 11px; text-transform: none; letter-spacing: 0; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 10px; }
+.rv th[title] { cursor: help; text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
+.rv td { padding: 12px 10px; }
+.rv tr.row td, .rv tr.g-top td, .rv tr.g-new td, .rv tr.g-trying td, .rv tr.g-cut td, .rv tr.g-stopped td, .rv tr.g-alarm td { background: var(--card); }
+.rv tr.row:hover td { background: #f1f0ec; filter: none; }
+.rv tr.row.open td { background: #f1f0ec; border-bottom-color: transparent; }
+.rv td.rk { color: var(--muted); font-size: 11.5px; }
+.rv td.c b { display: block; } .rv td.c b.big { font-size: 15px; }
+.rv td.c[title] { cursor: help; }
+.rv td small { margin-top: 2px; }
+.rv .who .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.rv .who .gp, .rv .who .alarm { margin-top: 2px; }
+.dash { color: #c4c2bb; }
+.mo { height: 26px; margin: 0 0 3px; } .mo span { width: 26px; font-size: 9px; } .mo i { width: 14px; }
+.rv .flag { display: block; width: fit-content; margin: 0 0 3px; }
+.rv .more { font: 700 10.5px system-ui; color: var(--muted); }
+.rv .st { display: inline-block; margin: 0 0 3px; }
+.rv small.open { color: var(--accent); }
+.pill { display: inline-block; font: 700 11px system-ui; border-radius: 4px; padding: 2px 7px; text-decoration: none; }
+.pill.pok { color: #1f5d46; background: rgba(31,93,70,.12); } .pill.pmeh { color: #8a6400; background: rgba(212,160,23,.18); }
+.detail td { padding: 14px 16px 18px; }
+.dgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 8px; }
+.dbox { background: var(--card); border: 1px solid var(--ring); border-radius: 8px; padding: 10px 14px; }
+.detail h5 { margin: 6px 0 6px; font: 700 11.5px system-ui; color: var(--ink2); text-transform: uppercase; letter-spacing: .04em; }
+.detail h5 a { text-transform: none; letter-spacing: 0; font-weight: 600; margin-left: 6px; }
+@media (max-width: 1000px) { .sumrow { grid-template-columns: 1fr; } ol.t10 { columns: 1; } }
 </style>
 </head>
 <body>
@@ -230,7 +505,7 @@ table.p30 th { font-size: 11px; color: var(--muted); }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 10:02</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 10:03</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -240,7 +515,7 @@ table.p30 th { font-size: 11px; color: var(--muted); }
   <a href="timeline.html">Timeline</a>
   <a href="#" class="on">Creator Review</a>
 </nav>
-<div class="rulesets">
+<details class="howto"><summary>How we pick the next step <span>7 rules · click to open</span></summary><div class="rulesets">
 <div class="rules"><b>Top creators</b> <small>(had a 5M+ 30-day stretch)</small><ol>
 <li><b>Performing (5M+ views in the last 30 days, whatever ideas they post)</b> → give them brand new ideas made by us.</li>
 <li><b>Not performing, under 70% of videos on a top-10 iteration</b> → show them what's performing and tell them to post what's working for others.</li>
@@ -254,8 +529,8 @@ table.p30 th { font-size: 11px; color: var(--muted); }
 <li><b>Past the plan (or not on it), under 70% of videos on a top-10 iteration</b> → tell them they're not executing the best ideas and give them the ideas to try.</li>
 <li><b>Following the plan or the top ideas but not popping off</b> → go through their 5 most recent videos and send a Loom on what to fix if needed. New creators get this every 7 posts, but only while they follow the plan or the top ideas.</li>
 </ol></div>
-</div>
-<p class="intro">Hover the <b>?</b> on any column to see what it counts. Click a row to see the videos and what to tell the creator.</p>
+</div></details>
+<div class="toolbar">
 <div class="controls" id="rangebar">
   <button class="chip active" data-r="last7">Last 7 days</button>
   <button class="chip" data-r="last14">Last 14 days</button>
@@ -272,6 +547,8 @@ table.p30 th { font-size: 11px; color: var(--muted); }
   <span class="fld">Sort <select id="sort"><option value="views">Views</option><option value="group">Group (top → cut)</option><option value="days">Posting days</option><option value="fresh">Fresh footage</option><option value="top">On top ideas</option><option value="best30">Best 30 days</option><option value="msg">Longest without feedback</option></select></span>
   <span class="fld">Search <input id="q" placeholder="creator" size="12"></span>
   <label class="tog"><input type="checkbox" id="hideterm" checked> Hide terminated</label>
+</div>
+<div class="hint">Hover a column name or a cell for the detail · click a row for videos, drafts and what to tell them</div>
 </div>
 <div id="out"></div>
 </div>
@@ -438,9 +715,9 @@ function lastMsg(c) {
   return `<b class="${n <= 7 ? "good" : n <= 14 ? "meh" : "bad"}" title="${esc(m.t)}">${n === 0 ? "today" : n === 1 ? "yesterday" : n + " days ago"}</b><small title="${esc(m.t)}">${esc(m.dt.slice(5, 16))} · ${esc((m.a || "").split(" ")[0])}</small>`;
 }
 function draftCell(c) {
-  const d = ((DRAFTS.drafts || {})[c.key]); if (!d) return "<small>none</small>";
+  const d = ((DRAFTS.drafts || {})[c.key]); if (!d) return DASH;
   const l = fb(c), last = l.length ? l[l.length - 1].dt : "", sent = last && last >= d.at;
-  return `<a class="drl" href="${esc(DRAFTS.artifact || "#")}" target="_blank" rel="noopener" title="${esc(d.text)}"><b class="${sent ? "meh" : "good"}">Drafted ${esc(d.at.slice(5, 10))}</b></a><small title="${esc(d.text)}">${esc(d.text.slice(0, 70))}…</small>${d.first ? `<small class="bad" title="${esc(d.first)}">answer first</small>` : ""}${sent ? `<small class="meh">team posted after, check if sent</small>` : ""}`;
+  return `<a class="pill ${sent ? "pmeh" : "pok"}" href="${esc(DRAFTS.artifact || "#")}" target="_blank" rel="noopener" title="${esc(d.text)}">Draft ${esc(d.at.slice(5, 10))}</a>${d.first ? `<small class="bad" title="${esc(d.first)}">answer first</small>` : ""}${sent ? `<small class="meh">check if sent</small>` : ""}`;
 }
 // profile links (from the payment sheet's social links)
 const PL = [["instagram", "IG", 0], ["tiktok", "TT", 2], ["facebook", "FB", 1]];
@@ -535,36 +812,62 @@ function tile(a) {
   const tag = a.ru == null ? "" : `<span class="tag r${a.ru}">${["fresh", "reused clips", "repost"][a.ru]}</span>`;
   return `<a class="tile" href="${esc(v0.l)}" target="_blank" rel="noopener" title="${esc((a.pk ? "Parker: " + a.pk + "\n\n" : "") + (a.t || ""))}"><div class="im">${img ? `<img loading="lazy" src="data:image/jpeg;base64,${img}">` : ""}${tag}</div><b>${fmt(a.views)}</b><div class="d">${a.u}</div><div class="i">${esc(idea ? idea.name : "no tracked idea")}${itn ? " · " + esc(itn) : ""}</div></a>`;
 }
+// one headline + one short line per cell; everything else goes into the hover text or the opened row
+const plain = h => String(h || "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+const DASH = '<span class="dash">–</span>';
+const cell = (main, sub, tip, cls = "") => `<td class="c ${cls}"${tip ? ` title="${esc(tip)}"` : ""}>${main}${sub ? `<small>${sub}</small>` : ""}</td>`;
+function summaryStrip(T5) {
+  const S = sampleRows().filter(r => !r.vids.length);
+  return `<div class="sumrow"><div class="scard"><div class="sh">Top 10 iterations <span>${START.slice(5)} → ${END.slice(5)} · views gained</span></div><ol class="t10">${T5.map(([key, v]) => `<li><span>${esc(topName(key))}</span><b>${fmt(v)}</b></li>`).join("")}</ol></div>` +
+    (S.length ? `<div class="scard warn"><div class="sh">📦 Sample received, no video yet <span>${S.length} creator${S.length === 1 ? "" : "s"}</span></div><ul class="sl">${S.map(r => `<li><span>${esc(r.name)}</span><b class="${r.days <= 3 ? "good" : r.days <= 7 ? "meh" : "bad"}">${r.days} days</b></li>`).join("")}</ul><button class="lnk" id="toSamples">See details →</button></div>` : "") + `</div>`;
+}
 function table() {
   const OD = (IDEAS.review || {}).on_discord;
   const R = rows(), N = Math.max(1, dayDiff(START, END) + 1), T5 = topFor(gainVals(START, END)).list;
-  let h = `<div class="top5"><b>Top 10 iterations ${START.slice(5)} → ${END.slice(5)}:</b> ${T5.map(([key, v], k) => `${k + 1}. ${esc(topName(key))} <small>(${fmt(v)})</small>`).join(" · ")}</div><table class="rv"><tr><th>#</th><th>Creator</th><th>Views</th><th title="Views gained per calendar month since they started (view history starts Apr 29). Climbing or declining compares the last full month with the one before (15% or more either way). The faded bar is this month so far.">Views by month <span class="qm">?</span></th><th title="Days in the period with at least one Guard video, then the number of days on each platform. One posting day counts as one video, and every other column is out of those videos.">Posting daily? <span class="qm">?</span></th><th title="Out of one video per posting day (a day with several videos counts the new one). Each video\'s frames are compared with all of the creator\'s earlier videos. Fresh = new footage. Reused clips = old shots cut into a new video. Repost = the same video posted again.">New content or reposts? <span class="qm">?</span></th><th title="Top ideas = the 10 iterations (an idea plus one way of doing it, e.g. Failed fix: tin foil) with the most views across all creators in the selected period (listed above the table). Iteration = a variation of one of those ideas. New to them = an idea this creator had never posted before this period.">Using top ideas? <span class="qm">?</span></th><th title="How many of their videos (one per posting day) use the ideas the team posted in Discord most recently.">Using Discord picks? <span class="qm">?</span></th><th title="Whether the creator is a member of the Guard Discord server, checked with every daily run.">On Discord? <span class="qm">?</span></th><th title="Whether they got the 30-video plan (a Slack message with the plan, or onboarding for creators who started after Sep 8), how many of its 30 videos they have posted since, how many were the idea the plan says for that video number, and how many of the plan's rules they met: hook, on-screen text, sound, the six assembly sounds, framing, background, daylight, product moment, blackout and reopen, 12 to 15 seconds, the idea's own specifics, fresh footage, changed up on repeats. Each video is checked against the plan from Parker's breakdown. Click the row to see every video.">30-video plan <span class="qm">?</span></th><th title="2+ videos in a day = more than one new video posted on the same day. Missing platforms = video not on every platform they post to. Month-end dump = half the videos in the last 3 days of a month. No proven ideas = no top idea and no Discord pick in the period.">Red flags <span class="qm">?</span></th><th title="When the team last gave this creator feedback on their content in their Slack channel. Payments, shipping, admin and announcements sent to every creator are left out. Hover the date to read the message. Slack last read ${esc(ADVAT)}.">Last feedback <span class="qm">?</span></th><th title="A message we have drafted for this creator and not sent yet. Hover to read it. Answer first = something in their channel needs a reply before it goes out. If the team posted in their channel after the draft was written, check whether it was sent.">Drafted message <span class="qm">?</span></th><th title="Which of the three rules applies. Top creator = had a 5M+ 30-day stretch. Performing = 5M+ in the last 30 days. Using winning ideas = 70% or more of their videos in the period are on a top-10 iteration. Bullets: what is not working, from Parker\'s breakdown of every new video.">What to do <span class="qm">?</span></th></tr>`;
+  let h = summaryStrip(T5) + `<table class="rv"><colgroup><col style="width:30px"><col style="width:190px"><col style="width:96px"><col style="width:170px"><col style="width:104px"><col style="width:104px"><col style="width:92px"><col style="width:96px"><col style="width:78px"><col style="width:120px"><col style="width:150px"><col style="width:100px"><col style="width:100px"><col style="width:150px"></colgroup><thead><tr><th>#</th><th>Creator</th><th title="Views gained in the selected period. Below: best 30-day stretch ever and the last 30 days.">Views</th><th title="Views gained per calendar month since they started (view history starts Apr 29). Climbing or declining compares the last full month with the one before (15% or more either way). The faded bar is this month so far.">Monthly trend</th><th title="Days in the period with at least one Guard video, then the number of days on each platform. One posting day counts as one video, and every other column is out of those videos.">Posting</th><th title="Out of one video per posting day (a day with several videos counts the new one). Each video\'s frames are compared with all of the creator\'s earlier videos. Fresh = new footage. Reused clips = old shots cut into a new video. Repost = the same video posted again.">Fresh footage</th><th title="Top ideas = the 10 iterations (an idea plus one way of doing it, e.g. Failed fix: tin foil) with the most views across all creators in the selected period (listed above the table). Iteration = a variation of one of those ideas. New to them = an idea this creator had never posted before this period.">Top ideas</th><th title="How many of their videos (one per posting day) use the ideas the team posted in Discord most recently.">Discord picks</th><th title="Whether the creator is a member of the Guard Discord server, checked with every daily run.">On Discord</th><th title="Whether they got the 30-video plan (a Slack message with the plan, or onboarding for creators who started after Sep 8), how many of its 30 videos they have posted since, how many were the idea the plan says for that video number, and how many of the plan's rules they met: hook, on-screen text, sound, the six assembly sounds, framing, background, daylight, product moment, blackout and reopen, 12 to 15 seconds, the idea's own specifics, fresh footage, changed up on repeats. Each video is checked against the plan from Parker's breakdown. Click the row to see every video.">30-video plan</th><th title="2+ videos in a day = more than one new video posted on the same day. Missing platforms = video not on every platform they post to. Month-end dump = half the videos in the last 3 days of a month. No proven ideas = no top idea and no Discord pick in the period.">Red flags</th><th title="When the team last gave this creator feedback on their content in their Slack channel. Payments, shipping, admin and announcements sent to every creator are left out. Hover the date to read the message. Slack last read ${esc(ADVAT)}.">Last feedback</th><th title="A message we have drafted for this creator and not sent yet. Hover to read it. Answer first = something in their channel needs a reply before it goes out. If the team posted in their channel after the draft was written, check whether it was sent.">Draft</th><th title="Which of the three rules applies. Top creator = had a 5M+ 30-day stretch. Performing = 5M+ in the last 30 days. Using winning ideas = 70% or more of their videos in the period are on a top-10 iteration. Bullets: what is not working, from Parker\'s breakdown of every new video.">Next step</th></tr></thead><tbody>`;
   R.forEach((r, i) => {
-    const n = r.att.length, cpd = r.days / N;
-    const fl = flags(r);
-    const showPlan = r.start && dayDiff(r.start, END) <= 150, X0 = prepIdx();
-    h += `<tr class="row${r.al ? " g-alarm" : r.b ? " g-" + r.b.bucket : ""}" data-ci="${r.ci}"><td class="num" style="color:var(--muted)">${i + 1}</td>
-      <td><div class="name">${esc(r.c.name)}</div>${plinks(r.c)}${r.al ? `<span class="alarm" title="Reached 5M+ views in a 30-day stretch, now under 5M in the last 30 days.">⚠ Top performer, not performing</span>` : ""}<small class="${r.al ? "alv" : ""}" title="Best 30 days ended ${r.pk30.bestEnd || "-"} (view history starts Apr 29)">best 30d ${fmt(r.pk30.best)} · last 30d ${fmt(r.now30)}</small>${r.b ? `<span class="gp ${r.b.bucket}">${GNAME[r.b.bucket]}</span>` : ""}${r.c.term ? '<small style="color:var(--down)">terminated</small>' : ""}</td>
-      <td class="num"><b class="big">${fmt(r.views)}</b><small>gained in period</small></td>
-      <td>${monthCell(r.c, r.start)}</td>
-      <td class="num"><b class="${cls(cpd, 0.8, 0.4)}">${r.days} of ${N} days</b>${r.days ? `<small>Instagram ${r.platDays[0]} · TikTok ${r.platDays[2]} · Facebook ${r.platDays[1]}</small>` : ""}</td>
-      <td class="num">${n ? (n - r.unk ? `<b class="${cls(r.ru[0] / (n - r.unk), 0.85, 0.5)}">${r.ru[0]} of ${n} fresh</b><small>${r.ru[1]} reused old clips · ${r.ru[2]} straight repost${r.ru[2] === 1 ? "" : "s"}${r.unk ? ` · ${r.unk} not checked yet` : ""}</small>` : "<small>filled by the next daily run</small>") : "<small>no videos</small>"}</td>
-      <td class="num">${n ? `<b class="${cls(r.onTop / n, 0.5, 0.2)}">${r.onTop} of ${n} videos</b><small>on a top-10 iteration · ${r.iter} were iterations · ${r.ideasUsed} different idea${r.ideasUsed === 1 ? "" : "s"}, ${r.newIdeas} new to them</small>` : ""}</td>
-      <td class="num">${!n ? "" : r.pk ? `<b class="${cls(r.onPick / n, 0.4, 0.1)}">${r.onPick} of ${n} videos</b><small>use the Discord picks from ${r.pk.date}</small>` : "<small>filled by the next daily run</small>"}</td>
-      <td class="num">${!OD ? "<small>filled by the next daily run</small>" : OD[r.c.key] ? `<b class="good">Yes</b><small>${esc(OD[r.c.key].u)} · joined ${OD[r.c.key].joined}</small>` : '<b class="bad">No</b>'}</td>
-      <td class="num">${planCell(r) || (!showPlan ? '<small>not on the plan</small>' : !X0.plan.size ? "<small>filled by the next daily run</small>" : (n ? `<b class="${cls(r.planNow / n, 0.6, 0.3)}">${r.planNow} of ${n} videos</b><small>on plan ideas</small>` : "") + `<small>${r.planDone >= 30 ? "past their first 30 videos" : `video ${r.planDone} of their first 30`}</small>`)}</td>
-      <td>${fl.map(f => `<span class="flag">${esc(f)}</span>`).join("") || '<small>none</small>'}</td>
-      <td class="num">${lastMsg(r.c)}</td>
-      <td class="num">${draftCell(r.c)}</td>
-      <td class="diag"><span class="st ${r.rule}" title="${esc(RULE[r.rule][1])}">${RULE[r.rule][0]}</span>${r.low ? `<span class="st r4" title="Every creator posts at least 5 days a week. ${r.wk} of the last 7 days had a new video.">4 · Post 5+ days a week</span>` : ""}${r.rule === "r7" && r.inPlan ? `<small>post ${r.planDone} of 30 · advice due at post ${(Math.floor(r.planDone / 7) + 1) * 7}</small>` : ""}${r.d ? (r.d.problems ? (r.d.problems.length ? `<ul class="pb">${r.d.problems.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : '<small>nothing wrong this week</small>') : "") : ""}</td></tr>`;
+    const n = r.att.length, cpd = r.days / N, fl = flags(r), X0 = prepIdx(), od = OD && OD[r.c.key];
+    const showPlan = r.start && dayDiff(r.start, END) <= 150;
+    // creator
+    const grp = r.al ? `<span class="alarm" title="Reached 5M+ views in a 30-day stretch, now under 5M in the last 30 days.">⚠ Top, not performing</span>` : r.b ? `<span class="gp ${r.b.bucket}">${GNAME[r.b.bucket]}</span>` : "";
+    const who = `<td class="who"><div class="name">${esc(r.c.name)}</div>${plinks(r.c)}<div class="tags">${grp}${r.c.term ? '<span class="gp cut">terminated</span>' : ""}</div></td>`;
+    // monthly trend: bars + direction, numbers on hover
+    const mc = monthCell(r.c, r.start), bars = (mc.match(/<div class="mo">[\s\S]*?<\/div>/) || [""])[0], tr = (mc.match(/<b class="trend[^"]*">[^<]*<\/b>/) || [""])[0];
+    const mon = `<td class="c" title="${esc(plain(mc.replace(bars, "").replace(tr, "")))}">${bars}${tr || "<small>" + plain(mc) + "</small>"}</td>`;
+    // posting
+    const post = cell(`<b class="${cls(cpd, 0.8, 0.4)}">${r.days} of ${N} days</b>`, r.days ? `IG ${r.platDays[0]} · TT ${r.platDays[2]} · FB ${r.platDays[1]}` : "");
+    // fresh footage
+    const fresh = !n ? cell(DASH) : n - r.unk ? cell(`<b class="${cls(r.ru[0] / (n - r.unk), 0.85, 0.5)}">${r.ru[0]} of ${n} fresh</b>`, `${r.ru[1]} reused · ${r.ru[2]} repost${r.ru[2] === 1 ? "" : "s"}`, r.unk ? `${r.unk} not checked yet` : "") : cell("<small>checked tonight</small>");
+    // top ideas
+    const top = n ? cell(`<b class="${cls(r.onTop / n, 0.5, 0.2)}">${r.onTop} of ${n}</b>`, "on a top-10", `${r.iter} were iterations · ${r.ideasUsed} different idea${r.ideasUsed === 1 ? "" : "s"}, ${r.newIdeas} new to them`) : cell(DASH);
+    // discord picks
+    const pick = !n ? cell(DASH) : r.pk ? cell(`<b class="${cls(r.onPick / n, 0.4, 0.1)}">${r.onPick} of ${n}</b>`, `picks of ${r.pk.date.slice(5)}`) : cell("<small>checked tonight</small>");
+    // on discord
+    const disc = !OD ? cell(DASH) : od ? cell('<b class="good">Yes</b>', "", `${od.u} · joined ${od.joined}`) : cell('<b class="bad">No</b>');
+    // 30-video plan
+    const P = PLAN30(r.c), pc = planCell(r);
+    let plan;
+    if (pc) plan = cell((pc.match(/^<b[^>]*>[^<]*<\/b>/) || [pc])[0], P && P.graded ? `${P.rule_pct != null ? P.rule_pct + "% of rules met" : P.slot_ok + " of " + P.graded + " right idea"}` : "", plain(pc));
+    else if (!showPlan) plan = cell(DASH, "", "Not on the plan");
+    else plan = cell(!X0.plan.size ? "<small>checked tonight</small>" : `<b class="${n ? cls(r.planNow / n, 0.6, 0.3) : ""}">${r.planDone >= 30 ? "past 30" : `video ${r.planDone} of 30`}</b>`, n && X0.plan.size ? `${r.planNow} of ${n} on plan ideas` : "");
+    // red flags: two shown, the rest on hover
+    const flg = fl.length ? `<td class="c"${fl.length > 2 ? ` title="${esc(fl.join(" · "))}"` : ""}>${fl.slice(0, 2).map(f => `<span class="flag">${esc(f)}</span>`).join("")}${fl.length > 2 ? `<span class="more">+${fl.length - 2}</span>` : ""}</td>` : cell(DASH);
+    // next step
+    const pr = r.d && r.d.problems ? r.d.problems.length : 0;
+    const next = `<td class="c"><span class="st ${r.rule}" title="${esc(RULE[r.rule][1])}">${RULE[r.rule][0]}</span>${r.low ? `<span class="st r4" title="Every creator posts at least 5 days a week. ${r.wk} of the last 7 days had a new video.">4 · Post 5+ days a week</span>` : ""}${r.rule === "r7" && r.inPlan ? `<small>post ${r.planDone} of 30 · advice due at ${(Math.floor(r.planDone / 7) + 1) * 7}</small>` : ""}${pr ? `<small class="open">${pr} thing${pr === 1 ? "" : "s"} to fix ▸</small>` : ""}</td>`;
+    h += `<tr class="row${r.al ? " g-alarm" : r.b ? " g-" + r.b.bucket : ""}${OPEN.has(r.ci) ? " open" : ""}" data-ci="${r.ci}"><td class="rk">${i + 1}</td>${who}${cell(`<b class="big">${fmt(r.views)}</b>`, `best 30d ${fmt(r.pk30.best)} · now ${fmt(r.now30)}`, `Best 30 days ended ${r.pk30.bestEnd || "-"} (view history starts Apr 29)`, r.al ? "alv" : "")}${mon}${post}${fresh}${top}${pick}${disc}${plan}${flg}<td class="c">${lastMsg(r.c)}</td><td class="c">${draftCell(r.c)}</td>${next}</tr>`;
     if (OPEN.has(r.ci)) {
       r.allAtt.forEach(a => { const idea = prepIdx().ideaOf[a.id]; if (idea) ensureThumbs(idea.tf); });
-      h += `<tr class="detail"><td></td><td colspan="13">${planTable(r)}${(DRAFTS.drafts || {})[r.c.key] ? `<b>Drafted message, not sent</b> <a href="${esc(DRAFTS.artifact)}" target="_blank" rel="noopener">open drafts</a><div class="drbox">${esc(DRAFTS.drafts[r.c.key].text)}</div>${DRAFTS.drafts[r.c.key].first ? `<small class="bad">Before sending: ${esc(DRAFTS.drafts[r.c.key].first)}</small>` : ""}` : ""}${r.d ? `<b>What to tell them</b><ul class="fx">${r.d.fixes.map(f => `<li>${esc(f)}</li>`).join("")}</ul><small style="margin-bottom:8px">From the last 7 days, as of ${esc(r.d.as_of || "")}. Every video posted in the period is below.</small>` : ""}
-        <div class="tiles">${r.allAtt.slice().sort((a, b) => b.u.localeCompare(a.u)).map(tile).join("") || "<small>No videos in this period.</small>"}</div>
+      const D = (DRAFTS.drafts || {})[r.c.key];
+      h += `<tr class="detail"><td></td><td colspan="13"><div class="dgrid">
+        ${r.d ? `<div class="dbox"><h5>What's not working</h5>${(r.d.problems || []).length ? `<ul class="fx">${r.d.problems.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "<small>nothing wrong this week</small>"}<h5>What to tell them</h5><ul class="fx">${r.d.fixes.map(f => `<li>${esc(f)}</li>`).join("")}</ul><small>From the last 7 days, as of ${esc(r.d.as_of || "")}.</small></div>` : ""}
+        ${D ? `<div class="dbox"><h5>Drafted message, not sent <a href="${esc(DRAFTS.artifact)}" target="_blank" rel="noopener">open drafts</a></h5><div class="drbox">${esc(D.text)}</div>${D.first ? `<small class="bad">Before sending: ${esc(D.first)}</small>` : ""}</div>` : ""}
+        </div>${planTable(r)}
+        <h5>Every video in the period</h5><div class="tiles">${r.allAtt.slice().sort((a, b) => b.u.localeCompare(a.u)).map(tile).join("") || "<small>No videos in this period.</small>"}</div>
         ${r.pk ? `<div class="pkline"><b>Latest Discord picks (${r.pk.date}):</b> ${esc(r.pk.ids.map(id => (IDEAS.ideas.find(i => i.id === id) || {}).name || id).join(", "))}</div>` : ""}</td></tr>`;
     }
   });
-  return h + "</table>";
+  return h + "</tbody></table>";
 }
 function weeks() {
   const R = rows(), t = todayIso(), W = [];
@@ -606,7 +909,7 @@ function samplesNote() {
   const S = sampleRows().filter(r => !r.vids.length); if (!S.length) return "";
   return `<div class="top5"><b>📦 ${S.length} creator${S.length === 1 ? " has" : "s have"} the sample and no Guard video yet:</b> ${S.map(r => `${esc(r.name)} <small>(${r.days}d)</small>`).join(" · ")} <small>· pick "Sample received, not posting" in Group for details</small></div>`;
 }
-function render() { $("#out").innerHTML = $("#grp").value === "samples" ? samplesTable() : $("#view").value === "weeks" ? weeks() : samplesNote() + table(); }
+function render() { $("#out").innerHTML = $("#grp").value === "samples" ? samplesTable() : $("#view").value === "weeks" ? weeks() : table(); }
 function recompute() {
   if (RANGE === "custom") { START = $("#from").value; END = $("#to").value; if (START > END) [START, END] = [END, START]; }
   else { [START, END] = presetRange(RANGE); $("#from").value = START; $("#to").value = END; }
@@ -616,6 +919,466 @@ $("#rangebar").addEventListener("click", e => { const b = e.target.closest(".chi
 ["#from", "#to"].forEach(s => $(s).addEventListener("change", () => { if (!$("#from").value || !$("#to").value) return; RANGE = "custom"; document.querySelectorAll("[data-r]").forEach(x => x.classList.remove("active")); recompute(); }));
 ["#view", "#grp", "#dg", "#sort", "#hideterm"].forEach(s => $(s).addEventListener("change", render));
 $("#q").addEventListener("input", render);
+$("#out").addEventListener("click", e => { if (e.target.id === "toSamples") { $("#grp").value = "samples"; render(); } });
+$("#out").addEventListener("click", e => { if (e.target.closest("a")) return; const tr = e.target.closest("tr.row"); if (!tr) return; const ci = +tr.dataset.ci; OPEN.has(ci) ? OPEN.delete(ci) : OPEN.add(ci); render(); });
+const TLOADED = new Set(); let TRENDER = null;
+function ensureThumbs(tf) {
+  if (tf == null || TLOADED.has(tf) || !PW) return;
+  TLOADED.add(tf);
+  decryptFile("ideas_t/" + tf + ".enc", PW).then(d => { Object.assign(THUMBS, d); clearTimeout(TRENDER); TRENDER = setTimeout(render, 150); }).catch(() => TLOADED.delete(tf));
+}
+async function decryptFile(name, pw) {
+  const buf = new Uint8Array(await (await fetch(name + "?v=" + Date.now())).arrayBuffer());
+  const salt = buf.slice(0, 16), iv = buf.slice(16, 28), ct = buf.slice(28);
+  const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256" }, km, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+  return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("deflate"))).text());
+}
+async function unlock(pw) {
+  let B; try { B = await decryptFile("bundle.enc", pw); } catch (e) { return false; }
+  try { localStorage.setItem("gcpd_pw", pw); } catch (e) {}
+  PW = pw; $("#gate").style.display = "none";
+  CORE = B.core; SAMPLES = B.samples || []; DRAFTS = B.drafts || {}; BK = B.buckets || {}; ADV = B.advice || {}; ADVAT = B.advice_as_of || ""; NEWD = {}; ((B.newacc || {}).creators || []).forEach(c => { NEWD[c.key] = new Set(c.new.map(v => v.u)); c.new.forEach(v => NEWL.add(tailId(v.l))); });
+  $("#status").textContent = "loading ideas…";
+  try { const d = await decryptFile("ideas.enc", pw); IDEAS = d.ideas; } catch (e) { $("#status").textContent = "ideas not available"; return true; }
+  $("#status").textContent = "data as of " + B.generated_at + ((IDEAS.review || {}).generated ? " · review as of " + IDEAS.review.generated : " · review builds with the next daily run");
+  recompute(); return true;
+}
+async function boot() {
+  let pw = null; try { pw = localStorage.getItem("gcpd_pw"); } catch (e) {}
+  if (pw && await unlock(pw)) return;
+  $("#gate").style.display = "flex";
+  $("#gateGo").addEventListener("click", async () => { $("#gateErr").textContent = ""; if (!(await unlock($("#gatePw").value.trim()))) $("#gateErr").textContent = "wrong password"; });
+  $("#gatePw").addEventListener("keydown", e => { if (e.key === "Enter") $("#gateGo").click(); });
+}
+boot();
+</script>
+</body>
+</html>
+
+<body>
+<div id="gate"><div class="gbox"><h2>Guard Creator Review</h2>
+<p>Enter the team password to unlock.</p>
+<input id="gatePw" type="password" placeholder="password" autocomplete="current-password">
+<div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
+
+<div class="wrap">
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 10:03</div></header>
+<nav class="tabs">
+  <a href="./">Creator Performance</a>
+  <a href="partnership.html">Partnership Ads</a>
+  <a href="videos.html">Top Videos</a>
+  <a href="ideas.html">Idea Comparison</a>
+  <a href="newaccounts.html">New Accounts</a>
+  <a href="timeline.html">Timeline</a>
+  <a href="#" class="on">Creator Review</a>
+</nav>
+<details class="howto"><summary>How we pick the next step <span>7 rules · click to open</span></summary><div class="rulesets">
+<div class="rules"><b>Top creators</b> <small>(had a 5M+ 30-day stretch)</small><ol>
+<li><b>Performing (5M+ views in the last 30 days, whatever ideas they post)</b> → give them brand new ideas made by us.</li>
+<li><b>Not performing, under 70% of videos on a top-10 iteration</b> → show them what's performing and tell them to post what's working for others.</li>
+<li><b>Not performing, 70%+ of videos on a top-10 iteration</b> → give them brand new ideas they haven't tested before.</li>
+</ol></div>
+<div class="rules r4b"><b>Everyone</b><ol start="4">
+<li><b>Posting on fewer than 5 of the last 7 days</b> → tell them to post at least 5 days a week. The best creators should be posting the most.</li>
+</ol></div>
+<div class="rules rnb"><b>Not top creators yet</b> <small>(never had a 5M+ 30-day stretch)</small><ol start="5">
+<li><b>New creator, under 80% of videos on the 30-video plan</b> → push them to follow the plan.</li>
+<li><b>Past the plan (or not on it), under 70% of videos on a top-10 iteration</b> → tell them they're not executing the best ideas and give them the ideas to try.</li>
+<li><b>Following the plan or the top ideas but not popping off</b> → go through their 5 most recent videos and send a Loom on what to fix if needed. New creators get this every 7 posts, but only while they follow the plan or the top ideas.</li>
+</ol></div>
+</div></details>
+<div class="toolbar">
+<div class="controls" id="rangebar">
+  <button class="chip active" data-r="last7">Last 7 days</button>
+  <button class="chip" data-r="last14">Last 14 days</button>
+  <button class="chip" data-r="last30">Last 30 days</button>
+  <button class="chip" data-r="thismonth">This month</button>
+  <button class="chip" data-r="lastmonth">Last month</button>
+  <span class="fld">From <input type="date" id="from"></span>
+  <span class="fld">To <input type="date" id="to"></span>
+</div>
+<div class="controls">
+  <span class="fld">View <select id="view"><option value="table">Table</option><option value="weeks">Week by week</option></select></span>
+  <span class="fld">Group <select id="grp"><option value="">Everyone</option><option value="alarm">⚠ Top performers not performing</option><option value="top">Top performers</option><option value="trying">Trying but missing things</option><option value="new">New creators</option><option value="cut">Should be cut</option><option value="stopped">Stopped posting</option><option value="samples">📦 Sample received, not posting</option></select></span>
+  <span class="fld">What to do <select id="dg"><option value="">Any</option><option value="r1">1 · New ideas from us</option><option value="r2">2 · Show what's working</option><option value="r3">3 · Untested ideas</option><option value="r4">4 · Post 5+ days a week</option><option value="r5">5 · Follow the 30-video plan</option><option value="r6">6 · Give them the top ideas</option><option value="r7">7 · Review last 5 videos</option><option value="r0">No videos this period</option></select></span>
+  <span class="fld">Sort <select id="sort"><option value="views">Views</option><option value="group">Group (top → cut)</option><option value="days">Posting days</option><option value="fresh">Fresh footage</option><option value="top">On top ideas</option><option value="best30">Best 30 days</option><option value="msg">Longest without feedback</option></select></span>
+  <span class="fld">Search <input id="q" placeholder="creator" size="12"></span>
+  <label class="tog"><input type="checkbox" id="hideterm" checked> Hide terminated</label>
+</div>
+<div class="hint">Hover a column name or a cell for the detail · click a row for videos, drafts and what to tell them</div>
+</div>
+<div id="out"></div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+function fmt(n) { n = Number(n) || 0; if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + "M"; if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + "K"; return String(Math.round(n)); }
+function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+function isoAdd(d, n) { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+function todayIso() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }
+const dayDiff = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
+let DRAFTS = {}, SAMPLES = [], NEWD = {}, ADVAT = "", CORE = null, IDEAS = null, BK = {}, ADV = {}, RANGE = "last7", START, END, PW = null, THUMBS = {}, OPEN = new Set();
+const GNAME = { top: "Top performer", trying: "Trying but missing things", new: "New creator", cut: "Should be cut", stopped: "Stopped posting" };
+const SDESC = { working: "Good views this week, fresh videos, on proven ideas.", trying_wrong: "Posts most days with new footage, but the ideas or the execution are off.", not_trying: "Reposts, reused clips, batch posting or few posting days.", coasting: "A proven creator who has gone quiet or stopped testing anything new.", learning: "New creator, still inside the first 30 videos.", stopped: "No Guard videos this week." };
+const RULE = {
+  r1: ["1 · New ideas from us", "Top creator, performing: give them brand new ideas made by us."],
+  r2: ["2 · Show what's working", "Top creator, not performing, not using winning ideas: show them what's performing and tell them to post what's working for others."],
+  r3: ["3 · Untested ideas", "Top creator, not performing, already using winning ideas: give them brand new ideas they haven't tested before."],
+  r5: ["5 · Follow the 30-video plan", "New creator, under 80% of their videos so far follow the 30-video plan: push them to follow it."],
+  r6: ["6 · Give them the top ideas", "Not a top creator, under 70% of their videos in the period are on top-10 iterations: tell them they're not executing the best ideas and give them these to try."],
+  r7: ["7 · Review last 5 videos", "Doing the right things (plan or top ideas) but not popping off: go through their 5 most recent videos and send a Loom on what to fix if needed. New creators get this every 7 posts."],
+  r0: ["No videos this period", "Nothing posted in the selected period."] };
+function rule(r) {
+  if (r.pk30.best < PROVEN) {
+    const n0 = r.att.length; if (!r.days) return "r0"; if (!n0) return "r7";
+    r.inPlan = r.start && dayDiff(r.start, END) <= 150 && r.planDone < 30;
+    if (r.inPlan && prepIdx().plan.size && r.planOn / Math.max(1, r.planDone) < 0.8) return "r5";
+    if (!r.inPlan && r.onTop / n0 < 0.7) return "r6";
+    if (r.inPlan && !prepIdx().plan.size && r.onTop / n0 < 0.7) return "r6";
+    return "r7";
+  }
+  if (r.now30 >= PROVEN) return "r1";
+  const n = r.att.length;
+  return n && r.onTop / n >= 0.7 ? "r3" : "r2";
+}
+const SNAME = { working: "Working", trying_wrong: "Trying, wrong things", not_trying: "Not trying", coasting: "Coasting", learning: "Learning", stopped: "Stopped" };
+function presetRange(r) {
+  const t = todayIso(), y = isoAdd(t, -1);
+  if (r === "last7") return [isoAdd(t, -7), y];
+  if (r === "last14") return [isoAdd(t, -14), y];
+  if (r === "last30") return [isoAdd(t, -30), y];
+  if (r === "thismonth") { const f = t.slice(0, 8) + "01"; return [f, f === t ? t : y]; }
+  if (r === "lastmonth") { const l = isoAdd(t.slice(0, 8) + "01", -1); return [l.slice(0, 8) + "01", l]; }
+  return [isoAdd(t, -7), y];
+}
+function gainVals(start, end) {
+  const C = CORE, out = new Map(), t = todayIso();
+  const winDays = C.all_days.filter(d => d >= start && d <= end), n = Math.max(1, winDays.length);
+  const liveClose = C.snap_first && start >= C.snap_first && end >= C.snap_last && end >= t;
+  const exactOk = C.snap_first && start >= C.snap_first && (end < C.snap_last || liveClose);
+  if (exactOk) {
+    winDays.forEach(d => { const g = C.daygains[d]; if (g) for (const k in g) { const i = +k; out.set(i, (out.get(i) || 0) + g[k]); } });
+    if (liveClose) C.videos.forEach((v, i) => { const sv = (v.sv != null) ? v.sv : (((v.u || "") >= C.snap_last) ? 0 : v.v); const g = v.v - sv; if (g > 0) out.set(i, (out.get(i) || 0) + g); });
+  } else {
+    const span = n <= 1 ? "i1" : n <= 7 ? "i7" : n <= 14 ? "i14" : "i30", recentEnd = end >= isoAdd(t, -2);
+    C.videos.forEach((v, i) => { if (!v.v) return; if (recentEnd && v.u && v.u >= start) { out.set(i, v.v); return; }
+      const inc = v[span]; if (inc && inc > 0) { const g = v.v * inc / (100 + inc); if (g > 0) out.set(i, g); } });
+  }
+  return out;
+}
+
+let IDX = null;
+function prepIdx() {
+  if (IDX) return IDX;
+  const ideaOf = {}, itOf = {};
+  IDEAS.ideas.forEach(idea => { idea.members.forEach(m => { ideaOf[m] = idea; }); Object.assign(itOf, idea.iter_of || {}); });
+  const tot = IDEAS.ideas.map(i => [i.id, i.members.reduce((s, m) => s + ((IDEAS.attempts[m] || {}).views || 0), 0)]).sort((a, b) => b[1] - a[1]);
+  const top = new Set(tot.slice(0, 20).map(x => x[0]));
+  const byC = new Map(); Object.values(IDEAS.attempts).forEach(a => { if (!byC.has(a.c)) byC.set(a.c, []); byC.get(a.c).push(a); });
+  byC.forEach(l => l.sort((a, b) => a.u.localeCompare(b.u)));
+  const linkIdx = new Map(); CORE.videos.forEach((v, i) => linkIdx.set(v.l, i));
+  const plan = new Set((IDEAS.review || {}).plan_ids || []);
+  const disc = ((IDEAS.review || {}).discord || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+  // one entry per video (attempt) with its platform copies, so an IG/FB cross-post is counted once
+  const ideaVids = []; IDEAS.ideas.forEach(idea => idea.members.forEach(m => { const ix = ((IDEAS.attempts[m] || {}).videos || []).map(v => linkIdx.get(v.l)).filter(i => i != null); if (ix.length) ideaVids.push([idea.id + "|" + ((idea.iter_of || {})[m] || ""), ix]); }));
+  IDX = { ideaOf, itOf, top, byC, linkIdx, plan, disc, ideaVids };
+  return IDX;
+}
+// top ideas = the 10 iterations (idea + one way of doing it) with the most views gained in the selected window, across all creators
+function topName(key) {
+  const [id, it] = key.split("|"), idea = IDEAS.ideas.find(i => i.id === id) || {};
+  const t = it && (idea.iterations || {})[it]; const tn = t && (typeof t === "string" ? t : t.name);
+  return (idea.name || id) + (tn ? ": " + tn : "");
+}
+const TOPC = new WeakMap();
+function topFor(G) {
+  if (TOPC.has(G)) return TOPC.get(G);
+  // views gained per iteration, the same way as the Idea Comparison page: per video, the larger of Instagram and Facebook plus TikTok
+  const sum = new Map(); prepIdx().ideaVids.forEach(([id, ix]) => { const p3 = [0, 0, 0]; ix.forEach(i => { p3[CORE.videos[i].p] += G.get(i) || 0; }); const g = Math.max(p3[0], p3[1]) + p3[2]; if (g >= 1) sum.set(id, (sum.get(id) || 0) + g); });
+  const list = [...sum].sort((a, b) => b[1] - a[1]).slice(0, 10), r = { set: new Set(list.map(x => x[0])), list };
+  TOPC.set(G, r); return r;
+}
+// "proven" = reached 5M+ views in some 30-day stretch; alarm = proven but under 5M in the 30 days to the end date
+const PROVEN = 5e6, P30 = new Map();
+function peak30(key) {
+  if (P30.has(key)) return P30.get(key);
+  const s = (CORE.series || {})[key] || {}, days = CORE.all_days || [];
+  let best = 0, bestEnd = null, run = 0;
+  days.forEach((d, i) => { run += s[d] || 0; if (i >= 30) run -= s[days[i - 30]] || 0; if (run > best) { best = run; bestEnd = d; } });
+  const r = { best, bestEnd }; P30.set(key, r); return r;
+}
+function last30(key, end) { const s = (CORE.series || {})[key] || {}; let t = 0; for (let k = 0; k < 30; k++) t += s[isoAdd(end, -k)] || 0; return t; }
+function alarm(c) { const p = peak30(c.key); if (p.best < PROVEN) return null; const now = last30(c.key, END); return now < PROVEN ? { best: p.best, bestEnd: p.bestEnd, now } : null; }
+function picksAt(date) { const d = prepIdx().disc.filter(x => x.date <= date); return d.length ? d[d.length - 1] : null; }
+let NEWL = new Set();
+const tailId = l => (l || "").split("?")[0].replace(/\/+$/, "").split("/").pop();
+function stats(ci, s, e, G) {
+  const X = prepIdx(), all = X.byC.get(ci) || [], c = CORE.creators[ci];
+  let att = all.filter(a => a.u >= s && a.u <= e);
+  // same as the main dashboard: Instagram and Facebook cross-posts share views, so take the larger of the two, plus TikTok
+  const pv = [0, 0, 0]; CORE.videos.forEach((v, i) => { if (v.c === ci && !v.x) pv[v.p] += G.get(i) || 0; });
+  const views = Math.max(pv[0], pv[1]) + pv[2];
+  const N = Math.max(1, dayDiff(s, e) + 1);
+  // count from the raw platform posts: videos on a day = the most posted on any one platform that day
+  // (captions often differ per platform, so cross-posts are not always merged into one attempt)
+  const pd = new Map(), recentPl = new Set(), raw = [];
+  CORE.videos.forEach(v => { if (v.c !== ci || v.x || !v.u || NEWL.has(tailId(v.l))) return;  // reposts on their new accounts are on purpose, not counted
+    if (v.u >= isoAdd(e, -30) && v.u <= e) recentPl.add(v.p);
+    if (v.u < s || v.u > e) return;
+    raw.push(v); if (!pd.has(v.u)) pd.set(v.u, [0, 0, 0]); pd.get(v.u)[v.p]++; });
+  const fullDays = [...pd.values()].filter(c => [...recentPl].every(p => c[p] > 0)).length;
+  // one entry per video, and every column counts these same videos: per day, the posts on the platform with the most posts
+  const prim = new Map(); pd.forEach((c, d) => { let best = 0; [0, 2, 1].forEach(p => { if (c[p] > c[best]) best = p; }); prim.set(d, best); });
+  const byLink = new Map(); all.forEach(a => a.videos.forEach(v => byLink.set(v.l, a)));
+  const perDay = new Map(), seenA = new Set(), allAtt = [], toA = v => byLink.get(v.l) || { id: v.l, c: ci, u: v.u, views: v.v || 0, t: v.t || "", videos: [v] };
+  raw.forEach(v => { if (v.p !== prim.get(v.u)) return;
+    const a = toA(v);
+    if (seenA.has(a.id)) return; seenA.add(a.id); allAtt.push(a); perDay.set(v.u, (perDay.get(v.u) || 0) + 1); });
+  // one video per posting day: 5 posting days = 5 videos, and every column is out of those 5.
+  // A day with several videos counts its new one (most viewed first), so a repost next to a new video costs nothing.
+  const used = new Set(), rank = a => a.ru == null ? 1.5 : a.ru;
+  att = [...pd.keys()].sort().map(d => {
+    const l = [...new Map(raw.filter(v => v.u === d).map(v => { const a = toA(v); return [a.id, a]; })).values()].sort((a, b) => used.has(a.id) - used.has(b.id) || rank(a) - rank(b) || b.views - a.views);
+    used.add(l[0].id); return l[0]; });
+  const vids = allAtt.length;
+  const platDays = [0, 1, 2].map(p => [...pd.values()].filter(c => c[p] > 0).length);
+  const ru = [0, 0, 0], unk = att.filter(a => a.ru == null).length; att.forEach(a => { if (a.ru != null) ru[a.ru]++; });
+  const before = new Set(all.filter(a => a.u < s).map(a => (X.ideaOf[a.id] || {}).id).filter(Boolean));
+  const ideasUsed = new Set(att.map(a => (X.ideaOf[a.id] || {}).id).filter(Boolean));
+  const TOP = topFor(G).set;
+  const tk = a => { const i = X.ideaOf[a.id]; return i ? i.id + "|" + (X.itOf[a.id] || "") : ""; };
+  const onTop = att.filter(a => TOP.has(tk(a))).length;
+  const iter = att.filter(a => TOP.has(tk(a)) && X.itOf[a.id]).length;
+  const pk = picksAt(e), pickSet = new Set(pk ? pk.ids : []);
+  const onPick = att.filter(a => pickSet.has((X.ideaOf[a.id] || {}).id)).length;
+  const start = c.start || (IDEAS.starts || {})[c.key];
+  const sinceStart = start ? all.filter(a => a.u >= start) : [];
+  const first30 = sinceStart.slice(0, 30), planDone = first30.length, planOn = first30.filter(a => X.plan.has((X.ideaOf[a.id] || {}).id)).length;
+  const adv = (ADV[c.key] || []).filter(m => m.k === "advice"); const lastAdv = adv.length ? adv[adv.length - 1].d : null;
+  const offb = CORE.videos.filter(v => v.c === ci && v.x && v.u && v.u >= s && v.u <= e).length;
+  const planNow = att.filter(a => X.plan.has((X.ideaOf[a.id] || {}).id)).length;
+  const adFirst = allAtt.filter(a => /^\s*#ad\b/i.test(a.t || "")).length;
+  // month-end dump: only judged over a period of 20+ days, half or more of the videos in a month's last 3 days
+  const monthEnd = N >= 20 && (() => { let me = 0; perDay.forEach((n, d) => { const nd = isoAdd(d, 3); if (nd.slice(5, 7) !== d.slice(5, 7)) me += n; }); return vids >= 6 && me / vids >= 0.5; })();
+  return { ci, c, att, allAtt, platDays, planNow, vids, views, N, days: pd.size, batch: [...perDay.values()].filter(n => n > 1).length, fullDays, ru, unk, ideasUsed: ideasUsed.size,
+           newIdeas: [...ideasUsed].filter(i => !before.has(i)).length, onTop, iter, onPick, pk, start, planDone, planOn, lastAdv, offb, adFirst, monthEnd };
+}
+const pc = (a, b) => b ? Math.round(100 * a / b) + "%" : "0%";
+function cls(v, good, bad) { return v >= good ? "good" : v <= bad ? "bad" : "meh"; }
+// the team's last feedback on the creator's own content (messages labelled in data/feedback_labels.json)
+const fb = c => (ADV[c.key] || []).filter(m => m.f);
+function lastMsg(c) {
+  const l = fb(c); if (!l.length) return '<small>no feedback found</small>';
+  const m = l[l.length - 1], n = Math.max(0, dayDiff(m.d, todayIso()));
+  return `<b class="${n <= 7 ? "good" : n <= 14 ? "meh" : "bad"}" title="${esc(m.t)}">${n === 0 ? "today" : n === 1 ? "yesterday" : n + " days ago"}</b><small title="${esc(m.t)}">${esc(m.dt.slice(5, 16))} · ${esc((m.a || "").split(" ")[0])}</small>`;
+}
+function draftCell(c) {
+  const d = ((DRAFTS.drafts || {})[c.key]); if (!d) return DASH;
+  const l = fb(c), last = l.length ? l[l.length - 1].dt : "", sent = last && last >= d.at;
+  return `<a class="pill ${sent ? "pmeh" : "pok"}" href="${esc(DRAFTS.artifact || "#")}" target="_blank" rel="noopener" title="${esc(d.text)}">Draft ${esc(d.at.slice(5, 10))}</a>${d.first ? `<small class="bad" title="${esc(d.first)}">answer first</small>` : ""}${sent ? `<small class="meh">check if sent</small>` : ""}`;
+}
+// profile links (from the payment sheet's social links)
+const PL = [["instagram", "IG", 0], ["tiktok", "TT", 2], ["facebook", "FB", 1]];
+function plinks(c) { const L = c.links || {}; const a = []; PL.forEach(([k, lb, p]) => (L[k] || []).forEach(x => x.url && a.push(`<a class="p${p}" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.u || "")}">${lb}</a>`))); return a.length ? `<div class="plinks">${a.join("")}</div>` : ""; }
+// views gained per calendar month (same daily series as best/last 30 days; history starts Apr 29)
+const MN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function months(key) {
+  const s = (CORE.series || {})[key] || {}, m = new Map(), cur = todayIso().slice(0, 7), out = [];
+  Object.keys(s).forEach(d => { if (d >= "2026-05-01") m.set(d.slice(0, 7), (m.get(d.slice(0, 7)) || 0) + s[d]); });
+  for (let y = 2026, mo = 5; ; ) { const k = `${y}-${String(mo).padStart(2, "0")}`; if (k > cur) break; out.push([k, m.get(k) || 0]); if (mo === 12) { y++; mo = 1; } else mo++; }
+  return out;
+}
+const mname = k => MN[+k.slice(5) - 1];
+function monthCell(c, start) {
+  const t = todayIso(), cur = t.slice(0, 7), M = months(c.key).filter(([k]) => !start || k >= start.slice(0, 7));
+  if (!M.length) return "<small>no views yet</small>";
+  const full = M.filter(([k]) => k < cur), dIn = +t.slice(8, 10) - 1, curV = (M.find(([k]) => k === cur) || [0, 0])[1];
+  const pace = dIn >= 5 ? curV * new Date(+t.slice(0, 4), +t.slice(5, 7), 0).getDate() / dIn : null;
+  let tr;
+  if (full.length >= 2) {
+    const a = full[full.length - 2], b = full[full.length - 1], ch = a[1] ? (b[1] - a[1]) / a[1] : (b[1] ? 1 : 0);
+    const c3 = full.length >= 3 ? full.slice(-3).map(x => x[1]) : null, up3 = c3 && c3[0] < c3[1] && c3[1] < c3[2], dn3 = c3 && c3[0] > c3[1] && c3[1] > c3[2];
+    const k = ch >= 0.15 ? "up" : ch <= -0.15 ? "down" : "flat";
+    const why = `${mname(b[0])} vs ${mname(a[0])}: ${ch >= 0 ? "+" : ""}${Math.round(ch * 100)}%${up3 ? " · 3 months up in a row" : dn3 ? " · 3 months down in a row" : ""}`;
+    tr = `<b class="trend ${k}">${k === "up" ? "↑ climbing" : k === "down" ? "↓ declining" : "→ flat"}</b><small>${esc(why)}</small>`;
+  } else tr = "<small>under 2 full months of data</small>";
+  const show = M.slice(-5), mx = Math.max(1, ...show.map(([k, v]) => k === cur && pace ? Math.max(v, pace) : v));
+  const bars = show.map(([k, v]) => `<span class="${k === cur ? "cur" : ""}" title="${mname(k)} ${k.slice(0, 4)}: ${fmt(v)}${k === cur ? " so far" + (pace ? ", on pace for " + fmt(pace) : "") : ""}"><i style="height:${Math.round(24 * v / mx)}px"></i>${mname(k)}</span>`).join("");
+  const nums = show.map(([k, v]) => `${mname(k)} ${fmt(v)}`).join(" · ");
+  const mo = start ? Math.floor(dayDiff(start, t) / 30.4) + 1 : null;
+  return `<div class="mo">${bars}</div>${tr}<small>${nums}${pace ? ` (this month on pace for ${fmt(pace)})` : ""}</small>${mo && mo <= 6 ? `<small>month ${mo} since they started</small>` : ""}`;
+}
+// 30-video plan, judged video by video against the plan (built nightly from Parker's breakdowns)
+const RL = { hook: "Hook", text: "On-screen text", sound: "Sound", assembly_sounds: "6 assembly sounds", framing: "Framing", background: "Background", light: "Daylight", product_moment: "Product moment", payoff: "Blackout + reopen", length: "12-15 s", idea_specifics: "Idea done as written", variation: "Changed up from last time" };
+const RC = { hook: "H", text: "T", sound: "S", assembly_sounds: "6", framing: "F", background: "B", light: "L", product_moment: "P", payoff: "D", length: "s", idea_specifics: "I", variation: "V" };
+const PLAN30 = c => ((IDEAS.review || {}).plan30 || {})[c.key];
+function planCell(r) {
+  const p = PLAN30(r.c);
+  if (!p) return null;
+  const sent = p.src === "slack" ? `sent in Slack ${p.from.slice(5)}` : `given at onboarding (started ${p.from.slice(5)})`;
+  const re = p.sends.length > 1 ? ` · brought up in Slack ${p.sends.length}×` : p.src === "onboarding" && p.sends.length ? ` · brought up in Slack ${p.sends[0].d.slice(5)}` : "";
+  if (!p.n) return `<b class="bad">0 of 30 videos</b><small>${sent}${re}</small>`;
+  const g = p.graded;
+  return `<b class="${cls(p.n / 30, 0.99, 0.3)}">${p.n} of 30 videos</b><small>${sent}${re}</small>` +
+    (g ? `<small><b class="${cls(p.slot_ok / g, 0.7, 0.4)}">${p.slot_ok} of ${g}</b> the idea the plan says for that video${p.rule_pct != null ? ` · <b class="${cls(p.rule_pct, 70, 45)}">${p.rule_pct}%</b> of the rules met` : ""}</small>${p.missed.length ? `<small>most missed: ${esc(p.missed.slice(0, 3).map(m => m[0] + " (" + m[1] + ")").join(", "))}</small>` : ""}${g < p.n ? `<small>${p.n - g} still being checked</small>` : ""}`
+      : "<small>being checked with Parker, fills in over the next nightly runs</small>");
+}
+function planTable(r) {
+  const p = PLAN30(r.c); if (!p || !p.vids.length) return "";
+  const keys = Object.keys(RL);
+  return `<b>30-video plan, video by video</b> <small style="display:inline">(${p.src === "slack" ? "sent in Slack" : "given at onboarding"} ${p.from}. Squares: H hook, T text, S sound, 6 assembly sounds, F framing, B background, L daylight, P product moment, D blackout and reopen, s length, I the idea as written, V changed up from last time. Green = met, red = missed, grey = can't tell. Hover a square for what was seen.)</small>
+  <table class="p30"><tr><th>#</th><th>Posted</th><th>Plan says</th><th>They posted</th><th>Views</th><th>Fresh</th><th>Rules</th><th>Fix first</th></tr>${p.vids.map(v => `<tr><td>${v.n}</td><td><a href="${esc(v.l)}" target="_blank" rel="noopener">${v.u.slice(5)}</a></td><td>${esc(v.exp)}</td><td>${v.got ? `<b class="${v.ok ? "good" : "bad"}">${esc(v.got === "other" ? "not a plan idea" : v.got)}</b>` : "<small>not checked yet</small>"}</td><td class="num">${fmt(v.v)}</td><td>${v.fresh == null ? "" : v.fresh ? '<span class="good">yes</span>' : '<span class="bad">no</span>'}</td><td>${v.r ? keys.map(k => { const x = v.r[k]; return x ? `<span class="rp ${x[0]}" title="${esc(RL[k] + ": " + x[1])}">${RC[k]}</span>` : ""; }).join("") + (v.pk ? "" : ' <small style="display:inline">(no Parker breakdown, judged from stills)</small>') : ""}</td><td><small>${esc(v.fix || "")}</small></td></tr>`).join("")}</table>`;
+}
+function flags(r) {
+  const f = [];
+  if (r.low) f.push(`posted ${r.wk} of last 7 days`);
+  if (r.batch) f.push(`2+ videos in a day, ${r.batch} time${r.batch > 1 ? "s" : ""}`);
+  if (r.ru[2]) f.push(`${r.ru[2]} repost${r.ru[2] > 1 ? "s" : ""}`);
+  if (r.ru[1]) f.push(`${r.ru[1]} reused clips`);
+  if (r.days && r.fullDays < r.days * 0.7) f.push("missing platforms");
+  if (r.adFirst) f.push("#ad captions");
+  if (r.monthEnd) f.push("month-end dump");
+  if (r.att.length && r.onTop === 0 && r.onPick === 0) f.push("no proven ideas");
+  return f;
+}
+const lastD = r => { const l = fb(r.c); return l.length ? l[l.length - 1].dt : ""; };
+function rows() {
+  const G = gainVals(START, END), q = $("#q").value.trim().toLowerCase(), g = $("#grp").value, dg = $("#dg").value;
+  const D = (IDEAS.review || {}).diag || {};
+  let R = [];
+  CORE.creators.forEach((c, ci) => {
+    if (c.key === "guard_brand") return;
+    if ($("#hideterm").checked && c.term) return;
+    if (q && !c.name.toLowerCase().includes(q)) return;
+    const b = BK[c.key]; if (g && g !== "alarm" && (!b || b.bucket !== g)) return;
+    const d = D[c.key];
+    const r = stats(ci, START, END, G); r.d = d; r.b = b; r.al = alarm(c); r.pk30 = peak30(c.key); r.now30 = last30(c.key, END); r.rule = rule(r);
+    { const s7 = isoAdd(END, -6), dd = new Set(); CORE.videos.forEach(v => { if (v.c === ci && !v.x && v.u >= s7 && v.u <= END) dd.add(v.u); }); (NEWD[c.key] || []).forEach(d => { if (d >= s7 && d <= END) dd.add(d); }); r.wk = dd.size; r.low = r.wk < 5; }
+    if (dg && (dg === "r4" ? !r.low : r.rule !== dg)) return;
+    if (g === "alarm" && !r.al) return;
+    if (!r.att.length && !r.views && !b && !d) return;
+    R.push(r);
+  });
+  const sk = $("#sort").value;
+  const GO = { top: 0, new: 1, trying: 2, cut: 3, stopped: 4 }, go = r => r.al ? -1 : r.b ? GO[r.b.bucket] : 5;
+  R.sort((a, b) => sk === "group" ? go(a) - go(b) || b.views - a.views : sk === "days" ? b.days - a.days || b.views - a.views : sk === "fresh" ? (b.ru[0] / Math.max(1, b.att.length)) - (a.ru[0] / Math.max(1, a.att.length)) : sk === "top" ? b.onTop / Math.max(1, b.att.length) - a.onTop / Math.max(1, a.att.length) || b.onTop - a.onTop : sk === "msg" ? lastD(a).localeCompare(lastD(b)) : sk === "best30" ? b.pk30.best - a.pk30.best : b.views - a.views);
+  return R;
+}
+function tile(a) {
+  const X = prepIdx(), idea = X.ideaOf[a.id], it = X.itOf[a.id], itn = it && idea ? ((idea.iterations || {})[it] || {}).name : "";
+  const v0 = a.videos.slice().sort((x, y) => y.v - x.v)[0], img = THUMBS[a.id] || a.videos.map(x => THUMBS[x.l]).find(Boolean);
+  const tag = a.ru == null ? "" : `<span class="tag r${a.ru}">${["fresh", "reused clips", "repost"][a.ru]}</span>`;
+  return `<a class="tile" href="${esc(v0.l)}" target="_blank" rel="noopener" title="${esc((a.pk ? "Parker: " + a.pk + "\n\n" : "") + (a.t || ""))}"><div class="im">${img ? `<img loading="lazy" src="data:image/jpeg;base64,${img}">` : ""}${tag}</div><b>${fmt(a.views)}</b><div class="d">${a.u}</div><div class="i">${esc(idea ? idea.name : "no tracked idea")}${itn ? " · " + esc(itn) : ""}</div></a>`;
+}
+// one headline + one short line per cell; everything else goes into the hover text or the opened row
+const plain = h => String(h || "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+const DASH = '<span class="dash">–</span>';
+const cell = (main, sub, tip, cls = "") => `<td class="c ${cls}"${tip ? ` title="${esc(tip)}"` : ""}>${main}${sub ? `<small>${sub}</small>` : ""}</td>`;
+function summaryStrip(T5) {
+  const S = sampleRows().filter(r => !r.vids.length);
+  return `<div class="sumrow"><div class="scard"><div class="sh">Top 10 iterations <span>${START.slice(5)} → ${END.slice(5)} · views gained</span></div><ol class="t10">${T5.map(([key, v]) => `<li><span>${esc(topName(key))}</span><b>${fmt(v)}</b></li>`).join("")}</ol></div>` +
+    (S.length ? `<div class="scard warn"><div class="sh">📦 Sample received, no video yet <span>${S.length} creator${S.length === 1 ? "" : "s"}</span></div><ul class="sl">${S.map(r => `<li><span>${esc(r.name)}</span><b class="${r.days <= 3 ? "good" : r.days <= 7 ? "meh" : "bad"}">${r.days} days</b></li>`).join("")}</ul><button class="lnk" id="toSamples">See details →</button></div>` : "") + `</div>`;
+}
+function table() {
+  const OD = (IDEAS.review || {}).on_discord;
+  const R = rows(), N = Math.max(1, dayDiff(START, END) + 1), T5 = topFor(gainVals(START, END)).list;
+  let h = summaryStrip(T5) + `<table class="rv"><colgroup><col style="width:30px"><col style="width:190px"><col style="width:96px"><col style="width:170px"><col style="width:104px"><col style="width:104px"><col style="width:92px"><col style="width:96px"><col style="width:78px"><col style="width:120px"><col style="width:150px"><col style="width:100px"><col style="width:100px"><col style="width:150px"></colgroup><thead><tr><th>#</th><th>Creator</th><th title="Views gained in the selected period. Below: best 30-day stretch ever and the last 30 days.">Views</th><th title="Views gained per calendar month since they started (view history starts Apr 29). Climbing or declining compares the last full month with the one before (15% or more either way). The faded bar is this month so far.">Monthly trend</th><th title="Days in the period with at least one Guard video, then the number of days on each platform. One posting day counts as one video, and every other column is out of those videos.">Posting</th><th title="Out of one video per posting day (a day with several videos counts the new one). Each video\'s frames are compared with all of the creator\'s earlier videos. Fresh = new footage. Reused clips = old shots cut into a new video. Repost = the same video posted again.">Fresh footage</th><th title="Top ideas = the 10 iterations (an idea plus one way of doing it, e.g. Failed fix: tin foil) with the most views across all creators in the selected period (listed above the table). Iteration = a variation of one of those ideas. New to them = an idea this creator had never posted before this period.">Top ideas</th><th title="How many of their videos (one per posting day) use the ideas the team posted in Discord most recently.">Discord picks</th><th title="Whether the creator is a member of the Guard Discord server, checked with every daily run.">On Discord</th><th title="Whether they got the 30-video plan (a Slack message with the plan, or onboarding for creators who started after Sep 8), how many of its 30 videos they have posted since, how many were the idea the plan says for that video number, and how many of the plan's rules they met: hook, on-screen text, sound, the six assembly sounds, framing, background, daylight, product moment, blackout and reopen, 12 to 15 seconds, the idea's own specifics, fresh footage, changed up on repeats. Each video is checked against the plan from Parker's breakdown. Click the row to see every video.">30-video plan</th><th title="2+ videos in a day = more than one new video posted on the same day. Missing platforms = video not on every platform they post to. Month-end dump = half the videos in the last 3 days of a month. No proven ideas = no top idea and no Discord pick in the period.">Red flags</th><th title="When the team last gave this creator feedback on their content in their Slack channel. Payments, shipping, admin and announcements sent to every creator are left out. Hover the date to read the message. Slack last read ${esc(ADVAT)}.">Last feedback</th><th title="A message we have drafted for this creator and not sent yet. Hover to read it. Answer first = something in their channel needs a reply before it goes out. If the team posted in their channel after the draft was written, check whether it was sent.">Draft</th><th title="Which of the three rules applies. Top creator = had a 5M+ 30-day stretch. Performing = 5M+ in the last 30 days. Using winning ideas = 70% or more of their videos in the period are on a top-10 iteration. Bullets: what is not working, from Parker\'s breakdown of every new video.">Next step</th></tr></thead><tbody>`;
+  R.forEach((r, i) => {
+    const n = r.att.length, cpd = r.days / N, fl = flags(r), X0 = prepIdx(), od = OD && OD[r.c.key];
+    const showPlan = r.start && dayDiff(r.start, END) <= 150;
+    // creator
+    const grp = r.al ? `<span class="alarm" title="Reached 5M+ views in a 30-day stretch, now under 5M in the last 30 days.">⚠ Top, not performing</span>` : r.b ? `<span class="gp ${r.b.bucket}">${GNAME[r.b.bucket]}</span>` : "";
+    const who = `<td class="who"><div class="name">${esc(r.c.name)}</div>${plinks(r.c)}<div class="tags">${grp}${r.c.term ? '<span class="gp cut">terminated</span>' : ""}</div></td>`;
+    // monthly trend: bars + direction, numbers on hover
+    const mc = monthCell(r.c, r.start), bars = (mc.match(/<div class="mo">[\s\S]*?<\/div>/) || [""])[0], tr = (mc.match(/<b class="trend[^"]*">[^<]*<\/b>/) || [""])[0];
+    const mon = `<td class="c" title="${esc(plain(mc.replace(bars, "").replace(tr, "")))}">${bars}${tr || "<small>" + plain(mc) + "</small>"}</td>`;
+    // posting
+    const post = cell(`<b class="${cls(cpd, 0.8, 0.4)}">${r.days} of ${N} days</b>`, r.days ? `IG ${r.platDays[0]} · TT ${r.platDays[2]} · FB ${r.platDays[1]}` : "");
+    // fresh footage
+    const fresh = !n ? cell(DASH) : n - r.unk ? cell(`<b class="${cls(r.ru[0] / (n - r.unk), 0.85, 0.5)}">${r.ru[0]} of ${n} fresh</b>`, `${r.ru[1]} reused · ${r.ru[2]} repost${r.ru[2] === 1 ? "" : "s"}`, r.unk ? `${r.unk} not checked yet` : "") : cell("<small>checked tonight</small>");
+    // top ideas
+    const top = n ? cell(`<b class="${cls(r.onTop / n, 0.5, 0.2)}">${r.onTop} of ${n}</b>`, "on a top-10", `${r.iter} were iterations · ${r.ideasUsed} different idea${r.ideasUsed === 1 ? "" : "s"}, ${r.newIdeas} new to them`) : cell(DASH);
+    // discord picks
+    const pick = !n ? cell(DASH) : r.pk ? cell(`<b class="${cls(r.onPick / n, 0.4, 0.1)}">${r.onPick} of ${n}</b>`, `picks of ${r.pk.date.slice(5)}`) : cell("<small>checked tonight</small>");
+    // on discord
+    const disc = !OD ? cell(DASH) : od ? cell('<b class="good">Yes</b>', "", `${od.u} · joined ${od.joined}`) : cell('<b class="bad">No</b>');
+    // 30-video plan
+    const P = PLAN30(r.c), pc = planCell(r);
+    let plan;
+    if (pc) plan = cell((pc.match(/^<b[^>]*>[^<]*<\/b>/) || [pc])[0], P && P.graded ? `${P.rule_pct != null ? P.rule_pct + "% of rules met" : P.slot_ok + " of " + P.graded + " right idea"}` : "", plain(pc));
+    else if (!showPlan) plan = cell(DASH, "", "Not on the plan");
+    else plan = cell(!X0.plan.size ? "<small>checked tonight</small>" : `<b class="${n ? cls(r.planNow / n, 0.6, 0.3) : ""}">${r.planDone >= 30 ? "past 30" : `video ${r.planDone} of 30`}</b>`, n && X0.plan.size ? `${r.planNow} of ${n} on plan ideas` : "");
+    // red flags: two shown, the rest on hover
+    const flg = fl.length ? `<td class="c"${fl.length > 2 ? ` title="${esc(fl.join(" · "))}"` : ""}>${fl.slice(0, 2).map(f => `<span class="flag">${esc(f)}</span>`).join("")}${fl.length > 2 ? `<span class="more">+${fl.length - 2}</span>` : ""}</td>` : cell(DASH);
+    // next step
+    const pr = r.d && r.d.problems ? r.d.problems.length : 0;
+    const next = `<td class="c"><span class="st ${r.rule}" title="${esc(RULE[r.rule][1])}">${RULE[r.rule][0]}</span>${r.low ? `<span class="st r4" title="Every creator posts at least 5 days a week. ${r.wk} of the last 7 days had a new video.">4 · Post 5+ days a week</span>` : ""}${r.rule === "r7" && r.inPlan ? `<small>post ${r.planDone} of 30 · advice due at ${(Math.floor(r.planDone / 7) + 1) * 7}</small>` : ""}${pr ? `<small class="open">${pr} thing${pr === 1 ? "" : "s"} to fix ▸</small>` : ""}</td>`;
+    h += `<tr class="row${r.al ? " g-alarm" : r.b ? " g-" + r.b.bucket : ""}${OPEN.has(r.ci) ? " open" : ""}" data-ci="${r.ci}"><td class="rk">${i + 1}</td>${who}${cell(`<b class="big">${fmt(r.views)}</b>`, `best 30d ${fmt(r.pk30.best)} · now ${fmt(r.now30)}`, `Best 30 days ended ${r.pk30.bestEnd || "-"} (view history starts Apr 29)`, r.al ? "alv" : "")}${mon}${post}${fresh}${top}${pick}${disc}${plan}${flg}<td class="c">${lastMsg(r.c)}</td><td class="c">${draftCell(r.c)}</td>${next}</tr>`;
+    if (OPEN.has(r.ci)) {
+      r.allAtt.forEach(a => { const idea = prepIdx().ideaOf[a.id]; if (idea) ensureThumbs(idea.tf); });
+      const D = (DRAFTS.drafts || {})[r.c.key];
+      h += `<tr class="detail"><td></td><td colspan="13"><div class="dgrid">
+        ${r.d ? `<div class="dbox"><h5>What's not working</h5>${(r.d.problems || []).length ? `<ul class="fx">${r.d.problems.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "<small>nothing wrong this week</small>"}<h5>What to tell them</h5><ul class="fx">${r.d.fixes.map(f => `<li>${esc(f)}</li>`).join("")}</ul><small>From the last 7 days, as of ${esc(r.d.as_of || "")}.</small></div>` : ""}
+        ${D ? `<div class="dbox"><h5>Drafted message, not sent <a href="${esc(DRAFTS.artifact)}" target="_blank" rel="noopener">open drafts</a></h5><div class="drbox">${esc(D.text)}</div>${D.first ? `<small class="bad">Before sending: ${esc(D.first)}</small>` : ""}</div>` : ""}
+        </div>${planTable(r)}
+        <h5>Every video in the period</h5><div class="tiles">${r.allAtt.slice().sort((a, b) => b.u.localeCompare(a.u)).map(tile).join("") || "<small>No videos in this period.</small>"}</div>
+        ${r.pk ? `<div class="pkline"><b>Latest Discord picks (${r.pk.date}):</b> ${esc(r.pk.ids.map(id => (IDEAS.ideas.find(i => i.id === id) || {}).name || id).join(", "))}</div>` : ""}</td></tr>`;
+    }
+  });
+  return h + "</tbody></table>";
+}
+function weeks() {
+  const R = rows(), t = todayIso(), W = [];
+  for (let k = 7; k >= 0; k--) { const e = isoAdd(t, -1 - 7 * k), s = isoAdd(e, -6); W.push([s, e]); }
+  const Gs = W.map(([s, e]) => gainVals(s, e));
+  let h = `<table class="wk"><tr><th class="l">Creator</th>${W.map(([s, e]) => `<th>${s.slice(5)} → ${e.slice(5)}</th>`).join("")}</tr>`;
+  R.forEach(r => {
+    h += `<tr><td class="l"><b>${esc(r.c.name)}</b>${r.b ? `<br><span class="gp ${r.b.bucket}">${GNAME[r.b.bucket]}</span>` : ""}</td>` + W.map(([s, e], k) => {
+      const x = stats(r.ci, s, e, Gs[k]), n = x.att.length;
+      if (!n && !x.views) return `<td class="c z">·</td>`;
+      return `<td class="c"><b>${fmt(x.views)}</b><small class="${cls(x.days / 7, 0.8, 0.4)}">${x.days}/7 days</small><br><small>${n ? `${x.onTop} of ${n} on top-10` : "no videos"}${x.batch ? ` · <span class="bad">batch</span>` : ""}${x.ru[2] + x.ru[1] ? ` · <span class="bad">${x.ru[2] + x.ru[1]} recycled</span>` : ""}</small></td>`;
+    }).join("") + `</tr>`;
+  });
+  return h + "</table>";
+}
+// creators whose sample arrived (roster status "Sample Received") and how long they have had it
+function sampleRows() {
+  const t = todayIso(), ix = new Map(CORE.creators.map((c, i) => [c.key, i]));
+  return SAMPLES.map(s => {
+    const ci = s.key != null ? ix.get(s.key) : undefined, since = s.received || s.shipped || s.signed || t;
+    const vids = ci == null ? [] : CORE.videos.filter(v => v.c === ci && !v.x && v.u >= since);
+    return { ...s, ci, since, days: Math.max(0, dayDiff(since, t)), vids, c: { key: s.key, name: s.name, links: s.links } };
+  }).sort((a, b) => a.vids.length - b.vids.length || b.days - a.days);
+}
+function samplesTable() {
+  const S = sampleRows(), q = $("#q").value.trim().toLowerCase();
+  let h = `<p class="intro">Everyone the master sheet marks <b>Sample Received</b>. Days waiting counts from the day the sample arrived (the sheet's start date). Guard videos counts what we track on their accounts since then.</p><table class="rv"><tr><th>#</th><th>Creator</th><th>Sample arrived</th><th>Days with the sample</th><th>Guard videos since</th><th>Last feedback</th></tr>`;
+  S.filter(r => !q || r.name.toLowerCase().includes(q)).forEach((r, i) => {
+    const n = r.vids.length, last = n ? r.vids.map(v => v.u).sort().pop() : "";
+    h += `<tr><td class="num" style="color:var(--muted)">${i + 1}</td><td><div class="name">${esc(r.name)}</div>${plinks(r.c)}<small>signed ${esc(r.signed || "-")} · shipped ${esc(r.shipped || "-")}</small></td>
+      <td class="num">${esc(r.since)}</td>
+      <td class="num"><b class="${r.days <= 3 ? "good" : r.days <= 7 ? "meh" : "bad"}">${r.days} day${r.days === 1 ? "" : "s"}</b></td>
+      <td class="num">${n ? `<b class="good">${n} video${n === 1 ? "" : "s"}</b><small>latest ${esc(last)} · move them to Posting</small>` : `<b class="bad">None</b>${r.ci == null ? "<small>accounts not tracked yet</small>" : ""}`}</td>
+      <td class="num">${r.key ? lastMsg(r.c) : "<small>no Slack channel matched</small>"}</td></tr>`;
+  });
+  return (S.length ? h + "</table>" : "<p class=\"intro\">Nobody is marked Sample Received in the master sheet.</p>");
+}
+function samplesNote() {
+  const S = sampleRows().filter(r => !r.vids.length); if (!S.length) return "";
+  return `<div class="top5"><b>📦 ${S.length} creator${S.length === 1 ? " has" : "s have"} the sample and no Guard video yet:</b> ${S.map(r => `${esc(r.name)} <small>(${r.days}d)</small>`).join(" · ")} <small>· pick "Sample received, not posting" in Group for details</small></div>`;
+}
+function render() { $("#out").innerHTML = $("#grp").value === "samples" ? samplesTable() : $("#view").value === "weeks" ? weeks() : table(); }
+function recompute() {
+  if (RANGE === "custom") { START = $("#from").value; END = $("#to").value; if (START > END) [START, END] = [END, START]; }
+  else { [START, END] = presetRange(RANGE); $("#from").value = START; $("#to").value = END; }
+  render();
+}
+$("#rangebar").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; RANGE = b.dataset.r; document.querySelectorAll("[data-r]").forEach(x => x.classList.toggle("active", x === b)); recompute(); });
+["#from", "#to"].forEach(s => $(s).addEventListener("change", () => { if (!$("#from").value || !$("#to").value) return; RANGE = "custom"; document.querySelectorAll("[data-r]").forEach(x => x.classList.remove("active")); recompute(); }));
+["#view", "#grp", "#dg", "#sort", "#hideterm"].forEach(s => $(s).addEventListener("change", render));
+$("#q").addEventListener("input", render);
+$("#out").addEventListener("click", e => { if (e.target.id === "toSamples") { $("#grp").value = "samples"; render(); } });
 $("#out").addEventListener("click", e => { if (e.target.closest("a")) return; const tr = e.target.closest("tr.row"); if (!tr) return; const ci = +tr.dataset.ci; OPEN.has(ci) ? OPEN.delete(ci) : OPEN.add(ci); render(); });
 const TLOADED = new Set(); let TRENDER = null;
 function ensureThumbs(tf) {

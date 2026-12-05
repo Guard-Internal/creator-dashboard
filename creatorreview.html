@@ -284,7 +284,7 @@ ul.sl { list-style: none; margin: 0; padding: 0; font-size: 12.5px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 11:12</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 11:48</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -673,16 +673,22 @@ function sampleRows() {
     return { ...s, ci, since, days: Math.max(0, dayDiff(since, t)), vids, c: { key: s.key, name: s.name, links: s.links } };
   }).sort((a, b) => a.vids.length - b.vids.length || b.days - a.days);
 }
+// the team's last message of any kind in the creator's channel: when, who, and what was said
+function checkIn(c) {
+  const l = ADV[c.key] || []; if (!l.length) return `<td class="num"><small class="bad">never</small></td><td><small>no message from us in their channel</small></td>`;
+  const m = l[l.length - 1], n = Math.max(0, dayDiff(m.d, todayIso())), t = (m.t || "").replace(/\s+/g, " ").trim();
+  return `<td class="num"><b class="${n <= 3 ? "good" : n <= 7 ? "meh" : "bad"}">${n === 0 ? "today" : n === 1 ? "yesterday" : n + " days ago"}</b><small>${esc(m.dt.slice(5, 16))} · ${esc((m.a || "").split(" ")[0])}</small></td><td title="${esc(m.t)}"><small style="color:var(--ink,inherit)">${esc(t.length > 220 ? t.slice(0, 220) + "…" : t)}</small></td>`;
+}
 function samplesTable() {
   const S = sampleRows(), q = $("#q").value.trim().toLowerCase();
-  let h = `<p class="intro">Everyone the master sheet marks <b>Sample Received</b>. Days waiting counts from the day the sample arrived (the sheet's start date). Guard videos counts what we track on their accounts since then.</p><table class="rv"><tr><th>#</th><th>Creator</th><th>Sample arrived</th><th>Days with the sample</th><th>Guard videos since</th><th>Last feedback</th></tr>`;
+  let h = `<p class="intro">Everyone the master sheet marks <b>Sample Received</b>. Days waiting counts from the day the sample arrived (the sheet's start date). Guard videos counts what we track on their accounts since then.</p><table class="rv"><tr><th>#</th><th>Creator</th><th>Sample arrived</th><th>Days with the sample</th><th>Guard videos since</th><th title="The last message anyone on the team posted in their Slack channel, of any kind (check-in, shipping, admin). Slack last read ${esc(ADVAT)}.">Last check-in</th><th title="That message. Hover to read all of it.">What we told them</th></tr>`;
   S.filter(r => !q || r.name.toLowerCase().includes(q)).forEach((r, i) => {
     const n = r.vids.length, last = n ? r.vids.map(v => v.u).sort().pop() : "";
     h += `<tr><td class="num" style="color:var(--muted)">${i + 1}</td><td><div class="name">${esc(r.name)}</div>${plinks(r.c)}<small>signed ${esc(r.signed || "-")} · shipped ${esc(r.shipped || "-")}</small></td>
       <td class="num">${esc(r.since)}</td>
       <td class="num"><b class="${r.days <= 3 ? "good" : r.days <= 7 ? "meh" : "bad"}">${r.days} day${r.days === 1 ? "" : "s"}</b></td>
       <td class="num">${n ? `<b class="good">${n} video${n === 1 ? "" : "s"}</b><small>latest ${esc(last)} · move them to Posting</small>` : `<b class="bad">None</b>${r.ci == null ? "<small>accounts not tracked yet</small>" : ""}`}</td>
-      <td class="num">${r.key ? lastMsg(r.c) : "<small>no Slack channel matched</small>"}</td></tr>`;
+      ${r.key ? checkIn(r.c) : `<td class="num"><small>no Slack channel matched</small></td><td>${DASH}</td>`}</tr>`;
   });
   return (S.length ? h + "</table>" : "<p class=\"intro\">Nobody is marked Sample Received in the master sheet.</p>");
 }

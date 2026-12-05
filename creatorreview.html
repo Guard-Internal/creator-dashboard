@@ -284,7 +284,7 @@ ul.sl { list-style: none; margin: 0; padding: 0; font-size: 12.5px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 10:11</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 10:16</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -640,6 +640,8 @@ function table() {
       const D = (DRAFTS.drafts || {})[r.c.key];
       h += `<tr class="detail"><td></td><td colspan="13"><div class="dgrid">
         ${r.d ? `<div class="dbox"><h5>What's not working</h5>${(r.d.problems || []).length ? `<ul class="fx">${r.d.problems.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "<small>nothing wrong this week</small>"}<h5>What to tell them</h5><ul class="fx">${r.d.fixes.map(f => `<li>${esc(f)}</li>`).join("")}</ul><small>From the last 7 days, as of ${esc(r.d.as_of || "")}.</small></div>` : ""}
+        ${(() => { const RU = r.allAtt.filter(a => a.ru).sort((a, b) => b.u.localeCompare(a.u)); if (!RU.length) return ""; const vl = a => (a.videos[0] || {}).l || a.id;
+          return `<div class="dbox"><h5>Reused footage: check these yourself</h5><ul class="fx">${RU.map(a => `<li><a href="${esc(vl(a))}" target="_blank" rel="noopener">${a.u.slice(5)} video</a> ${a.ru === 2 ? "<b class=\"bad\">repost</b>" : "<b class=\"meh\">reused clips</b>"} ${a.rs && a.rs.length ? "· same frames as " + a.rs.map(x => `<a href="${esc(x.l)}" target="_blank" rel="noopener">${x.u.slice(5)}</a>`).join(", ") : "<small>matching videos listed after the next nightly run</small>"}</li>`).join("")}</ul></div>`; })()}
         ${D ? `<div class="dbox"><h5>Drafted message, not sent <a href="${esc(DRAFTS.artifact)}" target="_blank" rel="noopener">open drafts</a></h5><div class="drbox">${esc(D.text)}</div>${D.first ? `<small class="bad">Before sending: ${esc(D.first)}</small>` : ""}</div>` : ""}
         </div>${planTable(r)}
         <h5>Every video in the period</h5><div class="tiles">${r.allAtt.slice().sort((a, b) => b.u.localeCompare(a.u)).map(tile).join("") || "<small>No videos in this period.</small>"}</div>

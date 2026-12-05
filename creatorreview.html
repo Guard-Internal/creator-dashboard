@@ -229,7 +229,7 @@ table.p30 th { font-size: 11px; color: var(--muted); }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 09:29</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 09:47</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -266,7 +266,7 @@ table.p30 th { font-size: 11px; color: var(--muted); }
 </div>
 <div class="controls">
   <span class="fld">View <select id="view"><option value="table">Table</option><option value="weeks">Week by week</option></select></span>
-  <span class="fld">Group <select id="grp"><option value="">Everyone</option><option value="alarm">⚠ Top performers not performing</option><option value="top">Top performers</option><option value="trying">Trying but missing things</option><option value="new">New creators</option><option value="cut">Should be cut</option><option value="stopped">Stopped posting</option></select></span>
+  <span class="fld">Group <select id="grp"><option value="">Everyone</option><option value="alarm">⚠ Top performers not performing</option><option value="top">Top performers</option><option value="trying">Trying but missing things</option><option value="new">New creators</option><option value="cut">Should be cut</option><option value="stopped">Stopped posting</option><option value="samples">📦 Sample received, not posting</option></select></span>
   <span class="fld">What to do <select id="dg"><option value="">Any</option><option value="r1">1 · New ideas from us</option><option value="r2">2 · Show what's working</option><option value="r3">3 · Untested ideas</option><option value="r4">4 · Post 5+ days a week</option><option value="r5">5 · Follow the 30-video plan</option><option value="r6">6 · Give them the top ideas</option><option value="r7">7 · Review last 5 videos</option><option value="r0">No videos this period</option></select></span>
   <span class="fld">Sort <select id="sort"><option value="views">Views</option><option value="group">Group (top → cut)</option><option value="days">Posting days</option><option value="fresh">Fresh footage</option><option value="top">On top ideas</option><option value="best30">Best 30 days</option><option value="msg">Longest without feedback</option></select></span>
   <span class="fld">Search <input id="q" placeholder="creator" size="12"></span>
@@ -281,7 +281,7 @@ function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;"
 function isoAdd(d, n) { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
 function todayIso() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }
 const dayDiff = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
-let NEWD = {}, ADVAT = "", CORE = null, IDEAS = null, BK = {}, ADV = {}, RANGE = "last7", START, END, PW = null, THUMBS = {}, OPEN = new Set();
+let SAMPLES = [], NEWD = {}, ADVAT = "", CORE = null, IDEAS = null, BK = {}, ADV = {}, RANGE = "last7", START, END, PW = null, THUMBS = {}, OPEN = new Set();
 const GNAME = { top: "Top performer", trying: "Trying but missing things", new: "New creator", cut: "Should be cut", stopped: "Stopped posting" };
 const SDESC = { working: "Good views this week, fresh videos, on proven ideas.", trying_wrong: "Posts most days with new footage, but the ideas or the execution are off.", not_trying: "Reposts, reused clips, batch posting or few posting days.", coasting: "A proven creator who has gone quiet or stopped testing anything new.", learning: "New creator, still inside the first 30 videos.", stopped: "No Guard videos this week." };
 const RULE = {
@@ -343,7 +343,8 @@ function prepIdx() {
   const linkIdx = new Map(); CORE.videos.forEach((v, i) => linkIdx.set(v.l, i));
   const plan = new Set((IDEAS.review || {}).plan_ids || []);
   const disc = ((IDEAS.review || {}).discord || []).slice().sort((a, b) => a.date.localeCompare(b.date));
-  const ideaVids = []; IDEAS.ideas.forEach(idea => idea.members.forEach(m => ((IDEAS.attempts[m] || {}).videos || []).forEach(v => { const i = linkIdx.get(v.l); if (i != null) ideaVids.push([idea.id + "|" + ((idea.iter_of || {})[m] || ""), i]); })));
+  // one entry per video (attempt) with its platform copies, so an IG/FB cross-post is counted once
+  const ideaVids = []; IDEAS.ideas.forEach(idea => idea.members.forEach(m => { const ix = ((IDEAS.attempts[m] || {}).videos || []).map(v => linkIdx.get(v.l)).filter(i => i != null); if (ix.length) ideaVids.push([idea.id + "|" + ((idea.iter_of || {})[m] || ""), ix]); }));
   IDX = { ideaOf, itOf, top, byC, linkIdx, plan, disc, ideaVids };
   return IDX;
 }
@@ -356,7 +357,8 @@ function topName(key) {
 const TOPC = new WeakMap();
 function topFor(G) {
   if (TOPC.has(G)) return TOPC.get(G);
-  const sum = new Map(); prepIdx().ideaVids.forEach(([id, i]) => { const g = G.get(i); if (g) sum.set(id, (sum.get(id) || 0) + g); });
+  // views gained per iteration, the same way as the Idea Comparison page: per video, the larger of Instagram and Facebook plus TikTok
+  const sum = new Map(); prepIdx().ideaVids.forEach(([id, ix]) => { const p3 = [0, 0, 0]; ix.forEach(i => { p3[CORE.videos[i].p] += G.get(i) || 0; }); const g = Math.max(p3[0], p3[1]) + p3[2]; if (g >= 1) sum.set(id, (sum.get(id) || 0) + g); });
   const list = [...sum].sort((a, b) => b[1] - a[1]).slice(0, 10), r = { set: new Set(list.map(x => x[0])), list };
   TOPC.set(G, r); return r;
 }
@@ -571,7 +573,33 @@ function weeks() {
   });
   return h + "</table>";
 }
-function render() { $("#out").innerHTML = $("#view").value === "weeks" ? weeks() : table(); }
+// creators whose sample arrived (roster status "Sample Received") and how long they have had it
+function sampleRows() {
+  const t = todayIso(), ix = new Map(CORE.creators.map((c, i) => [c.key, i]));
+  return SAMPLES.map(s => {
+    const ci = s.key != null ? ix.get(s.key) : undefined, since = s.received || s.shipped || s.signed || t;
+    const vids = ci == null ? [] : CORE.videos.filter(v => v.c === ci && !v.x && v.u >= since);
+    return { ...s, ci, since, days: Math.max(0, dayDiff(since, t)), vids, c: { key: s.key, name: s.name, links: s.links } };
+  }).sort((a, b) => a.vids.length - b.vids.length || b.days - a.days);
+}
+function samplesTable() {
+  const S = sampleRows(), q = $("#q").value.trim().toLowerCase();
+  let h = `<p class="intro">Everyone the master sheet marks <b>Sample Received</b>. Days waiting counts from the day the sample arrived (the sheet's start date). Guard videos counts what we track on their accounts since then.</p><table class="rv"><tr><th>#</th><th>Creator</th><th>Sample arrived</th><th>Days with the sample</th><th>Guard videos since</th><th>Last feedback</th></tr>`;
+  S.filter(r => !q || r.name.toLowerCase().includes(q)).forEach((r, i) => {
+    const n = r.vids.length, last = n ? r.vids.map(v => v.u).sort().pop() : "";
+    h += `<tr><td class="num" style="color:var(--muted)">${i + 1}</td><td><div class="name">${esc(r.name)}</div>${plinks(r.c)}<small>signed ${esc(r.signed || "-")} · shipped ${esc(r.shipped || "-")}</small></td>
+      <td class="num">${esc(r.since)}</td>
+      <td class="num"><b class="${r.days <= 3 ? "good" : r.days <= 7 ? "meh" : "bad"}">${r.days} day${r.days === 1 ? "" : "s"}</b></td>
+      <td class="num">${n ? `<b class="good">${n} video${n === 1 ? "" : "s"}</b><small>latest ${esc(last)} · move them to Posting</small>` : `<b class="bad">None</b>${r.ci == null ? "<small>accounts not tracked yet</small>" : ""}`}</td>
+      <td class="num">${r.key ? lastMsg(r.c) : "<small>no Slack channel matched</small>"}</td></tr>`;
+  });
+  return (S.length ? h + "</table>" : "<p class=\"intro\">Nobody is marked Sample Received in the master sheet.</p>");
+}
+function samplesNote() {
+  const S = sampleRows().filter(r => !r.vids.length); if (!S.length) return "";
+  return `<div class="top5"><b>📦 ${S.length} creator${S.length === 1 ? " has" : "s have"} the sample and no Guard video yet:</b> ${S.map(r => `${esc(r.name)} <small>(${r.days}d)</small>`).join(" · ")} <small>· pick "Sample received, not posting" in Group for details</small></div>`;
+}
+function render() { $("#out").innerHTML = $("#grp").value === "samples" ? samplesTable() : $("#view").value === "weeks" ? weeks() : samplesNote() + table(); }
 function recompute() {
   if (RANGE === "custom") { START = $("#from").value; END = $("#to").value; if (START > END) [START, END] = [END, START]; }
   else { [START, END] = presetRange(RANGE); $("#from").value = START; $("#to").value = END; }
@@ -600,7 +628,7 @@ async function unlock(pw) {
   let B; try { B = await decryptFile("bundle.enc", pw); } catch (e) { return false; }
   try { localStorage.setItem("gcpd_pw", pw); } catch (e) {}
   PW = pw; $("#gate").style.display = "none";
-  CORE = B.core; BK = B.buckets || {}; ADV = B.advice || {}; ADVAT = B.advice_as_of || ""; NEWD = {}; ((B.newacc || {}).creators || []).forEach(c => { NEWD[c.key] = new Set(c.new.map(v => v.u)); c.new.forEach(v => NEWL.add(tailId(v.l))); });
+  CORE = B.core; SAMPLES = B.samples || []; BK = B.buckets || {}; ADV = B.advice || {}; ADVAT = B.advice_as_of || ""; NEWD = {}; ((B.newacc || {}).creators || []).forEach(c => { NEWD[c.key] = new Set(c.new.map(v => v.u)); c.new.forEach(v => NEWL.add(tailId(v.l))); });
   $("#status").textContent = "loading ideas…";
   try { const d = await decryptFile("ideas.enc", pw); IDEAS = d.ideas; } catch (e) { $("#status").textContent = "ideas not available"; return true; }
   $("#status").textContent = "data as of " + B.generated_at + ((IDEAS.review || {}).generated ? " · review as of " + IDEAS.review.generated : " · review builds with the next daily run");

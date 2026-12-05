@@ -347,7 +347,7 @@ details.dfold[open] { padding-bottom: 18px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 13:12</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 13:17</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -809,14 +809,14 @@ function closeFeed() { const p = document.getElementById("feedpop"); if (p) p.re
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeFeed(); });
 function samplesTable() {
   const S = sampleRows(), q = $("#q").value.trim().toLowerCase();
-  let h = `<p class="intro">Everyone the master sheet marks <b>Sample Received</b>. Days waiting counts from the day the sample arrived (the sheet's start date). Guard videos counts what we track on their accounts since then.</p><table class="rv"><tr><th>#</th><th>Creator</th><th>Sample arrived</th><th>Days with the sample</th><th>Guard videos since</th><th title="When the team last messaged them in their Slack channel, and who. Hover to read it, click to open the last 10 messages of the conversation.">Last message</th><th title="That message. Hover to read all of it.">What we told them</th></tr>`;
+  let h = `<p class="intro">Everyone the master sheet marks <b>Sample Received</b>. Days waiting counts from the day the sample arrived (the sheet's start date). Guard videos counts what we track on their accounts since then.</p><table class="rv"><tr><th>#</th><th>Creator</th><th>Sample arrived</th><th>Days with the sample</th><th>Guard videos since</th><th title="When the team last messaged them in their Slack channel, and who. Hover to read it, click to open the last 10 messages of the conversation.">Last message</th></tr>`;
   S.filter(r => !q || r.name.toLowerCase().includes(q)).forEach((r, i) => {
     const n = r.vids.length, last = n ? r.vids.map(v => v.u).sort().pop() : "";
     h += `<tr><td class="num" style="color:var(--muted)">${i + 1}</td><td><div class="name">${esc(r.name)}</div>${plinks(r.c)}<small>signed ${esc(r.signed || "-")} · shipped ${esc(r.shipped || "-")}</small></td>
       <td class="num">${esc(r.since)}</td>
       <td class="num"><b class="${r.days <= 3 ? "good" : r.days <= 7 ? "meh" : "bad"}">${r.days} day${r.days === 1 ? "" : "s"}</b></td>
       <td class="num">${n ? `<b class="good">${n} video${n === 1 ? "" : "s"}</b><small>latest ${esc(last)} · move them to Posting</small>` : `<b class="bad">None</b>${r.ci == null ? "<small>accounts not tracked yet</small>" : ""}`}</td>
-      ${lastSent(r.c)}${saidCell(r.c)}</tr>`;
+      ${lastSent(r.c)}</tr>`;
   });
   return (S.length ? h + "</table>" : "<p class=\"intro\">Nobody is marked Sample Received in the master sheet.</p>");
 }

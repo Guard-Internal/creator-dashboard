@@ -150,6 +150,20 @@ body.embed .cpanel { margin-top: 10px; }
 .its td small { color: var(--muted); font-size: 11px; } .its tr.dim td { opacity: .5; }
 .itag { font: 600 10px system-ui; color: #7c4dd6; margin-top: 2px; line-height: 1.2; }
 @media (max-width: 760px) { .why .cols { grid-template-columns: 1fr; } }
+.feedcell { cursor: pointer; }
+.feedcell:hover { background: var(--card2); }
+.feedcell .open { display: block; font-size: 11px; color: var(--muted); text-decoration: underline; }
+#feedpop { position: fixed; inset: 0; background: rgba(16,16,16,.45); z-index: 50; display: flex; align-items: center; justify-content: center; }
+#feedpop .box { background: var(--card); border: 1px solid var(--ring); border-radius: 14px; width: min(720px, 94vw); max-height: 86vh; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+#feedpop .hd { display: flex; align-items: baseline; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--ring); }
+#feedpop .hd b { font-size: 15px; } #feedpop .hd a { font-size: 12px; color: var(--ink2); } #feedpop .hd .x { margin-left: auto; cursor: pointer; font-size: 20px; line-height: 1; background: none; border: 0; color: var(--ink2); }
+#feedpop .bd { overflow: auto; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+#feedpop .msg { border-radius: 10px; padding: 9px 12px; max-width: 88%; font-size: 13px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+#feedpop .msg.tm { background: var(--card2); align-self: flex-end; }
+#feedpop .msg.cr { background: #fff; border: 1px solid var(--ring); align-self: flex-start; }
+#feedpop .msg .who { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 3px; white-space: normal; }
+#feedpop .msg .who b { color: var(--ink2); }
+#feedpop .ft { padding: 10px 18px; border-top: 1px solid var(--ring); font-size: 11.5px; color: var(--muted); }
 </style>
 <style>
 .rulesets { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; max-width: 1800px; margin: 0 0 12px; align-items: start; }
@@ -216,6 +230,14 @@ body.embed .cpanel { margin-top: 10px; }
 .mo i { display: block; width: 18px; background: var(--ink2); border-radius: 2px 2px 0 0; min-height: 1px; }
 .mo span.cur i { background: var(--muted); opacity: .5; }
 .trend { font: 700 12px system-ui; } .trend.up { color: var(--up); } .trend.down { color: var(--down); } .trend.flat { color: var(--muted); }
+.gapc { display: grid; grid-template-columns: 240px 1fr; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--grid); max-width: 1300px; }
+.gapc .pair { display: flex; gap: 8px; align-items: flex-start; } .gapc .pair .who { font-size: 10.5px; color: var(--muted); margin-bottom: 2px; }
+.gapc h6 { margin: 0 0 4px; font-size: 12.5px; } .gapc p { margin: 3px 0; font-size: 12px; line-height: 1.4; }
+.gapc .gp { color: var(--down); font-weight: 600; } .gapc .fx2 { color: #1d7a3e; font-weight: 600; }
+.gapc table { border-collapse: collapse; font-size: 11.5px; width: 100%; margin: 6px 0; }
+.gapc td, .gapc th { border-bottom: 1px solid var(--grid); padding: 3px 6px; text-align: left; vertical-align: top; } .gapc th { font-size: 10.5px; color: var(--muted); }
+.gapc .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .gapc ul { margin: 2px 0; padding-left: 16px; font-size: 11.5px; }
+.vd { font: 700 10px system-ui; padding: 1px 6px; border-radius: 999px; color: #fff; } .vd.same { background: var(--muted); } .vd.better { background: var(--up); } .vd.weaker { background: #c27a00; } .vd.missing { background: var(--down); }
 table.p30 { border-collapse: collapse; font-size: 12px; margin: 6px 0 10px; width: 100%; max-width: 1300px; }
 table.p30 td, table.p30 th { border-bottom: 1px solid var(--grid); padding: 4px 6px; text-align: left; vertical-align: top; }
 table.p30 th { font-size: 11px; color: var(--muted); }
@@ -284,7 +306,7 @@ ul.sl { list-style: none; margin: 0; padding: 0; font-size: 12.5px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 11:48</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 12:11</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -338,7 +360,7 @@ function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;"
 function isoAdd(d, n) { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
 function todayIso() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }
 const dayDiff = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
-let DRAFTS = {}, SAMPLES = [], NEWD = {}, ADVAT = "", CORE = null, IDEAS = null, BK = {}, ADV = {}, RANGE = "last7", START, END, PW = null, THUMBS = {}, OPEN = new Set();
+let FEED = {}, FEEDAT = "", DRAFTS = {}, SAMPLES = [], NEWD = {}, ADVAT = "", CORE = null, IDEAS = null, BK = {}, ADV = {}, RANGE = "last7", START, END, PW = null, THUMBS = {}, OPEN = new Set();
 const GNAME = { top: "Top performer", trying: "Trying but missing things", new: "New creator", cut: "Should be cut", stopped: "Stopped posting" };
 const SDESC = { working: "Good views this week, fresh videos, on proven ideas.", trying_wrong: "Posts most days with new footage, but the ideas or the execution are off.", not_trying: "Reposts, reused clips, batch posting or few posting days.", coasting: "A proven creator who has gone quiet or stopped testing anything new.", learning: "New creator, still inside the first 30 videos.", stopped: "No Guard videos this week." };
 const RULE = {
@@ -643,12 +665,31 @@ function table() {
         ${(() => { const RU = r.allAtt.filter(a => a.ru).sort((a, b) => b.u.localeCompare(a.u)); if (!RU.length) return ""; const vl = a => (a.videos[0] || {}).l || a.id;
           return `<div class="dbox"><h5>Reused footage: check these yourself</h5><ul class="fx">${RU.map(a => `<li><a href="${esc(vl(a))}" target="_blank" rel="noopener">${a.u.slice(5)} video</a> ${a.ru === 2 ? "<b class=\"bad\">repost</b>" : "<b class=\"meh\">reused clips</b>"} ${a.rs && a.rs.length ? "· same frames as " + a.rs.map(x => `<a href="${esc(x.l)}" target="_blank" rel="noopener">${x.u.slice(5)}</a>`).join(", ") : "<small>matching videos listed after the next nightly run</small>"}</li>`).join("")}</ul></div>`; })()}
         ${D ? `<div class="dbox"><h5>Drafted message, not sent <a href="${esc(DRAFTS.artifact)}" target="_blank" rel="noopener">open drafts</a></h5><div class="drbox">${esc(D.text)}</div>${D.first ? `<small class="bad">Before sending: ${esc(D.first)}</small>` : ""}</div>` : ""}
-        </div>${planTable(r)}
+        </div>${planTable(r)}${gapSection(r)}
         <h5>Every video in the period</h5><div class="tiles">${r.allAtt.slice().sort((a, b) => b.u.localeCompare(a.u)).map(tile).join("") || "<small>No videos in this period.</small>"}</div>
         ${r.pk ? `<div class="pkline"><b>Latest Discord picks (${r.pk.date}):</b> ${esc(r.pk.ids.map(id => (IDEAS.ideas.find(i => i.id === id) || {}).name || id).join(", "))}</div>` : ""}</td></tr>`;
     }
   });
   return h + "</tbody></table>";
+}
+// top-idea execution: each of their videos on a top iteration next to the best version of it, compared clip by clip (gap.py)
+function gapSection(r) {
+  const G = ((IDEAS.review || {}).gaps || {})[r.c.key]; if (!G) return "";
+  const ids = new Set(r.allAtt.map(a => a.id)), V = Object.entries(G.vids || {}).filter(([id]) => ids.has(id)).sort((a, b) => IDEAS.attempts[b[0]].u.localeCompare(IDEAS.attempts[a[0]].u));
+  if (!V.length) return "";
+  V.forEach(([, v]) => { const idea = prepIdx().ideaOf[v.b]; if (idea) ensureThumbs(idea.tf); });
+  const li = l => (l || []).map(x => `<li>${esc(x)}</li>`).join("");
+  let h = `<h5>Top ideas: their version vs the best version (${V.length} video${V.length === 1 ? "" : "s"})</h5>`;
+  if (G.pattern) h += `<div class="dbox" style="max-width:1300px"><b>What keeps repeating:</b> ${esc(G.pattern.pattern)}<ul class="fx">${li(G.pattern.fixes)}</ul></div>`;
+  V.forEach(([id, v]) => {
+    const a = IDEAS.attempts[id], b = IDEAS.attempts[v.b];
+    h += `<div class="gapc"><div class="pair"><div><div class="who">${esc(r.c.name.split(" ")[0])}</div>${tile(a)}</div><div><div class="who">Best: ${esc(b ? b.creator : "?")}</div>${b ? tile(b) : ""}</div></div>
+      <div><h6>${esc(v.idea)} · ${esc(v.it)}</h6><p>${esc(v.copied)}</p><p class="gp">Gap: ${esc(v.gap)}</p>
+      <table><tr><th>Beat</th><th>${esc(r.c.name.split(" ")[0])}</th><th>Best version</th><th></th></tr>${(v.beats || []).map(x => `<tr><td><b>${esc(x.beat)}</b></td><td>${esc(x.theirs)}</td><td>${esc(x.best)}</td><td><span class="vd ${esc(x.verdict)}">${esc(x.verdict)}</span></td></tr>`).join("")}</table>
+      <div class="two"><div><b class="good">Doing well</b><ul>${li(v.doing_well)}</ul></div><div><b class="bad">Not doing well</b><ul>${li(v.not_doing_well)}</ul></div></div>
+      <p class="fx2">Next time: ${esc(v.fix)}</p></div></div>`;
+  });
+  return h;
 }
 function weeks() {
   const R = rows(), t = todayIso(), W = [];
@@ -679,15 +720,40 @@ function checkIn(c) {
   const m = l[l.length - 1], n = Math.max(0, dayDiff(m.d, todayIso())), t = (m.t || "").replace(/\s+/g, " ").trim();
   return `<td class="num"><b class="${n <= 3 ? "good" : n <= 7 ? "meh" : "bad"}">${n === 0 ? "today" : n === 1 ? "yesterday" : n + " days ago"}</b><small>${esc(m.dt.slice(5, 16))} · ${esc((m.a || "").split(" ")[0])}</small></td><td title="${esc(m.t)}"><small style="color:var(--ink,inherit)">${esc(t.length > 220 ? t.slice(0, 220) + "…" : t)}</small></td>`;
 }
+// the Slack conversation in the creator's channel (last messages from everyone), from data/slack_feed.json
+const feedOf = c => FEED[c.key] || FEED["n:" + (c.name || "").toLowerCase().replace(/[^a-z]/g, "")] || null;
+const ago = d => { const n = Math.max(0, dayDiff(d, todayIso())); return [n, n === 0 ? "today" : n === 1 ? "yesterday" : n + " days ago"]; };
+// Jurgis's latest message to the creator: when, hover for the text, click for the conversation
+function myLast(c) {
+  const f = feedOf(c), me = "Jurgis Macys";
+  let m = f ? f.m.filter(x => x.a === me).pop() : null;
+  if (!m) { const a = (ADV[c.key] || []).filter(x => x.a === me).pop(); if (a) m = { dt: a.dt, t: a.t }; }
+  const open = f ? `<span class="open">open conversation (${Math.min(10, f.m.length)})</span>` : "";
+  if (!m) return `<td class="num${f ? " feedcell" : ""}" data-fk="${esc(c.key || c.name)}"><small class="bad">never</small>${open}</td>`;
+  const [n, txt] = ago(m.dt.slice(0, 10));
+  return `<td class="num${f ? " feedcell" : ""}" data-fk="${esc(c.key || c.name)}" title="${esc(m.dt)}\n\n${esc(m.t)}"><b class="${n <= 3 ? "good" : n <= 7 ? "meh" : "bad"}">${txt}</b><small>${esc(m.dt.slice(5, 16))}</small>${open}</td>`;
+}
+function openFeed(k) {
+  const r = sampleRows().find(x => (x.c.key || x.c.name) === k), c = r ? r.c : { key: k, name: k }, f = feedOf(c);
+  if (!f) return;
+  const ms = f.m.slice(-10);
+  const body = ms.map(m => `<div class="msg ${m.tm ? "tm" : "cr"}"><span class="who"><b>${esc(m.a)}</b> · ${esc(m.dt)}</span>${esc(m.t)}</div>`).join("");
+  const el = document.createElement("div"); el.id = "feedpop";
+  el.innerHTML = `<div class="box"><div class="hd"><b>${esc(c.name)}</b><a href="https://app.slack.com/client/T08CN0E2CPM/${esc(f.id)}" target="_blank" rel="noopener">#${esc(f.ch)} in Slack ↗</a><button class="x" aria-label="Close">×</button></div><div class="bd">${body}</div><div class="ft">Last ${ms.length} messages in their Slack channel, oldest first. Ours on the right, theirs on the left. Join and bot lines are left out.</div></div>`;
+  el.addEventListener("click", e => { if (e.target === el || e.target.closest(".x")) el.remove(); });
+  document.body.appendChild(el); const bd = el.querySelector(".bd"); bd.scrollTop = bd.scrollHeight;
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") { const p = document.getElementById("feedpop"); if (p) p.remove(); } });
 function samplesTable() {
   const S = sampleRows(), q = $("#q").value.trim().toLowerCase();
-  let h = `<p class="intro">Everyone the master sheet marks <b>Sample Received</b>. Days waiting counts from the day the sample arrived (the sheet's start date). Guard videos counts what we track on their accounts since then.</p><table class="rv"><tr><th>#</th><th>Creator</th><th>Sample arrived</th><th>Days with the sample</th><th>Guard videos since</th><th title="The last message anyone on the team posted in their Slack channel, of any kind (check-in, shipping, admin). Slack last read ${esc(ADVAT)}.">Last check-in</th><th title="That message. Hover to read all of it.">What we told them</th></tr>`;
+  let h = `<p class="intro">Everyone the master sheet marks <b>Sample Received</b>. Days waiting counts from the day the sample arrived (the sheet's start date). Guard videos counts what we track on their accounts since then.</p><table class="rv"><tr><th>#</th><th>Creator</th><th>Sample arrived</th><th>Days with the sample</th><th>Guard videos since</th><th title="When you (Jurgis) last messaged them in their Slack channel. Hover to read it, click to open the last 10 messages between us and them.">Your last message</th><th title="The last message anyone on the team posted in their Slack channel, of any kind (check-in, shipping, admin). Slack last read ${esc(ADVAT)}.">Last check-in</th><th title="That message. Hover to read all of it.">What we told them</th></tr>`;
   S.filter(r => !q || r.name.toLowerCase().includes(q)).forEach((r, i) => {
     const n = r.vids.length, last = n ? r.vids.map(v => v.u).sort().pop() : "";
     h += `<tr><td class="num" style="color:var(--muted)">${i + 1}</td><td><div class="name">${esc(r.name)}</div>${plinks(r.c)}<small>signed ${esc(r.signed || "-")} · shipped ${esc(r.shipped || "-")}</small></td>
       <td class="num">${esc(r.since)}</td>
       <td class="num"><b class="${r.days <= 3 ? "good" : r.days <= 7 ? "meh" : "bad"}">${r.days} day${r.days === 1 ? "" : "s"}</b></td>
       <td class="num">${n ? `<b class="good">${n} video${n === 1 ? "" : "s"}</b><small>latest ${esc(last)} · move them to Posting</small>` : `<b class="bad">None</b>${r.ci == null ? "<small>accounts not tracked yet</small>" : ""}`}</td>
+      ${myLast(r.c)}
       ${r.key ? checkIn(r.c) : `<td class="num"><small>no Slack channel matched</small></td><td>${DASH}</td>`}</tr>`;
   });
   return (S.length ? h + "</table>" : "<p class=\"intro\">Nobody is marked Sample Received in the master sheet.</p>");
@@ -706,6 +772,7 @@ $("#rangebar").addEventListener("click", e => { const b = e.target.closest(".chi
 ["#from", "#to"].forEach(s => $(s).addEventListener("change", () => { if (!$("#from").value || !$("#to").value) return; RANGE = "custom"; document.querySelectorAll("[data-r]").forEach(x => x.classList.remove("active")); recompute(); }));
 ["#view", "#grp", "#dg", "#sort", "#hideterm"].forEach(s => $(s).addEventListener("change", render));
 $("#q").addEventListener("input", render);
+$("#out").addEventListener("click", e => { const fc = e.target.closest(".feedcell"); if (fc) { openFeed(fc.dataset.fk); return; } });
 $("#out").addEventListener("click", e => { if (e.target.id === "toSamples") { $("#grp").value = "samples"; render(); } });
 $("#out").addEventListener("click", e => { if (e.target.closest("a")) return; const tr = e.target.closest("tr.row"); if (!tr) return; const ci = +tr.dataset.ci; OPEN.has(ci) ? OPEN.delete(ci) : OPEN.add(ci); render(); });
 const TLOADED = new Set(); let TRENDER = null;
@@ -726,7 +793,7 @@ async function unlock(pw) {
   let B; try { B = await decryptFile("bundle.enc", pw); } catch (e) { return false; }
   try { localStorage.setItem("gcpd_pw", pw); } catch (e) {}
   PW = pw; $("#gate").style.display = "none";
-  CORE = B.core; SAMPLES = B.samples || []; DRAFTS = B.drafts || {}; BK = B.buckets || {}; ADV = B.advice || {}; ADVAT = B.advice_as_of || ""; NEWD = {}; ((B.newacc || {}).creators || []).forEach(c => { NEWD[c.key] = new Set(c.new.map(v => v.u)); c.new.forEach(v => NEWL.add(tailId(v.l))); });
+  CORE = B.core; FEED = B.feed || {}; SAMPLES = B.samples || []; DRAFTS = B.drafts || {}; BK = B.buckets || {}; ADV = B.advice || {}; ADVAT = B.advice_as_of || ""; NEWD = {}; ((B.newacc || {}).creators || []).forEach(c => { NEWD[c.key] = new Set(c.new.map(v => v.u)); c.new.forEach(v => NEWL.add(tailId(v.l))); });
   $("#status").textContent = "loading ideas…";
   try { const d = await decryptFile("ideas.enc", pw); IDEAS = d.ideas; } catch (e) { $("#status").textContent = "ideas not available"; return true; }
   $("#status").textContent = "data as of " + B.generated_at + ((IDEAS.review || {}).generated ? " · review as of " + IDEAS.review.generated : " · review builds with the next daily run");

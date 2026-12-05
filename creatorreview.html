@@ -463,10 +463,10 @@ table.p30 th { font-size: 11px; color: var(--muted); }
 .scard { background: var(--card); border: 1px solid var(--ring); border-radius: 10px; padding: 12px 16px; }
 .scard.warn { border-left: 4px solid #c27a00; }
 .sh { font: 700 13px system-ui; margin-bottom: 8px; } .sh span { font-weight: 500; color: var(--muted); font-size: 12px; margin-left: 6px; }
-ol.t10 { margin: 0; padding-left: 22px; columns: 2; column-gap: 28px; font-size: 12.5px; }
-ol.t10 li, ul.sl li { break-inside: avoid; padding: 2px 0; }
-ol.t10 li span, ul.sl li span { color: var(--ink2); } ol.t10 li b, ul.sl li b { float: right; font-variant-numeric: tabular-nums; margin-left: 10px; }
-ol.t10 li b { color: var(--ink); }
+ol.tt10 { margin: 0; padding-left: 22px; columns: 2; column-gap: 28px; font-size: 12.5px; }
+ol.tt10 li, ul.sl li { break-inside: avoid; padding: 2px 0; }
+ol.tt10 li span, ul.sl li span { color: var(--ink2); } ol.tt10 li b, ul.sl li b { float: right; font-variant-numeric: tabular-nums; margin-left: 10px; }
+ol.tt10 li b { color: var(--ink); }
 ul.sl { list-style: none; margin: 0; padding: 0; font-size: 12.5px; }
 .lnk { background: none; border: 0; padding: 6px 0 0; color: var(--accent); font: 600 12px system-ui; cursor: pointer; }
 .rv { table-layout: fixed; font-size: 12.5px; }
@@ -480,8 +480,10 @@ ul.sl { list-style: none; margin: 0; padding: 0; font-size: 12.5px; }
 .rv td.c b { display: block; } .rv td.c b.big { font-size: 15px; }
 .rv td.c[title] { cursor: help; }
 .rv td small { margin-top: 2px; }
-.rv .who .tags { display: flex; flex-wrap: wrap; gap: 4px; }
-.rv .who .gp, .rv .who .alarm { margin-top: 2px; }
+.rv .cr .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.rv .cr .name { font-size: 13.5px; line-height: 1.3; }
+.rv .cr .plinks { margin: 4px 0 4px; }
+.rv .cr .gp, .rv .cr .alarm { margin-top: 2px; }
 .dash { color: #c4c2bb; }
 .mo { height: 26px; margin: 0 0 3px; } .mo span { width: 26px; font-size: 9px; } .mo i { width: 14px; }
 .rv .flag { display: block; width: fit-content; margin: 0 0 3px; }
@@ -495,7 +497,7 @@ ul.sl { list-style: none; margin: 0; padding: 0; font-size: 12.5px; }
 .dbox { background: var(--card); border: 1px solid var(--ring); border-radius: 8px; padding: 10px 14px; }
 .detail h5 { margin: 6px 0 6px; font: 700 11.5px system-ui; color: var(--ink2); text-transform: uppercase; letter-spacing: .04em; }
 .detail h5 a { text-transform: none; letter-spacing: 0; font-weight: 600; margin-left: 6px; }
-@media (max-width: 1000px) { .sumrow { grid-template-columns: 1fr; } ol.t10 { columns: 1; } }
+@media (max-width: 1000px) { .sumrow { grid-template-columns: 1fr; } ol.tt10 { columns: 1; } }
 </style>
 </head>
 <body>
@@ -505,7 +507,7 @@ ul.sl { list-style: none; margin: 0; padding: 0; font-size: 12.5px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 10:06</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 10:09</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -818,7 +820,7 @@ const DASH = '<span class="dash">–</span>';
 const cell = (main, sub, tip, cls = "") => `<td class="c ${cls}"${tip ? ` title="${esc(tip)}"` : ""}>${main}${sub ? `<small>${sub}</small>` : ""}</td>`;
 function summaryStrip(T5) {
   const S = sampleRows().filter(r => !r.vids.length);
-  return `<div class="sumrow"><div class="scard"><div class="sh">Top 10 iterations <span>${START.slice(5)} → ${END.slice(5)} · views gained</span></div><ol class="t10">${T5.map(([key, v]) => `<li><span>${esc(topName(key))}</span><b>${fmt(v)}</b></li>`).join("")}</ol></div>` +
+  return `<div class="sumrow"><div class="scard"><div class="sh">Top 10 iterations <span>${START.slice(5)} → ${END.slice(5)} · views gained</span></div><ol class="tt10">${T5.map(([key, v]) => `<li><span>${esc(topName(key))}</span><b>${fmt(v)}</b></li>`).join("")}</ol></div>` +
     (S.length ? `<div class="scard warn"><div class="sh">📦 Sample received, no video yet <span>${S.length} creator${S.length === 1 ? "" : "s"}</span></div><ul class="sl">${S.map(r => `<li><span>${esc(r.name)}</span><b class="${r.days <= 3 ? "good" : r.days <= 7 ? "meh" : "bad"}">${r.days} days</b></li>`).join("")}</ul><button class="lnk" id="toSamples">See details →</button></div>` : "") + `</div>`;
 }
 function table() {
@@ -830,7 +832,7 @@ function table() {
     const showPlan = r.start && dayDiff(r.start, END) <= 150;
     // creator
     const grp = r.al ? `<span class="alarm" title="Reached 5M+ views in a 30-day stretch, now under 5M in the last 30 days.">⚠ Top, not performing</span>` : r.b ? `<span class="gp ${r.b.bucket}">${GNAME[r.b.bucket]}</span>` : "";
-    const who = `<td class="who"><div class="name">${esc(r.c.name)}</div>${plinks(r.c)}<div class="tags">${grp}${r.c.term ? '<span class="gp cut">terminated</span>' : ""}</div></td>`;
+    const who = `<td class="cr"><div class="name">${esc(r.c.name)}</div>${plinks(r.c)}<div class="tags">${grp}${r.c.term ? '<span class="gp cut">terminated</span>' : ""}</div></td>`;
     // monthly trend: bars + direction, numbers on hover
     const mc = monthCell(r.c, r.start), bars = (mc.match(/<div class="mo">[\s\S]*?<\/div>/) || [""])[0], tr = (mc.match(/<b class="trend[^"]*">[^<]*<\/b>/) || [""])[0];
     const mon = `<td class="c" title="${esc(plain(mc.replace(bars, "").replace(tr, "")))}">${bars}${tr || "<small>" + plain(mc) + "</small>"}</td>`;
@@ -964,7 +966,7 @@ boot();
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 10:06</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-05 10:09</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -1277,7 +1279,7 @@ const DASH = '<span class="dash">–</span>';
 const cell = (main, sub, tip, cls = "") => `<td class="c ${cls}"${tip ? ` title="${esc(tip)}"` : ""}>${main}${sub ? `<small>${sub}</small>` : ""}</td>`;
 function summaryStrip(T5) {
   const S = sampleRows().filter(r => !r.vids.length);
-  return `<div class="sumrow"><div class="scard"><div class="sh">Top 10 iterations <span>${START.slice(5)} → ${END.slice(5)} · views gained</span></div><ol class="t10">${T5.map(([key, v]) => `<li><span>${esc(topName(key))}</span><b>${fmt(v)}</b></li>`).join("")}</ol></div>` +
+  return `<div class="sumrow"><div class="scard"><div class="sh">Top 10 iterations <span>${START.slice(5)} → ${END.slice(5)} · views gained</span></div><ol class="tt10">${T5.map(([key, v]) => `<li><span>${esc(topName(key))}</span><b>${fmt(v)}</b></li>`).join("")}</ol></div>` +
     (S.length ? `<div class="scard warn"><div class="sh">📦 Sample received, no video yet <span>${S.length} creator${S.length === 1 ? "" : "s"}</span></div><ul class="sl">${S.map(r => `<li><span>${esc(r.name)}</span><b class="${r.days <= 3 ? "good" : r.days <= 7 ? "meh" : "bad"}">${r.days} days</b></li>`).join("")}</ul><button class="lnk" id="toSamples">See details →</button></div>` : "") + `</div>`;
 }
 function table() {
@@ -1289,7 +1291,7 @@ function table() {
     const showPlan = r.start && dayDiff(r.start, END) <= 150;
     // creator
     const grp = r.al ? `<span class="alarm" title="Reached 5M+ views in a 30-day stretch, now under 5M in the last 30 days.">⚠ Top, not performing</span>` : r.b ? `<span class="gp ${r.b.bucket}">${GNAME[r.b.bucket]}</span>` : "";
-    const who = `<td class="who"><div class="name">${esc(r.c.name)}</div>${plinks(r.c)}<div class="tags">${grp}${r.c.term ? '<span class="gp cut">terminated</span>' : ""}</div></td>`;
+    const who = `<td class="cr"><div class="name">${esc(r.c.name)}</div>${plinks(r.c)}<div class="tags">${grp}${r.c.term ? '<span class="gp cut">terminated</span>' : ""}</div></td>`;
     // monthly trend: bars + direction, numbers on hover
     const mc = monthCell(r.c, r.start), bars = (mc.match(/<div class="mo">[\s\S]*?<\/div>/) || [""])[0], tr = (mc.match(/<b class="trend[^"]*">[^<]*<\/b>/) || [""])[0];
     const mon = `<td class="c" title="${esc(plain(mc.replace(bars, "").replace(tr, "")))}">${bars}${tr || "<small>" + plain(mc) + "</small>"}</td>`;

@@ -104,6 +104,7 @@ h1 { font-size: 21px; margin: 0; letter-spacing: -0.01em; }
 .termchip { font-size: 8.5px; font-weight: 800; letter-spacing: .07em; color: #fff; background: #a5a5a0;
   border-radius: 3px; padding: 2px 6px; margin-left: 8px; vertical-align: 2px; }
 .card.terminated { opacity: .72; }
+.newchip { font-size: 8.5px; font-weight: 800; letter-spacing: .07em; color: #fff; background: #228b44; border-radius: 3px; padding: 1px 5px; margin-left: 6px; vertical-align: 2px; }
 .card.fresh { background: #e9f6ea; border-color: rgba(34, 139, 68, 0.45); }
 .card.onplan { background: #f3eefb; border-color: rgba(124, 77, 214, 0.25); }
 .card.ic { background: #fdf6e0; border-color: rgba(212, 160, 23, 0.75); box-shadow: 0 0 0 1px rgba(212, 160, 23, 0.4); }
@@ -440,7 +441,7 @@ function render() {
     }).join("") : `<div class="empty" style="margin-top:5px;">${isCohort ? "nothing posted in this period" : "no videos tracked"}</div>`;
     const marks = [c.fresh ? "new creator (<60 days)" : "", c.plan ? "on the Next-30 plan" : "", c.ic ? "Inner Circle (10M+ lifetime views)" : ""].filter(Boolean).join(" · ");
     return `<div class="card${c.term ? " terminated" : ""}${c.fresh ? " fresh" : ""}${c.plan ? " onplan" : ""}${c.ic ? " ic" : ""}"${marks ? ` title="${marks}"` : ""}>
-      <h2><span><span class="rank">#${i + 1}</span>${c.name}${c.term ? '<span class="termchip">TERMINATED</span>' : ""}</span><span class="delta ${dcls}" title="vs previous equal window">${dtxt}</span></h2>
+      <h2><span><span class="rank">#${i + 1}</span>${c.name}${c.newpost ? `<span class="newchip" title="First Guard video ${c.first_post}">NEW</span>` : ""}${c.term ? '<span class="termchip">TERMINATED</span>' : ""}</span><span class="delta ${dcls}" title="vs previous equal window">${dtxt}</span></h2>
       <div class="sub">${links}${loomChip}<a class="idealink" href="ideas.html?creator=${encodeURIComponent(c.key)}&from=${DATA.start}&to=${DATA.end > isoDaysAgo(0) ? isoDaysAgo(0) : DATA.end}&mode=${countMode}${countMode === "all" ? "&total=" + Math.round(c.total) : ""}" data-name="${String(c.name).replace(/"/g, "&quot;")}" title="Which ideas this creator used in this period, with her videos and views">Ideas ›</a>${pay}</div>
       <div class="paypanel" hidden></div>
       <div class="loompanel" hidden></div>
@@ -914,7 +915,7 @@ function cardShell(cr, total, prev, daily, top, winDays, plat) {
   const pf = postsFor(cr.key, winDays);
   return { key: cr.key, name: cr.name, total, prev, days: daily, top,
            posts: pf.agg, posts_days: pf.days, term: cr.term,
-           plan: cr.plan, ic: cr.ic, fresh: cr.fresh, looms: cr.looms,
+           plan: cr.plan, ic: cr.ic, fresh: cr.fresh, newpost: cr.newpost, first_post: cr.first_post, looms: cr.looms,
            plat: (plat || [0, 0, 0]).map(Math.round),
            links: cr.links || {}, paid: cr.paid, paid_detail: cr.paid_detail };
 }

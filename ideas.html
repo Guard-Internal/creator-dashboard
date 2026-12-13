@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script>(function(){var B="20261213115304";function c(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){if(!document.hidden)c()})})()</script>
+<head><script>(function(){var B="20261213115533";function c(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){if(!document.hidden)c()})})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
@@ -153,7 +153,7 @@ body.embed .cpanel { margin-top: 10px; }
 .its td.itn button { all: unset; cursor: pointer; } .its td.itn button:focus-visible { outline: 2px solid var(--accent); }
 .itclear { font: 600 12px system-ui; text-transform: none; letter-spacing: 0; color: var(--accent); background: none; border: 1px solid var(--ring); border-radius: 6px; padding: 3px 9px; margin-left: 8px; cursor: pointer; }
 .itflag { font: 600 11px system-ui; background: #dfe9f7; color: #12305a; border-radius: 99px; padding: 2px 9px; margin-left: 8px; vertical-align: 2px; }
-.its td small { color: var(--muted); font-size: 11px; } .its td[style] { padding-left: 8px; } .its small[style] { padding: 0 4px; border-radius: 3px; color: var(--ink, inherit); } .its tr.dim td { opacity: .5; }
+.its td small { color: var(--muted); font-size: 11px; } .its td[style] { padding-left: 8px; } .its tr.dim td { opacity: .5; }
 .itag { font: 600 10px system-ui; color: #7c4dd6; margin-top: 2px; line-height: 1.2; }
 @media (max-width: 760px) { .why .cols { grid-template-columns: 1fr; } }
 </style>
@@ -165,7 +165,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2026-12-13 13:52</div></header>
+<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2026-12-13 13:54</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -417,17 +417,18 @@ function render() {
         l.sort((x, y) => x.u.localeCompare(y.u));
         const inR = l.filter(a => inRange.has(a.id)).map(a => inMap.get(a.id)), v = inR.reduce((s2, a) => s2 + a.views, 0);
         if (!LINKIDX) { LINKIDX = new Map(); CORE.videos.forEach((vv, i) => LINKIDX.set(vv.l, i)); }
-        const CK = clickVals(START, END); let ck = 0; inR.forEach(a => a.videos.forEach(vv => { const i = LINKIDX.get(vv.l); if (i != null) ck += CK.get(i) || 0; }));
-        return { t, l, inR, v, ck };
+        const CK = clickVals(START, END), CS = START > (CORE.snap_first || "") ? START : CORE.snap_first, CV = CS <= END ? (CKCACHE["gv|" + CS + "|" + END] ||= gainVals(CS, END)) : new Map();
+        let ck = 0, cv = 0; inR.forEach(a => a.videos.forEach(vv => { const i = LINKIDX.get(vv.l); if (i != null) { ck += CK.get(i) || 0; cv += CV.get(i) || 0; } }));
+        return { t, l, inR, v, ck, cv };
       }).sort((x, y) => y.v - x.v || y.l.length - x.l.length);
       // colour each number against the other iterations of this idea: green = high, red = low (Dec 13, 2026)
       const live = rowsIt.filter(x => x.inR.length);
-      live.forEach(x => { x.n = x.inR.length; x.pv = x.v / x.n; x.ckm = x.v ? x.ck / x.v * 1e6 : 0; });
+      live.forEach(x => { x.n = x.inR.length; x.pv = x.v / x.n; x.ckm = x.cv ? x.ck / x.cv * 1e6 : 0; });
       const heat = f => { const vals = live.map(f).sort((a, b) => a - b), m = vals.length;
         return x => { if (!x.inR.length || m < 3) return ""; const v = f(x); let r = 0; while (r < m && vals[r] < v) r++; let q = r; while (q < m && vals[q] === v) q++;
           const p = ((r + q - 1) / 2) / (m - 1); return ` style="background:hsla(${Math.round(p * 120)},65%,48%,${(0.08 + Math.abs(p - 0.5) * 0.36).toFixed(2)})"`; }; };
       const hV = heat(x => x.v), hPV = heat(x => x.pv), hN = heat(x => x.n), hCK = heat(x => x.ck), hCKM = heat(x => x.ckm);
-      itHtml = `<div class="its"><h4>Iterations <small>${F == null ? "click one to see only its videos" : ""}</small>${F == null ? "" : `<button class="itclear">✕ Show all iterations</button>`}</h4><table>${rowsIt.map(x => `<tr class="${x.inR.length ? "" : "dim"}${F === x.t ? " on" : ""}" data-t="${esc(x.t)}"><td class="itn" title="${esc(x.t ? IT[x.t].change : "The idea as first done")}"><button aria-pressed="${F === x.t}">${esc(x.t ? IT[x.t].name : "Original form")}</button></td><td${hV(x)}>${fmt(x.v)}<small> views</small></td><td${hPV(x)} title="Views in the period divided by the number of videos in the period">${x.inR.length ? `${fmt(Math.round(x.v / x.inR.length))}<small> per video</small>` : "<small>-</small>"}</td><td${hCK(x)} title="Estimated link clicks: a creator\'s clicks above their usual daily level (median of the previous 14 days), credited to the videos that gained views that day by share of views. Rough: clicks at their usual level are not credited to any video, and daily view data starts Sep 8.">${x.ck >= 1 ? `${fmt(Math.round(x.ck))}<small> extra clicks</small>${x.v ? `<br><small${hCKM(x)} >${fmt(Math.round(x.ck / x.v * 1e6))} per 1M views</small>` : ""}` : "<small>-</small>"}</td><td${hN(x)}>${x.inR.length}<small> in period · ${x.l.length} all-time</small></td><td><small>first</small> ${esc(x.l[0].creator)}, ${esc(x.l[0].u)}</td></tr>`).join("")}</table></div>`;
+      itHtml = `<div class="its"><h4>Iterations <small>${F == null ? "click one to see only its videos" : ""}</small>${F == null ? "" : `<button class="itclear">✕ Show all iterations</button>`}</h4><table>${rowsIt.map(x => `<tr class="${x.inR.length ? "" : "dim"}${F === x.t ? " on" : ""}" data-t="${esc(x.t)}"><td class="itn" title="${esc(x.t ? IT[x.t].change : "The idea as first done")}"><button aria-pressed="${F === x.t}">${esc(x.t ? IT[x.t].name : "Original form")}</button></td><td${hV(x)}>${fmt(x.v)}<small> views</small></td><td${hPV(x)} title="Views in the period divided by the number of videos in the period">${x.inR.length ? `${fmt(Math.round(x.v / x.inR.length))}<small> per video</small>` : "<small>-</small>"}</td><td${hCK(x)} title="Estimated link clicks: a creator\'s clicks above their usual daily level (median of the previous 14 days), credited to the videos that gained views that day by share of views. Rough: clicks at their usual level are not credited to any video, and daily view data starts Sep 8.">${x.ck >= 1 ? `${fmt(Math.round(x.ck))}<small> extra clicks</small>` : "<small>-</small>"}</td><td${x.cv && x.ck >= 1 ? hCKM(x) : ""} title="Extra clicks per 1M views, both counted from ${esc(CORE.snap_first || "")} on (when daily view data starts), so the two match.">${x.cv && x.ck >= 1 ? `${fmt(Math.round(x.ck / x.cv * 1e6))}<small> clicks per 1M views</small>` : "<small>-</small>"}</td><td${hN(x)}>${x.inR.length}<small> in period · ${x.l.length} all-time</small></td><td><small>first</small> ${esc(x.l[0].creator)}, ${esc(x.l[0].u)}</td></tr>`).join("")}</table></div>`;
     }
     const itTag = a => { const t = IO[a.id]; return F == null && t && IT[t] ? `<div class="itag" title="${esc(IT[t].change)}">${esc(IT[t].name)}</div>` : ""; };
     const rowHtml = shown.map((r, i) => {

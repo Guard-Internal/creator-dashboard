@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script>(function(){var B="20261213114040";fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})})()</script>
+<head><script>(function(){var B="20261213114603";fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
@@ -165,7 +165,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2026-12-13 13:39</div></header>
+<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2026-12-13 13:45</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -257,6 +257,29 @@ function gainVals(start, end) {
       const inc = v[span]; if (inc && inc > 0) { const g = v.v * inc / (100 + inc); if (g > 0) out.set(i, g); } });
   }
   return out;
+}
+// Rough link-click attribution (Dec 13, 2026). Snowball only counts clicks per creator per day, so:
+// baseline = median of the creator's previous 14 days of clicks; clicks above it that day are "extra";
+// extra clicks go to the creator's videos that gained views that day, split by views gained (a video that
+// blew up takes most of the spike). Clicks at or below the baseline are never attributed.
+let CKCACHE = {};
+function clickVals(start, end) {
+  const key = start + "|" + end; if (CKCACHE[key]) return CKCACHE[key];
+  const C = CORE, out = new Map(), SB = (C.snowball || {}).creators || {}, byC = new Map();
+  const med = v => { v.sort((a, b) => a - b); const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+  C.all_days.filter(d => d >= start && d <= end && C.daygains[d]).forEach(d => {
+    byC.clear(); const g = C.daygains[d];
+    for (const k in g) { const i = +k, v = C.videos[i]; if (!v || v.x || !(g[k] > 0)) continue; const c = v.c; if (!byC.has(c)) byC.set(c, []); byC.get(c).push([i, g[k]]); }
+    byC.forEach((vids, c) => {
+      const cr = C.creators[c], dd = cr && SB[cr.key] && SB[cr.key].d; if (!dd || !dd[d]) return;
+      const prev = []; for (let j = 1; j <= 14; j++) { const r = dd[isoAdd(d, -j)]; if (r) prev.push(r[3] || 0); }
+      if (prev.length < 7) return;
+      const extra = (dd[d][3] || 0) - med(prev); if (extra <= 0) return;
+      const tot = vids.reduce((s, x) => s + x[1], 0); if (!tot) return;
+      vids.forEach(([i, gv]) => out.set(i, (out.get(i) || 0) + extra * gv / tot));
+    });
+  });
+  return (CKCACHE[key] = out);
 }
 let LINKIDX = null;
 function ideaTotals() {
@@ -393,9 +416,11 @@ function render() {
       const rowsIt = [...grp.entries()].filter(([, l]) => l.length).map(([t, l]) => {
         l.sort((x, y) => x.u.localeCompare(y.u));
         const inR = l.filter(a => inRange.has(a.id)).map(a => inMap.get(a.id)), v = inR.reduce((s2, a) => s2 + a.views, 0);
-        return { t, l, inR, v };
+        if (!LINKIDX) { LINKIDX = new Map(); CORE.videos.forEach((vv, i) => LINKIDX.set(vv.l, i)); }
+        const CK = clickVals(START, END); let ck = 0; inR.forEach(a => a.videos.forEach(vv => { const i = LINKIDX.get(vv.l); if (i != null) ck += CK.get(i) || 0; }));
+        return { t, l, inR, v, ck };
       }).sort((x, y) => y.v - x.v || y.l.length - x.l.length);
-      itHtml = `<div class="its"><h4>Iterations <small>${F == null ? "click one to see only its videos" : ""}</small>${F == null ? "" : `<button class="itclear">✕ Show all iterations</button>`}</h4><table>${rowsIt.map(x => `<tr class="${x.inR.length ? "" : "dim"}${F === x.t ? " on" : ""}" data-t="${esc(x.t)}"><td class="itn" title="${esc(x.t ? IT[x.t].change : "The idea as first done")}"><button aria-pressed="${F === x.t}">${esc(x.t ? IT[x.t].name : "Original form")}</button></td><td>${fmt(x.v)}<small> views</small></td><td title="Views in the period divided by the number of videos in the period">${x.inR.length ? `${fmt(Math.round(x.v / x.inR.length))}<small> per video</small>` : "<small>-</small>"}</td><td>${x.inR.length}<small> in period · ${x.l.length} all-time</small></td><td><small>first</small> ${esc(x.l[0].creator)}, ${esc(x.l[0].u)}</td></tr>`).join("")}</table></div>`;
+      itHtml = `<div class="its"><h4>Iterations <small>${F == null ? "click one to see only its videos" : ""}</small>${F == null ? "" : `<button class="itclear">✕ Show all iterations</button>`}</h4><table>${rowsIt.map(x => `<tr class="${x.inR.length ? "" : "dim"}${F === x.t ? " on" : ""}" data-t="${esc(x.t)}"><td class="itn" title="${esc(x.t ? IT[x.t].change : "The idea as first done")}"><button aria-pressed="${F === x.t}">${esc(x.t ? IT[x.t].name : "Original form")}</button></td><td>${fmt(x.v)}<small> views</small></td><td title="Views in the period divided by the number of videos in the period">${x.inR.length ? `${fmt(Math.round(x.v / x.inR.length))}<small> per video</small>` : "<small>-</small>"}</td><td title="Estimated link clicks: a creator\'s clicks above their usual daily level (median of the previous 14 days), credited to the videos that gained views that day by share of views. Rough: clicks at their usual level are not credited to any video, and daily view data starts Sep 8.">${x.ck >= 1 ? `${fmt(Math.round(x.ck))}<small> extra clicks</small>${x.v ? `<br><small>${fmt(Math.round(x.ck / x.v * 1e6))} per 1M views</small>` : ""}` : "<small>-</small>"}</td><td>${x.inR.length}<small> in period · ${x.l.length} all-time</small></td><td><small>first</small> ${esc(x.l[0].creator)}, ${esc(x.l[0].u)}</td></tr>`).join("")}</table></div>`;
     }
     const itTag = a => { const t = IO[a.id]; return F == null && t && IT[t] ? `<div class="itag" title="${esc(IT[t].change)}">${esc(IT[t].name)}</div>` : ""; };
     const rowHtml = shown.map((r, i) => {

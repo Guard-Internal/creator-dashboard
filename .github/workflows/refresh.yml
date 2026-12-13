@@ -24,6 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HAS_ROSTER_KEY: ${{ secrets.ROSTER_DEPLOY_KEY != '' }}
+      HAS_FIRST_POSTS_KEY: ${{ secrets.FIRST_POSTS_DEPLOY_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -53,6 +54,23 @@ jobs:
         run: |
           cp feed/data/creators.json engine/data/roster_feed.json && echo "live roster feed in place"
           cp feed/data/snowball.json engine/data/snowball_feed.json && echo "daily Snowball revenue in place"
+
+      - name: Fetch first posts (New badge)
+        id: firstposts
+        if: ${{ env.HAS_FIRST_POSTS_KEY == 'true' }}
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: Guard-Internal/guard-automations
+          ssh-key: ${{ secrets.FIRST_POSTS_DEPLOY_KEY }}
+          path: firstposts
+          sparse-checkout: |
+            data/first_posts.json
+          sparse-checkout-cone-mode: false
+
+      - name: Use first posts
+        if: ${{ steps.firstposts.outcome == 'success' }}
+        run: cp firstposts/data/first_posts.json engine/data/first_posts.json && echo "first posts in place"
 
       - uses: actions/setup-python@v5
         with:

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script>(function(){var B="20261213163017";function c(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){if(!document.hidden)c()})})()</script>
+<head><script>(function(){var B="20261213165709";function c(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){if(!document.hidden)c()})})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
@@ -350,7 +350,7 @@ details.dfold[open] { padding-bottom: 18px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-13 18:29</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-13 18:55</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -420,7 +420,7 @@ const RULE = {
 function rule(r) {
   if (r.pk30.best < PROVEN) {
     const n0 = r.att.length; if (!r.days) return "r0"; if (!n0) return "r7";
-    r.inPlan = r.start && dayDiff(r.start, END) <= 150 && r.planDone < 30;
+    r.inPlan = !!r.start && r.planDone < 30;  // on the plan until their 30th plan video, however long that takes
     if (r.inPlan && prepIdx().plan.size && r.planOn / Math.max(1, r.planDone) < 0.8) return "r5";
     if (!r.inPlan && r.onTop / n0 < 0.7) return "r6";
     if (r.inPlan && !prepIdx().plan.size && r.onTop / n0 < 0.7) return "r6";
@@ -858,13 +858,19 @@ async function decryptFile(name, pw) {
   const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
   return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("deflate"))).text());
 }
+// The ideas file is built once a night and stores creators by their position in that night's list. The main
+// data is rebuilt every 4 hours and new creators shift those positions, so map every attempt back by creator key.
+function remapCreators(ideas, core) {
+  const keys = ideas.creator_keys || {}, now = new Map(core.creators.map((c, i) => [c.key, i]));
+  Object.values(ideas.attempts || {}).forEach(a => { const k = keys[String(a.c)], i = k != null ? now.get(k) : undefined; if (i != null) a.c = i; });
+}
 async function unlock(pw) {
   let B; try { B = await decryptFile("bundle.enc", pw); } catch (e) { return false; }
   try { localStorage.setItem("gcpd_pw", pw); } catch (e) {}
   PW = pw; $("#gate").style.display = "none";
   CORE = B.core; FEED = B.feed || {}; SAMPLES = B.samples || []; DRAFTS = B.drafts || {}; BK0 = B.buckets || {}; BK = { ...BK0 }; GCFG = (B.partners || {}).pipeline || null; ADV = B.advice || {}; ADVAT = B.advice_as_of || ""; NEWD = {}; ((B.newacc || {}).creators || []).forEach(c => { NEWD[c.key] = new Set(c.new.map(v => v.u)); c.new.forEach(v => NEWL.add(tailId(v.l))); });
   $("#status").textContent = "loading ideas…";
-  try { const d = await decryptFile("ideas.enc", pw); IDEAS = d.ideas; } catch (e) { $("#status").textContent = "ideas not available"; return true; }
+  try { const d = await decryptFile("ideas.enc", pw); IDEAS = d.ideas;  remapCreators(IDEAS, CORE); } catch (e) { $("#status").textContent = "ideas not available"; return true; }
   $("#status").textContent = "data as of " + B.generated_at + ((IDEAS.review || {}).generated ? " · review as of " + IDEAS.review.generated : " · review builds with the next daily run");
   recompute(); loadGroups(); return true;
 }

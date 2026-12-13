@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script>(function(){var B="20261213163017";function c(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){if(!document.hidden)c()})})()</script>
+<head><script>(function(){var B="20261213165709";function c(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){if(!document.hidden)c()})})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
@@ -279,7 +279,7 @@ nav.tabs a.on { background: var(--card); border-color: var(--ring); border-botto
 <div class="legendrow">
   <span class="legend"><span class="sw"></span>on the Next-30 plan</span>
   <span class="legend"><span class="sw swic"></span>Inner Circle (10M+ views)</span>
-  <span class="legend"><span class="sw swfresh"></span>new creator (&lt;60 days)</span>
+  <span class="legend"><span class="sw swfresh"></span>new creator (first 30 videos)</span>
 </div>
 <div id="ideaModal"><div class="box"><div class="bar"><b id="imTitle"></b><span id="imDates"></span><a id="imFull" href="#" target="_blank" rel="noopener">Open full page ↗</a><button id="imClose" title="Close (Esc)">✕</button></div><iframe id="imFrame" title="Ideas"></iframe></div></div>
 <div class="total-strip" id="totals"></div>
@@ -440,7 +440,7 @@ function render() {
       return `<div class="tv${v.pad ? " pad" : ""}">${g}<span class="pb ${v.p}">${PB[v.p] || v.p}</span>
        <span class="cap">${cap}</span><span class="dt">${v.u ? v.u.slice(5) : ""}</span></div>`;
     }).join("") : `<div class="empty" style="margin-top:5px;">${isCohort ? "nothing posted in this period" : "no videos tracked"}</div>`;
-    const marks = [c.fresh ? "new creator (<60 days)" : "", c.plan ? "on the Next-30 plan" : "", c.ic ? "Inner Circle (10M+ lifetime views)" : ""].filter(Boolean).join(" · ");
+    const marks = [c.fresh ? "new creator (first 30 videos)" : "", c.plan ? "on the Next-30 plan" : "", c.ic ? "Inner Circle (10M+ lifetime views)" : ""].filter(Boolean).join(" · ");
     return `<div class="card${c.term ? " terminated" : ""}${c.fresh ? " fresh" : ""}${c.plan ? " onplan" : ""}${c.ic ? " ic" : ""}"${marks ? ` title="${marks}"` : ""}>
       <h2><span><span class="rank">#${i + 1}</span>${c.name}${c.newpost ? `<span class="newchip" title="First Guard video ${c.first_post}">NEW</span>` : ""}${c.term ? '<span class="termchip">TERMINATED</span>' : ""}</span><span class="delta ${dcls}" title="vs previous equal window">${dtxt}</span></h2>
       <div class="sub">${links}${loomChip}<a class="idealink" href="ideas.html?creator=${encodeURIComponent(c.key)}&from=${DATA.start}&to=${DATA.end > isoDaysAgo(0) ? isoDaysAgo(0) : DATA.end}&mode=${countMode}${countMode === "all" ? "&total=" + Math.round(c.total) : ""}" data-name="${String(c.name).replace(/"/g, "&quot;")}" title="Which ideas this creator used in this period, with her videos and views">Ideas ›</a>${pay}</div>

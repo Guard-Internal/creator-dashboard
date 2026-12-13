@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script>(function(){var B="20261213110543";fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})})()</script>
+<head><script>(function(){var B="20261213111236";fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
@@ -190,6 +190,8 @@ body.embed .cpanel { margin-top: 10px; }
 .rv .name { font-weight: 700; font-size: 13.5px; }
 .gp { font: 700 10.5px system-ui; border-radius: 4px; padding: 1.5px 6px; display: inline-block; margin-top: 3px; white-space: nowrap; }
 .gp.top { color: #8a6400; background: rgba(212,160,23,.18); } .gp.new { color: var(--up); background: var(--up-bg); }
+select.gsel { border: 1px solid transparent; cursor: pointer; font: 700 10.5px system-ui; border-radius: 4px; padding: 1px 2px; margin-top: 3px; max-width: 170px; }
+select.gsel:hover { border-color: var(--ring); } select.gsel.none { color: var(--muted); background: var(--card2); } select.gsel.saving { opacity: .5; }
 .gp.trying { color: #6a3fc4; background: rgba(124,77,214,.14); } .gp.cut { color: var(--down); background: var(--down-bg); } .gp.stopped { color: var(--ink2); background: var(--card2); }
 .st { font: 700 11px system-ui; border-radius: 4px; padding: 2px 7px; white-space: nowrap; }
 .st.working { color: var(--up); background: var(--up-bg); } .st.trying_wrong { color: #6a3fc4; background: rgba(124,77,214,.14); }
@@ -348,7 +350,7 @@ details.dfold[open] { padding-bottom: 18px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-13 13:04</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-13 13:11</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -357,6 +359,7 @@ details.dfold[open] { padding-bottom: 18px; }
   <a href="newaccounts.html">New Accounts</a>
   <a href="timeline.html">Timeline</a>
   <a href="#" class="on">Creator Review</a>
+  <a href="linkclicks.html">Link Clicks</a>
 </nav>
 <details class="howto"><summary>How we pick the next step <span>7 rules · click to open</span></summary><div class="rulesets">
 <div class="rules"><b>Top creators</b> <small>(had a 5M+ 30-day stretch)</small><ol>
@@ -402,6 +405,7 @@ function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;"
 function isoAdd(d, n) { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
 function todayIso() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }
 const dayDiff = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
+let GCFG = null, GOVR = {}, BK0 = {};
 let FEED = {}, FEEDAT = "", DRAFTS = {}, SAMPLES = [], NEWD = {}, ADVAT = "", CORE = null, IDEAS = null, BK = {}, ADV = {}, RANGE = "last7", START, END, PW = null, THUMBS = {}, OPEN = new Set();
 const GNAME = { top: "Top performer", trying: "Trying but missing things", new: "New creator", cut: "Should be cut", stopped: "Stopped posting" };
 const SDESC = { working: "Good views this week, fresh videos, on proven ideas.", trying_wrong: "Posts most days with new footage, but the ideas or the execution are off.", not_trying: "Reposts, reused clips, batch posting or few posting days.", coasting: "A proven creator who has gone quiet or stopped testing anything new.", learning: "New creator, still inside the first 30 videos.", stopped: "No Guard videos this week." };
@@ -673,7 +677,7 @@ function table() {
     const n = r.att.length, cpd = r.days / N, fl = flags(r), X0 = prepIdx(), od = OD && OD[r.c.key];
     const showPlan = r.start && dayDiff(r.start, END) <= 150;
     // creator
-    const grp = r.al ? `<span class="alarm" title="Reached 5M+ views in a 30-day stretch, now under 5M in the last 30 days.">⚠ Top, not performing</span>` : r.b ? `<span class="gp ${r.b.bucket}">${GNAME[r.b.bucket]}</span>` : "";
+    const grp = (r.al ? `<span class="alarm" title="Reached 5M+ views in a 30-day stretch, now under 5M in the last 30 days.">⚠ Top, not performing</span> ` : "") + gsel(r.c.key, r.b);
     const who = `<td class="cr"><div class="name">${esc(r.c.name)}</div>${plinks(r.c)}<div class="tags">${grp}${r.c.term ? '<span class="gp cut">terminated</span>' : ""}</div></td>`;
     // monthly trend: bars + direction, numbers on hover
     const mc = monthCell(r.c, r.start), bars = (mc.match(/<div class="mo">[\s\S]*?<\/div>/) || [""])[0], tr = (mc.match(/<b class="trend[^"]*">[^<]*<\/b>/) || [""])[0];
@@ -839,7 +843,7 @@ $("#rangebar").addEventListener("click", e => { const b = e.target.closest(".chi
 $("#q").addEventListener("input", render);
 $("#out").addEventListener("click", e => { const cp = e.target.closest(".cpy"); if (cp) { const d = (DRAFTS.drafts || {})[cp.dataset.ck]; if (d) navigator.clipboard.writeText(d.text).then(() => { cp.textContent = "Copied"; setTimeout(() => cp.textContent = "Copy", 1500); }); return; } const fc = e.target.closest(".feedcell"); if (fc) { openFeed(fc.dataset.fk); return; } });
 $("#out").addEventListener("click", e => { if (e.target.id === "toSamples") { $("#grp").value = "samples"; render(); } });
-$("#out").addEventListener("click", e => { if (e.target.closest("a, .feedcell, .cpy, details")) return; const tr = e.target.closest("tr.row"); if (!tr) return; const ci = +tr.dataset.ci; OPEN.has(ci) ? OPEN.delete(ci) : OPEN.add(ci); render(); });
+$("#out").addEventListener("click", e => { if (e.target.closest("a, .feedcell, .cpy, details, select")) return; const tr = e.target.closest("tr.row"); if (!tr) return; const ci = +tr.dataset.ci; OPEN.has(ci) ? OPEN.delete(ci) : OPEN.add(ci); render(); });
 const TLOADED = new Set(); let TRENDER = null;
 function ensureThumbs(tf) {
   if (tf == null || TLOADED.has(tf) || !PW) return;
@@ -858,11 +862,11 @@ async function unlock(pw) {
   let B; try { B = await decryptFile("bundle.enc", pw); } catch (e) { return false; }
   try { localStorage.setItem("gcpd_pw", pw); } catch (e) {}
   PW = pw; $("#gate").style.display = "none";
-  CORE = B.core; FEED = B.feed || {}; SAMPLES = B.samples || []; DRAFTS = B.drafts || {}; BK = B.buckets || {}; ADV = B.advice || {}; ADVAT = B.advice_as_of || ""; NEWD = {}; ((B.newacc || {}).creators || []).forEach(c => { NEWD[c.key] = new Set(c.new.map(v => v.u)); c.new.forEach(v => NEWL.add(tailId(v.l))); });
+  CORE = B.core; FEED = B.feed || {}; SAMPLES = B.samples || []; DRAFTS = B.drafts || {}; BK0 = B.buckets || {}; BK = { ...BK0 }; GCFG = (B.partners || {}).pipeline || null; ADV = B.advice || {}; ADVAT = B.advice_as_of || ""; NEWD = {}; ((B.newacc || {}).creators || []).forEach(c => { NEWD[c.key] = new Set(c.new.map(v => v.u)); c.new.forEach(v => NEWL.add(tailId(v.l))); });
   $("#status").textContent = "loading ideas…";
   try { const d = await decryptFile("ideas.enc", pw); IDEAS = d.ideas; } catch (e) { $("#status").textContent = "ideas not available"; return true; }
   $("#status").textContent = "data as of " + B.generated_at + ((IDEAS.review || {}).generated ? " · review as of " + IDEAS.review.generated : " · review builds with the next daily run");
-  recompute(); return true;
+  recompute(); loadGroups(); return true;
 }
 async function boot() {
   let pw = null; try { pw = localStorage.getItem("gcpd_pw"); } catch (e) {}
@@ -871,6 +875,40 @@ async function boot() {
   $("#gateGo").addEventListener("click", async () => { $("#gateErr").textContent = ""; if (!(await unlock($("#gatePw").value.trim()))) $("#gateErr").textContent = "wrong password"; });
   $("#gatePw").addEventListener("keydown", e => { if (e.key === "Enter") $("#gateGo").click(); });
 }
+/* ---------- group changes (saved to the Partnership Ads sheet, tab "groups") ---------- */
+function gsel(key, b) {
+  const cur = b ? b.bucket : "";
+  if (!GCFG || !GCFG.endpoint) return b ? `<span class="gp ${cur}">${GNAME[cur]}</span>` : "";
+  const t = b && b.by ? `Changed ${String(b.at || "").slice(0, 10)}` : b && b.auto ? "Automatic: first Guard video in the last 60 days" : "Change this creator's group";
+  return `<select class="gsel gp ${cur || "none"}" data-key="${esc(key)}" title="${esc(t)}"><option value=""${cur ? "" : " selected"}>No group</option>` +
+    Object.entries(GNAME).map(([k, v]) => `<option value="${k}"${k === cur ? " selected" : ""}>${v}</option>`).join("") + `</select>`;
+}
+function applyGroups() {
+  BK = { ...BK0 };
+  for (const [k, g] of Object.entries(GOVR)) { if (g.bucket) BK[k] = { bucket: g.bucket, note: g.note || (BK0[k] || {}).note || "", by: g.by, at: g.at }; else delete BK[k]; }
+}
+async function loadGroups() {
+  if (!GCFG || !GCFG.endpoint) return;
+  try {
+    const j = await (await fetch(GCFG.endpoint + "?kind=groups&token=" + encodeURIComponent(GCFG.token))).json();
+    if (j.groups) { GOVR = j.groups; applyGroups(); recompute(); }
+  } catch (e) { console.warn("groups load failed", e); }
+}
+document.addEventListener("change", async e => {
+  const sel = e.target.closest("select.gsel"); if (!sel) return;
+  const key = sel.dataset.key, bucket = sel.value;
+  sel.classList.add("saving"); sel.disabled = true;
+  try {
+    const r = await fetch(GCFG.endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ token: GCFG.token, kind: "groups", key, bucket, by: "dashboard" }) });
+    const j = await r.json();
+    if (j.error || !j.groups) throw new Error(j.error || "no answer");
+    GOVR = j.groups; applyGroups(); recompute();
+  } catch (err) {
+    alert("Could not save the group change: " + err.message + ". Nothing was changed.");
+    applyGroups(); recompute();
+  }
+});
 boot();
 </script>
 </body>

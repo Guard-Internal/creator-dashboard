@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head><script>(function(){var B="20261213111236";fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})})()</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Link Clicks</title>
+<style>
+:root {
+  --page: #e9e9e7; --card: #f8f8f7; --card2: #efefed;
+  --ink: #101010; --ink2: #4c4b48; --muted: #8a8880;
+  --grid: #dcdbd6; --ring: rgba(16,16,16,0.09);
+  --accent: #1c5cab; --up: #0a7d0a; --up-bg: rgba(12,163,12,0.12); --down: #c43434; --down-bg: rgba(196,52,52,0.10);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 0 18px 70px; }
+.wrap { max-width: 1500px; margin: 0 auto; }
+a { color: var(--accent); }
+header { padding: 26px 0 6px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+h1 { font-size: 21px; margin: 0; letter-spacing: -0.01em; }
+#status, .sub { font-size: 12px; color: var(--muted); }
+nav.tabs { display: flex; gap: 6px; margin: 10px 0 16px; border-bottom: 1px solid var(--grid); }
+nav.tabs a { font: 600 13px system-ui, sans-serif; color: var(--ink2); text-decoration: none;
+  padding: 8px 14px; border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0;
+  position: relative; top: 1px; }
+nav.tabs a:hover { color: var(--accent); }
+nav.tabs a.on { background: var(--card); border-color: var(--ring); border-bottom: 1px solid var(--card); color: var(--ink); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 16px; }
+.chip { font: 600 12.5px system-ui, sans-serif; color: var(--ink2); background: var(--card);
+  border: 1px solid var(--ring); border-radius: 999px; padding: 6px 13px; cursor: pointer; }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.chip.active { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.fld { display: flex; align-items: center; gap: 6px; font: 600 12.5px system-ui; color: var(--ink2);
+  background: var(--card); border: 1px solid var(--ring); border-radius: 999px; padding: 4px 12px; }
+.fld input { border: none; background: transparent; font: 12.5px system-ui; color: var(--ink); outline: none; }
+.intro { font-size: 13px; color: var(--ink2); max-width: 980px; margin: 0 0 12px; line-height: 1.5; }
+.sumrow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 4px 0 16px; }
+.sumc { background: var(--card); border: 1px solid var(--ring); border-radius: 10px; padding: 12px 14px; }
+.sumc span { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; font-weight: 700; }
+.sumc b { display: block; font-size: 22px; margin-top: 2px; font-variant-numeric: tabular-nums; } .sumc small { color: var(--muted); font-size: 12px; }
+table.lc { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card); border: 1px solid var(--ring); border-radius: 12px; overflow: hidden; }
+table.lc th { text-align: right; font: 700 10.5px system-ui; color: var(--muted); text-transform: uppercase; letter-spacing: .04em;
+  padding: 10px 12px; border-bottom: 1px solid var(--grid); background: var(--card2); cursor: pointer; white-space: nowrap; user-select: none; }
+table.lc th.l, table.lc td.l { text-align: left; }
+table.lc th.on { color: var(--ink); }
+table.lc td { text-align: right; padding: 8px 12px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.lc tr:last-child td { border-bottom: none; }
+table.lc tr:hover td { background: rgba(28,92,171,.04); }
+td.rk { color: var(--muted); width: 36px; }
+td.nm { font-weight: 700; }
+td.clk { font-weight: 800; font-size: 15px; }
+.bar { display: inline-block; height: 6px; border-radius: 3px; background: var(--accent); opacity: .55; vertical-align: middle; margin-right: 8px; }
+.chg { font: 600 11.5px system-ui; border-radius: 999px; padding: 1px 7px; }
+.chg.u { color: var(--up); background: var(--up-bg); } .chg.d { color: var(--down); background: var(--down-bg); } .chg.n { color: var(--muted); }
+.zero { color: var(--muted); }
+svg.sp { vertical-align: middle; }
+#gate { position: fixed; inset: 0; background: var(--page); display: none; align-items: center; justify-content: center; z-index: 50; }
+#gate .gbox { background: var(--card); border: 1px solid var(--ring); border-radius: 12px; padding: 28px 30px; width: 330px; }
+#gate h2 { margin: 0 0 4px; font-size: 17px; }
+#gate p { margin: 0 0 14px; color: var(--muted); font-size: 12.5px; }
+#gatePw { width: 100%; font: 14px system-ui, sans-serif; padding: 9px 12px; border: 1px solid var(--grid); border-radius: 8px; background: var(--page); color: var(--ink); }
+#gateGo { margin-top: 10px; width: 100%; font: 700 13.5px system-ui, sans-serif; background: var(--ink); color: var(--card); border: none; border-radius: 8px; padding: 10px; cursor: pointer; }
+#gateErr { color: var(--down); font-size: 12px; min-height: 16px; margin-top: 8px; }
+@media (max-width: 860px) { .sumrow { grid-template-columns: 1fr 1fr; } td.sp, th.sp { display: none; } }
+</style>
+</head>
+<body>
+<div id="gate"><div class="gbox"><h2>Guard Link Clicks</h2>
+<p>Enter the team password to unlock.</p>
+<input id="gatePw" type="password" placeholder="password" autocomplete="current-password">
+<div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
+
+<div class="wrap">
+<header><h1>Link Clicks</h1><div id="status">loading…</div><div class="sub">build 2026-12-13 13:11</div></header>
+<nav class="tabs">
+  <a href="./">Creator Performance</a>
+  <a href="partnership.html">Partnership Ads</a>
+  <a href="videos.html">Top Videos</a>
+  <a href="ideas.html">Idea Comparison</a>
+  <a href="newaccounts.html">New Accounts</a>
+  <a href="timeline.html">Timeline</a>
+  <a href="creatorreview.html">Creator Review</a>
+  <a href="#" class="on">Link Clicks</a>
+</nav>
+<div class="controls" id="rangebar">
+  <button class="chip" data-r="prev">Yesterday</button>
+  <button class="chip" data-r="latest">Today so far</button>
+  <button class="chip" data-r="d7">Last 7 days</button>
+  <button class="chip" data-r="d30">Last 30 days</button>
+  <button class="chip" data-r="month">This month</button>
+  <span class="fld">From <input type="date" id="from"></span>
+  <span class="fld">To <input type="date" id="to"></span>
+</div>
+<div class="sumrow" id="sum"></div>
+<table class="lc" id="tbl"></table>
+<p class="intro" id="foot"></p>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+function fmt(n) { n = Number(n) || 0; if (n >= 1e6) return (n / 1e6).toFixed(1) + "M"; if (n >= 1e4) return (n / 1e3).toFixed(0) + "k"; return Math.round(n).toLocaleString(); }
+const money = n => "$" + Math.round(n || 0).toLocaleString();
+function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+function isoAdd(d, n) { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1;
+const nice = d => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+let SB = null, LAST = null, RANGE = "prev", SORT = "clk";
+
+function range() {
+  if (RANGE === "latest") return [LAST, LAST];
+  if (RANGE === "prev") return [isoAdd(LAST, -1), isoAdd(LAST, -1)];
+  if (RANGE === "d7") return [isoAdd(LAST, -6), LAST];
+  if (RANGE === "d30") return [isoAdd(LAST, -29), LAST];
+  if (RANGE === "month") return [LAST.slice(0, 8) + "01", LAST];
+  return [$("#from").value, $("#to").value];
+}
+function sum(c, s, e) {
+  const t = [0, 0, 0, 0];
+  for (const [d, v] of Object.entries(c.d || {})) if (d >= s && d <= e) for (let i = 0; i < 4; i++) t[i] += v[i] || 0;
+  return { rev: t[0], ord: t[1], com: t[2], clk: t[3] };
+}
+function spark(c, e) {
+  const pts = []; for (let i = 13; i >= 0; i--) { const d = isoAdd(e, -i); pts.push(((c.d || {})[d] || [0, 0, 0, 0])[3]); }
+  const mx = Math.max(1, ...pts), W = 112, H = 22;
+  const p = pts.map((v, i) => `${(i * W / 13).toFixed(1)},${(H - 2 - v / mx * (H - 4)).toFixed(1)}`).join(" ");
+  return `<svg class="sp" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><polyline points="${p}" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+}
+function chg(a, b) {
+  if (!b) return a ? '<span class="chg u">new</span>' : '<span class="chg n">–</span>';
+  const r = (a - b) / b * 100; if (Math.abs(r) < 1) return '<span class="chg n">0%</span>';
+  return `<span class="chg ${r > 0 ? "u" : "d"}">${r > 0 ? "▲" : "▼"} ${Math.abs(r) >= 1000 ? (r / 100 + 1).toFixed(0) + "×" : Math.round(Math.abs(r)) + "%"}</span>`;
+}
+function render() {
+  const [s, e] = range(); if (!s || !e || s > e) return;
+  $("#from").value = s; $("#to").value = e;
+  const n = days(s, e), ps = isoAdd(s, -n), pe = isoAdd(s, -1), part = s === e && e === LAST;
+  let rows = Object.entries(SB.creators).map(([k, c]) => {
+    const a = sum(c, s, e), b = sum(c, ps, pe);
+    return { k, name: (SB.names || {})[k] || k.replace(/_/g, " "), ...a, prev: b.clk, rpc: a.clk ? a.rev / a.clk : 0, c };
+  }).filter(r => r.clk || r.prev || r.rev);
+  const key = { clk: r => r.clk, prev: r => r.clk - r.prev, rev: r => r.rev, ord: r => r.ord, rpc: r => r.rpc, name: r => r.name };
+  rows.sort((x, y) => SORT === "name" ? x.name.localeCompare(y.name) : key[SORT](y) - key[SORT](x));
+  const T = rows.reduce((t, r) => ({ clk: t.clk + r.clk, prev: t.prev + r.prev, rev: t.rev + r.rev, ord: t.ord + r.ord }), { clk: 0, prev: 0, rev: 0, ord: 0 });
+  const top = rows.slice().sort((x, y) => y.clk - x.clk)[0];
+  const label = s === e ? nice(s) : `${nice(s)} to ${nice(e)}`;
+  $("#sum").innerHTML = `<div class="sumc"><span>Link clicks · ${esc(label)}</span><b>${fmt(T.clk)}</b><small>${part ? "today so far, the day is not over" : chg(T.clk, T.prev) + " vs the " + (n === 1 ? "day" : n + " days") + " before (" + fmt(T.prev) + ")"}</small></div>
+    <div class="sumc"><span>Most clicks</span><b style="font-size:18px;margin-top:5px">${top && top.clk ? esc(top.name) : "–"}</b><small>${top && top.clk ? fmt(top.clk) + " clicks · " + Math.round(100 * top.clk / Math.max(1, T.clk)) + "% of all" : ""}</small></div>
+    <div class="sumc"><span>Revenue from links</span><b>${money(T.rev)}</b><small>${T.ord} orders</small></div>
+    <div class="sumc"><span>Revenue per click</span><b>${T.clk ? "$" + (T.rev / T.clk).toFixed(2) : "–"}</b><small>all creators, this period</small></div>`;
+  const mx = Math.max(1, ...rows.map(r => r.clk));
+  const th = (k, t, cls = "") => `<th class="${cls}${SORT === k ? " on" : ""}" data-s="${k}">${t}${SORT === k ? " ↓" : ""}</th>`;
+  $("#tbl").innerHTML = `<tr><th class="l"></th>${th("name", "Creator", "l")}${th("clk", "Link clicks")}${th("prev", "vs before")}${th("rev", "Revenue")}${th("ord", "Orders")}${th("rpc", "$ / click")}<th class="sp">Last 14 days</th></tr>` +
+    rows.map((r, i) => `<tr><td class="l rk">${i + 1}</td><td class="l nm">${esc(r.name)}</td>
+      <td class="clk${r.clk ? "" : " zero"}"><span class="bar" style="width:${Math.round(80 * r.clk / mx)}px"></span>${r.clk.toLocaleString()}</td>
+      <td>${part ? '<span class="chg n">so far</span>' : chg(r.clk, r.prev)}</td><td class="${r.rev ? "" : "zero"}">${money(r.rev)}</td><td class="${r.ord ? "" : "zero"}">${r.ord}</td>
+      <td class="${r.rpc ? "" : "zero"}">${r.rpc ? "$" + r.rpc.toFixed(2) : "–"}</td><td class="sp">${spark(r.c, e)}</td></tr>`).join("");
+  $("#foot").innerHTML = `Unique link clicks on each creator's Social Snowball affiliate link, per UTC day. "vs before" compares with the same number of days just before. Days refresh every morning around 08:00 Dubai time, so today (${nice(LAST)}) only has the clicks up to the last refresh. Creators with more than one Snowball link are added together.`;
+}
+$("#rangebar").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; RANGE = b.dataset.r; document.querySelectorAll("[data-r]").forEach(x => x.classList.toggle("active", x === b)); render(); });
+["#from", "#to"].forEach(s => $(s).addEventListener("change", () => { if (!$("#from").value || !$("#to").value) return; RANGE = "custom"; document.querySelectorAll("[data-r]").forEach(x => x.classList.remove("active")); render(); }));
+$("#tbl").addEventListener("click", e => { const t = e.target.closest("th[data-s]"); if (!t) return; SORT = t.dataset.s; render(); });
+function start(snow, asOf) {
+  SB = snow;
+  if (!SB || !SB.creators) { $("#status").textContent = "click data arrives with the next refresh"; return; }
+  LAST = SB.clicks_daily_to || SB.daily_to;
+  $("#status").textContent = "clicks through " + nice(LAST) + (asOf ? " · data as of " + asOf : "");
+  document.querySelector('[data-r="prev"]').classList.add("active");
+  render();
+}
+async function decryptFile(name, pw) {
+  const buf = new Uint8Array(await (await fetch(name + "?v=" + Date.now())).arrayBuffer());
+  const salt = buf.slice(0, 16), iv = buf.slice(16, 28), ct = buf.slice(28);
+  const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256" }, km, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+  return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("deflate"))).text());
+}
+async function unlock(pw) {
+  let B; try { B = await decryptFile("bundle.enc", pw); } catch (e) { return false; }
+  try { localStorage.setItem("gcpd_pw", pw); } catch (e) {}
+  $("#gate").style.display = "none";
+  start((B.core || {}).snowball, B.generated_at); return true;
+}
+async function boot() {
+  try { const r = await fetch("api/snowball"); if (r.ok) { start(await r.json(), ""); return; } } catch (e) {}  // local cockpit
+  let pw = null; try { pw = localStorage.getItem("gcpd_pw"); } catch (e) {}
+  if (pw && await unlock(pw)) return;
+  $("#gate").style.display = "flex";
+  $("#gateGo").addEventListener("click", async () => { $("#gateErr").textContent = ""; if (!(await unlock($("#gatePw").value.trim()))) $("#gateErr").textContent = "wrong password"; });
+  $("#gatePw").addEventListener("keydown", e => { if (e.key === "Enter") $("#gateGo").click(); });
+}
+boot();
+</script>
+</body>
+</html>

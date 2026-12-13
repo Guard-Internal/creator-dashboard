@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script>(function(){var B="20261213112321";fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})})()</script>
+<head><script>(function(){var B="20261213114040";fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
@@ -165,7 +165,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2026-12-13 13:22</div></header>
+<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2026-12-13 13:39</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -395,7 +395,7 @@ function render() {
         const inR = l.filter(a => inRange.has(a.id)).map(a => inMap.get(a.id)), v = inR.reduce((s2, a) => s2 + a.views, 0);
         return { t, l, inR, v };
       }).sort((x, y) => y.v - x.v || y.l.length - x.l.length);
-      itHtml = `<div class="its"><h4>Iterations <small>${F == null ? "click one to see only its videos" : ""}</small>${F == null ? "" : `<button class="itclear">✕ Show all iterations</button>`}</h4><table>${rowsIt.map(x => `<tr class="${x.inR.length ? "" : "dim"}${F === x.t ? " on" : ""}" data-t="${esc(x.t)}"><td class="itn" title="${esc(x.t ? IT[x.t].change : "The idea as first done")}"><button aria-pressed="${F === x.t}">${esc(x.t ? IT[x.t].name : "Original form")}</button></td><td>${fmt(x.v)}<small> views</small></td><td>${x.inR.length}<small> in period · ${x.l.length} all-time</small></td><td><small>first</small> ${esc(x.l[0].creator)}, ${esc(x.l[0].u)}</td></tr>`).join("")}</table></div>`;
+      itHtml = `<div class="its"><h4>Iterations <small>${F == null ? "click one to see only its videos" : ""}</small>${F == null ? "" : `<button class="itclear">✕ Show all iterations</button>`}</h4><table>${rowsIt.map(x => `<tr class="${x.inR.length ? "" : "dim"}${F === x.t ? " on" : ""}" data-t="${esc(x.t)}"><td class="itn" title="${esc(x.t ? IT[x.t].change : "The idea as first done")}"><button aria-pressed="${F === x.t}">${esc(x.t ? IT[x.t].name : "Original form")}</button></td><td>${fmt(x.v)}<small> views</small></td><td title="Views in the period divided by the number of videos in the period">${x.inR.length ? `${fmt(Math.round(x.v / x.inR.length))}<small> per video</small>` : "<small>-</small>"}</td><td>${x.inR.length}<small> in period · ${x.l.length} all-time</small></td><td><small>first</small> ${esc(x.l[0].creator)}, ${esc(x.l[0].u)}</td></tr>`).join("")}</table></div>`;
     }
     const itTag = a => { const t = IO[a.id]; return F == null && t && IT[t] ? `<div class="itag" title="${esc(IT[t].change)}">${esc(IT[t].name)}</div>` : ""; };
     const rowHtml = shown.map((r, i) => {

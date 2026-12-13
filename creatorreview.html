@@ -186,6 +186,7 @@ body.embed .cpanel { margin-top: 10px; }
 .rv .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rv b.big { font-size: 15px; display: block; }
 .rv small { color: var(--muted); font-size: 11px; display: block; line-height: 1.35; }
+.rv small.prev { color: var(--ink); opacity: .7; margin-top: 3px; } .rv small.prev b { font-weight: 600; }
 .rv .name { font-weight: 700; font-size: 13.5px; }
 .gp { font: 700 10.5px system-ui; border-radius: 4px; padding: 1.5px 6px; display: inline-block; margin-top: 3px; white-space: nowrap; }
 .gp.top { color: #8a6400; background: rgba(212,160,23,.18); } .gp.new { color: var(--up); background: var(--up-bg); }
@@ -347,7 +348,7 @@ details.dfold[open] { padding-bottom: 18px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-13 12:41</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-13 12:57</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -628,6 +629,7 @@ function flags(r) {
 const lastD = r => { const l = fb(r.c); return l.length ? l[l.length - 1].dt : ""; };
 function rows() {
   const G = gainVals(START, END), q = $("#q").value.trim().toLowerCase(), g = $("#grp").value, dg = $("#dg").value;
+  const PN = Math.max(1, dayDiff(START, END) + 1), PS = isoAdd(START, -PN), PE = isoAdd(START, -1), GP = gainVals(PS, PE);
   const D = (IDEAS.review || {}).diag || {};
   let R = [];
   CORE.creators.forEach((c, ci) => {
@@ -636,7 +638,7 @@ function rows() {
     if (q && !c.name.toLowerCase().includes(q)) return;
     const b = BK[c.key]; if (g && g !== "alarm" && (!b || b.bucket !== g)) return;
     const d = D[c.key];
-    const r = stats(ci, START, END, G); r.d = d; r.b = b; r.al = alarm(c); r.pk30 = peak30(c.key); r.now30 = last30(c.key, END); r.rule = rule(r);
+    const r = stats(ci, START, END, G); r.d = d; r.b = b; r.al = alarm(c); r.pk30 = peak30(c.key); r.now30 = last30(c.key, END); r.rule = rule(r); r.p = stats(ci, PS, PE, GP); r.p.s = PS; r.p.e = PE;
     { const s7 = isoAdd(END, -6), dd = new Set(); CORE.videos.forEach(v => { if (v.c === ci && !v.x && v.u >= s7 && v.u <= END) dd.add(v.u); }); (NEWD[c.key] || []).forEach(d => { if (d >= s7 && d <= END) dd.add(d); }); r.wk = dd.size; r.low = r.wk < 5; }
     if (dg && (dg === "r4" ? !r.low : r.rule !== dg)) return;
     if (g === "alarm" && !r.al) return;
@@ -666,7 +668,7 @@ function summaryStrip(T5) {
 function table() {
   const OD = (IDEAS.review || {}).on_discord;
   const R = rows(), N = Math.max(1, dayDiff(START, END) + 1), T5 = topFor(gainVals(START, END)).list;
-  let h = summaryStrip(T5) + `<table class="rv"><colgroup><col style="width:30px"><col style="width:190px"><col style="width:96px"><col style="width:170px"><col style="width:104px"><col style="width:104px"><col style="width:92px"><col style="width:96px"><col style="width:78px"><col style="width:120px"><col style="width:150px"><col style="width:110px"><col style="width:130px"><col style="width:160px"></colgroup><thead><tr><th>#</th><th>Creator</th><th title="Views gained in the selected period. Below: best 30-day stretch ever and the last 30 days.">Views</th><th title="Views gained per calendar month since they started (view history starts Apr 29). Climbing or declining compares the last full month with the one before (15% or more either way). The faded bar is this month so far.">Monthly trend</th><th title="Days in the period with at least one Guard video, then the number of days on each platform. One posting day counts as one video, and every other column is out of those videos.">Posting</th><th title="Out of one video per posting day (a day with several videos counts the new one). Each video\'s frames are compared with all of the creator\'s earlier videos. Fresh = new footage. Reused clips = old shots cut into a new video. Repost = the same video posted again.">Fresh footage</th><th title="Top ideas = the 10 iterations (an idea plus one way of doing it, e.g. Failed fix: tin foil) with the most views across all creators in the selected period (listed above the table). Iteration = a variation of one of those ideas. New to them = an idea this creator had never posted before this period.">Top ideas</th><th title="How many of their videos (one per posting day) use the ideas the team posted in Discord most recently.">Discord picks</th><th title="Whether the creator is a member of the Guard Discord server, checked with every daily run.">On Discord</th><th title="Whether they got the 30-video plan (a Slack message with the plan, or onboarding for creators who started after Sep 8), how many of its 30 videos they have posted since, how many were the idea the plan says for that video number, and how many of the plan's rules they met: hook, on-screen text, sound, the six assembly sounds, framing, background, daylight, product moment, blackout and reopen, 12 to 15 seconds, the idea's own specifics, fresh footage, changed up on repeats. Each video is checked against the plan from Parker's breakdown. Click the row to see every video.">30-video plan</th><th title="2+ videos in a day = more than one new video posted on the same day. Missing platforms = video not on every platform they post to. Month-end dump = half the videos in the last 3 days of a month. No proven ideas = no top idea and no Discord pick in the period.">Red flags</th><th title="When the team last gave this creator feedback on their content in their Slack channel. Payments, shipping, admin and announcements sent to every creator are left out. Hover the date to read the message. Slack last read ${esc(ADVAT)}.">Last feedback</th><th title="When the team last messaged them in their Slack channel, and who. Hover to read it, click to open the last 10 messages of the conversation.">Last message</th><th title="Which of the three rules applies. Top creator = had a 5M+ 30-day stretch. Performing = 5M+ in the last 30 days. Using winning ideas = 70% or more of their videos in the period are on a top-10 iteration. Bullets: what is not working, from Parker\'s breakdown of every new video.">Next step</th></tr></thead><tbody>`;
+  let h = summaryStrip(T5) + `<table class="rv"><colgroup><col style="width:30px"><col style="width:190px"><col style="width:96px"><col style="width:170px"><col style="width:104px"><col style="width:104px"><col style="width:92px"><col style="width:96px"><col style="width:78px"><col style="width:120px"><col style="width:150px"><col style="width:110px"><col style="width:160px"></colgroup><thead><tr><th>#</th><th>Creator</th><th title="Views gained in the selected period. Below: best 30-day stretch ever and the last 30 days.">Views</th><th title="Views gained per calendar month since they started (view history starts Apr 29). Climbing or declining compares the last full month with the one before (15% or more either way). The faded bar is this month so far.">Monthly trend</th><th title="Days in the period with at least one Guard video, then the number of days on each platform. One posting day counts as one video, and every other column is out of those videos.">Posting</th><th title="Out of one video per posting day (a day with several videos counts the new one). Each video\'s frames are compared with all of the creator\'s earlier videos. Fresh = new footage. Reused clips = old shots cut into a new video. Repost = the same video posted again.">Fresh footage</th><th title="Top ideas = the 10 iterations (an idea plus one way of doing it, e.g. Failed fix: tin foil) with the most views across all creators in the selected period (listed above the table). Iteration = a variation of one of those ideas. New to them = an idea this creator had never posted before this period.">Top ideas</th><th title="How many of their videos (one per posting day) use the ideas the team posted in Discord most recently.">Discord picks</th><th title="Whether the creator is a member of the Guard Discord server, checked with every daily run.">On Discord</th><th title="Whether they got the 30-video plan (a Slack message with the plan, or onboarding for creators who started after Sep 8), how many of its 30 videos they have posted since, how many were the idea the plan says for that video number, and how many of the plan's rules they met: hook, on-screen text, sound, the six assembly sounds, framing, background, daylight, product moment, blackout and reopen, 12 to 15 seconds, the idea's own specifics, fresh footage, changed up on repeats. Each video is checked against the plan from Parker's breakdown. Click the row to see every video.">30-video plan</th><th title="2+ videos in a day = more than one new video posted on the same day. Missing platforms = video not on every platform they post to. Month-end dump = half the videos in the last 3 days of a month. No proven ideas = no top idea and no Discord pick in the period.">Red flags</th><th title="When the team last gave this creator feedback on their content in their Slack channel. Payments, shipping, admin and announcements sent to every creator are left out. Hover the date to read the message. Slack last read ${esc(ADVAT)}.">Last feedback</th><th title="Which of the three rules applies. Top creator = had a 5M+ 30-day stretch. Performing = 5M+ in the last 30 days. Using winning ideas = 70% or more of their videos in the period are on a top-10 iteration. Bullets: what is not working, from Parker\'s breakdown of every new video.">Next step</th></tr></thead><tbody>`;
   R.forEach((r, i) => {
     const n = r.att.length, cpd = r.days / N, fl = flags(r), X0 = prepIdx(), od = OD && OD[r.c.key];
     const showPlan = r.start && dayDiff(r.start, END) <= 150;
@@ -677,13 +679,14 @@ function table() {
     const mc = monthCell(r.c, r.start), bars = (mc.match(/<div class="mo">[\s\S]*?<\/div>/) || [""])[0], tr = (mc.match(/<b class="trend[^"]*">[^<]*<\/b>/) || [""])[0];
     const mon = `<td class="c" title="${esc(plain(mc.replace(bars, "").replace(tr, "")))}">${bars}${tr || "<small>" + plain(mc) + "</small>"}</td>`;
     // posting
-    const post = cell(`<b class="${cls(cpd, 0.8, 0.4)}">${r.days} of ${N} days</b>`, r.days ? `IG ${r.platDays[0]} · TT ${r.platDays[2]} · FB ${r.platDays[1]}` : "");
+    const p = r.p, pn = p.att.length, pv = t => `</small><small class="prev" title="Previous ${N} days: ${p.s.slice(5)} to ${p.e.slice(5)}">prev ${N}d: <b>${t}</b>`;
+    const post = cell(`<b class="${cls(cpd, 0.8, 0.4)}">${r.days} of ${N} days</b>`, (r.days ? `IG ${r.platDays[0]} · TT ${r.platDays[2]} · FB ${r.platDays[1]}` : "") + pv(`${p.days} of ${N} days`));
     // fresh footage
-    const fresh = !n ? cell(DASH) : n - r.unk ? cell(`<b class="${cls(r.ru[0] / (n - r.unk), 0.85, 0.5)}">${r.ru[0]} of ${n} fresh</b>`, `${r.ru[1]} reused · ${r.ru[2]} repost${r.ru[2] === 1 ? "" : "s"}`, r.unk ? `${r.unk} not checked yet` : "") : cell("<small>checked tonight</small>");
+    const fresh = !n ? cell(DASH, pv(pn ? `${p.ru[0]} of ${pn} fresh` : "no videos")) : n - r.unk ? cell(`<b class="${cls(r.ru[0] / (n - r.unk), 0.85, 0.5)}">${r.ru[0]} of ${n} fresh</b>`, `${r.ru[1]} reused · ${r.ru[2]} repost${r.ru[2] === 1 ? "" : "s"}` + pv(pn ? `${p.ru[0]} of ${pn} fresh` : "no videos"), r.unk ? `${r.unk} not checked yet` : "") : cell("<small>checked tonight</small>");
     // top ideas
-    const top = n ? cell(`<b class="${cls(r.onTop / n, 0.5, 0.2)}">${r.onTop} of ${n}</b>`, "on a top-10", `${r.iter} were iterations · ${r.ideasUsed} different idea${r.ideasUsed === 1 ? "" : "s"}, ${r.newIdeas} new to them`) : cell(DASH);
+    const top = n ? cell(`<b class="${cls(r.onTop / n, 0.5, 0.2)}">${r.onTop} of ${n}</b>`, "on a top-10" + pv(pn ? `${p.onTop} of ${pn}` : "no videos"), `${r.iter} were iterations · ${r.ideasUsed} different idea${r.ideasUsed === 1 ? "" : "s"}, ${r.newIdeas} new to them`) : cell(DASH, pv(pn ? `${p.onTop} of ${pn}` : "no videos"));
     // discord picks
-    const pick = !n ? cell(DASH) : r.pk ? cell(`<b class="${cls(r.onPick / n, 0.4, 0.1)}">${r.onPick} of ${n}</b>`, `picks of ${r.pk.date.slice(5)}`) : cell("<small>checked tonight</small>");
+    const pick = !n ? cell(DASH, pv(pn ? `${p.onPick} of ${pn}` : "no videos")) : r.pk ? cell(`<b class="${cls(r.onPick / n, 0.4, 0.1)}">${r.onPick} of ${n}</b>`, `picks of ${r.pk.date.slice(5)}` + pv(pn ? `${p.onPick} of ${pn}` : "no videos")) : cell("<small>checked tonight</small>");
     // on discord
     const disc = !OD ? cell(DASH) : od ? cell('<b class="good">Yes</b>', "", `${od.u} · joined ${od.joined}`) : cell('<b class="bad">No</b>');
     // 30-video plan
@@ -697,7 +700,7 @@ function table() {
     // next step
     const pr = r.d && r.d.problems ? r.d.problems.length : 0;
     const next = `<td class="c"><span class="st ${r.rule}" title="${esc(RULE[r.rule][1])}">${RULE[r.rule][0]}</span>${r.low ? `<span class="st r4" title="Every creator posts at least 5 days a week. ${r.wk} of the last 7 days had a new video.">4 · Post 5+ days a week</span>` : ""}${r.rule === "r7" && r.inPlan ? `<small>post ${r.planDone} of 30 · advice due at ${(Math.floor(r.planDone / 7) + 1) * 7}</small>` : ""}${pr ? `<small class="open">${pr} thing${pr === 1 ? "" : "s"} to fix ▸</small>` : ""}</td>`;
-    h += `<tr class="row${r.al ? " g-alarm" : r.b ? " g-" + r.b.bucket : ""}${OPEN.has(r.ci) ? " open" : ""}" data-ci="${r.ci}"><td class="rk">${i + 1}</td>${who}${cell(`<b class="big">${fmt(r.views)}</b>`, `best 30d ${fmt(r.pk30.best)} · now ${fmt(r.now30)}`, `Best 30 days ended ${r.pk30.bestEnd || "-"} (view history starts Apr 29)`, r.al ? "alv" : "")}${mon}${post}${fresh}${top}${pick}${disc}${plan}${flg}<td class="c">${lastMsg(r.c)}</td>${lastSent(r.c)}${next}</tr>`;
+    h += `<tr class="row${r.al ? " g-alarm" : r.b ? " g-" + r.b.bucket : ""}${OPEN.has(r.ci) ? " open" : ""}" data-ci="${r.ci}"><td class="rk">${i + 1}</td>${who}${cell(`<b class="big">${fmt(r.views)}</b>`, `best 30d ${fmt(r.pk30.best)} · now ${fmt(r.now30)}`, `Best 30 days ended ${r.pk30.bestEnd || "-"} (view history starts Apr 29)`, r.al ? "alv" : "")}${mon}${post}${fresh}${top}${pick}${disc}${plan}${flg}<td class="c">${lastMsg(r.c)}</td>${next}</tr>`;
     if (OPEN.has(r.ci)) {
       r.allAtt.forEach(a => { const idea = prepIdx().ideaOf[a.id]; if (idea) ensureThumbs(idea.tf); });
       
@@ -763,7 +766,7 @@ function sampleRows() {
     const ci = s.key != null ? ix.get(s.key) : undefined, since = s.received || s.shipped || s.signed || t;
     const vids = ci == null ? [] : CORE.videos.filter(v => v.c === ci && !v.x && v.u >= since);
     return { ...s, ci, since, days: Math.max(0, dayDiff(since, t)), vids, c: { key: s.key, name: s.name, links: s.links } };
-  }).sort((a, b) => a.vids.length - b.vids.length || b.days - a.days);
+  }).filter(r => !r.vids.length).sort((a, b) => b.days - a.days);  // anyone who has posted a Guard video since is in the main table as a new creator
 }
 // the team's last message of any kind in the creator's channel: when, who, and what was said
 function checkIn(c) {

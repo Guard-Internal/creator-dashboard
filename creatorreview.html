@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script>(function(){var B="20261216062553";function c(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){if(!document.hidden)c()})})()</script>
+<head><script>(function(){var B="20261216063907";function c(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){if(!document.hidden)c()})})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
@@ -350,7 +350,7 @@ details.dfold[open] { padding-bottom: 18px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-16 08:25</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-16 08:37</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -609,7 +609,7 @@ function planCell(r) {
   if (!p.n) return `<b class="bad">0 of 30 videos</b><small>${sent}${re}</small>`;
   const g = p.graded;
   return `<b class="${cls(p.n / 30, 0.99, 0.3)}">${p.n} of 30 videos</b><small>${sent}${re}</small>` +
-    (g ? `<small><b class="${cls(p.slot_ok / g, 0.7, 0.4)}">${p.slot_ok} of ${g}</b> the idea the plan says for that video${p.rule_pct != null ? ` · <b class="${cls(p.rule_pct, 70, 45)}">${p.rule_pct}%</b> of the rules met` : ""}</small>${p.missed.length ? `<small>most missed: ${esc(p.missed.slice(0, 3).map(m => m[0] + " (" + m[1] + ")").join(", "))}</small>` : ""}${g < p.n ? `<small>${p.n - g} still being checked</small>` : ""}`
+    (g ? `<small><b class="${cls(p.slot_ok / g, 0.7, 0.4)}">${p.slot_ok} of ${g}</b> the idea the plan says for that video</small>${p.missed.length ? `<small>most missed: ${esc(p.missed.slice(0, 3).map(m => m[0] + " (" + m[1] + ")").join(", "))}</small>` : ""}${g < p.n ? `<small>${p.n - g} still being checked</small>` : ""}`
       : "<small>being checked with Parker, fills in over the next nightly runs</small>");
 }
 function planTable(r) {
@@ -696,7 +696,12 @@ function table() {
     // 30-video plan
     const P = PLAN30(r.c), pc = planCell(r);
     let plan;
-    if (pc) plan = cell((pc.match(/^<b[^>]*>[^<]*<\/b>/) || [pc])[0], P && P.graded ? `${P.rule_pct != null ? P.rule_pct + "% of rules met" : P.slot_ok + " of " + P.graded + " right idea"}` : "", plain(pc));
+    if (pc) {
+      const g = P.graded || 0, pn = P.n || 0;
+      plan = cell(g ? `<b class="${cls(P.slot_ok / g, 0.7, 0.4)}">${P.slot_ok} of ${g} on plan</b>` : `<b class="${pn ? cls(pn / 30, 0.99, 0.3) : "bad"}">${pn} of 30 posted</b>`,
+        g ? `${pn} of 30 posted` : "", plain(pc));
+      if (pn > g) plan = plan.replace(/<\/td>$/, `<small>${pn - g} still being checked</small></td>`);
+    }
     else if (!showPlan) plan = cell(DASH, "", "Not on the plan");
     else plan = cell(!X0.plan.size ? "<small>checked tonight</small>" : `<b class="${n ? cls(r.planNow / n, 0.6, 0.3) : ""}">${r.planDone >= 30 ? "past 30" : `video ${r.planDone} of 30`}</b>`, n && X0.plan.size ? `${r.planNow} of ${n} on plan ideas` : "");
     if (pc && r.c.gv != null) plan = plan.replace(/<\/td>$/, `<small>${r.c.gv} Guard video${r.c.gv === 1 ? "" : "s"} in total</small></td>`);

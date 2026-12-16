@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script>(function(){var B="20261215140627";function c(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){if(!document.hidden)c()})})()</script>
+<head><script>(function(){var B="20261216062553";function c(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){if(!document.hidden)c()})})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
@@ -350,7 +350,7 @@ details.dfold[open] { padding-bottom: 18px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-15 16:05</div></header>
+<header><h1>Creator Review</h1><div id="status">loading…</div><div class="sub">build 2026-12-16 08:25</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -699,6 +699,7 @@ function table() {
     if (pc) plan = cell((pc.match(/^<b[^>]*>[^<]*<\/b>/) || [pc])[0], P && P.graded ? `${P.rule_pct != null ? P.rule_pct + "% of rules met" : P.slot_ok + " of " + P.graded + " right idea"}` : "", plain(pc));
     else if (!showPlan) plan = cell(DASH, "", "Not on the plan");
     else plan = cell(!X0.plan.size ? "<small>checked tonight</small>" : `<b class="${n ? cls(r.planNow / n, 0.6, 0.3) : ""}">${r.planDone >= 30 ? "past 30" : `video ${r.planDone} of 30`}</b>`, n && X0.plan.size ? `${r.planNow} of ${n} on plan ideas` : "");
+    if (pc && r.c.gv != null) plan = plan.replace(/<\/td>$/, `<small>${r.c.gv} Guard video${r.c.gv === 1 ? "" : "s"} in total</small></td>`);
     // red flags: two shown, the rest on hover
     const flg = fl.length ? `<td class="c"${fl.length > 2 ? ` title="${esc(fl.join(" · "))}"` : ""}>${fl.slice(0, 2).map(f => `<span class="flag">${esc(f)}</span>`).join("")}${fl.length > 2 ? `<span class="more">+${fl.length - 2}</span>` : ""}</td>` : cell(DASH);
     // next step

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script>(function(){var B="20270101095820";function c(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){if(!document.hidden)c()})})()</script>
+<head><script>(function(){var B="20270101101207";function c(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){if(!document.hidden)c()})})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
@@ -129,6 +129,11 @@ h1 { font-size: 21px; margin: 0; letter-spacing: -0.01em; }
 .ovtile .big2 { font-size: 21px; font-weight: 800; letter-spacing: -.3px; margin-top: 3px; font-variant-numeric: tabular-nums; }
 .ovtile .big2 .sub2 { font-weight: 600; }
 .ovtile .sub2 { font-size: 11.5px; color: var(--ink2); margin-top: 1px; }
+#activity { margin-bottom: 14px; }
+.vpv { width: 100%; border-collapse: collapse; margin-top: 5px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.vpv th { font-size: 10px; font-weight: 600; color: var(--muted); text-align: right; padding: 0 0 2px 8px; }
+.vpv td { text-align: right; padding: 2px 0 2px 8px; color: var(--ink2); } .vpv td b { font-size: 14px; color: var(--ink); }
+.vpv th:first-child, .vpv td:first-child { text-align: left; padding-left: 0; }
 .ovtile .ok { color: var(--up); } .ovtile .bad { color: var(--down); }
 .ovbars { display: flex; align-items: flex-end; gap: 3px; height: 34px; margin-top: 7px; }
 .ovbars .b { flex: 1; background: var(--line); opacity: .8; border-radius: 2px 2px 0 0; min-height: 2px; }
@@ -264,7 +269,7 @@ nav.tabs a.on { background: var(--card); border-color: var(--ring); border-botto
   <span class="seg" id="tierF">
     <button class="chip active" data-tier="all">All</button>
     <button class="chip" data-tier="ic" title="Inner Circle: 10M+ lifetime views (gold cards)"><span class="tsw swic"></span>Inner Circle</button>
-    <button class="chip" data-tier="fresh" title="New creators, under 60 days (green cards)"><span class="tsw swfresh"></span>New</button>
+    <button class="chip" data-tier="fresh" title="New creators, first 30 videos (green cards)"><span class="tsw swfresh"></span>New</button>
     <button class="chip" id="planTier" style="display:none" data-tier="plan" title="On the Next-30 plan (purple cards)"><span class="tsw"></span>Next-30</button>
     <button class="chip" data-tier="regular" title="Everyone else (grey cards)"><span class="tsw swreg"></span>Regular</button></span>
   <span class="tsep"></span>
@@ -285,6 +290,10 @@ nav.tabs a.on { background: var(--card); border-color: var(--ring); border-botto
 <div class="total-strip" id="totals"></div>
 <div class="meta" id="meta"></div>
 <div id="overview" hidden>
+  <div id="activity" hidden>
+    <div class="ovhead">Activity and efficiency <span class="ovsub" id="acsub"></span></div>
+    <div class="ovgrid" id="acgrid"></div>
+  </div>
   <div class="ovhead">Program overview <span class="ovsub" id="ovsub"></span></div>
   <div class="ovgrid" id="ovgrid"></div>
 </div>
@@ -828,7 +837,44 @@ async function loadOverview() {
   if (BUNDLE && BUNDLE.overview) renderOverview(BUNDLE.overview);
   if (BUNDLE && BUNDLE.core && BUNDLE.core.snowball) { SNOW = BUNDLE.core.snowball; if (DATA) render(); }
 }
+// capacity used, new creators, views per video new vs established (app.py build_activity)
+function renderActivity(a) {
+  const box = $("#activity");
+  if (!a || !a.all || !a.all.creators) { box.hidden = true; return; }
+  box.hidden = false;
+  const esc = t => String(t).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  const d = x => new Date(x + "T12:00:00").toLocaleDateString("en", { month: "short", day: "numeric" });
+  const n = x => x == null ? "n/a" : x.toLocaleString("en");
+  const W = a.weeks;
+  const bars = W.map(w => `<div class="b" style="height:${Math.max(5, w.pct || 0)}%" title="7 days to ${d(w.d)}: ${w.pct}% of capacity (${n(w.used)} of ${n(w.cap)} agreed videos), ${w.posting} of ${w.creators} creators posted"></div>`).join("");
+  const group = (g, title, tip) => {
+    const notes = [];
+    if (g.zero.length) notes.push(`<span title="${esc(g.zero.join(", "))}">${g.zero.length} posted nothing we can see (hover for names)</span>`);
+    if (g.nocaption.length) notes.push(`<span title="${esc(g.nocaption.join(", "))}">${g.nocaption.length} of them posted other videos, none with Guard or blinds in the caption</span>`);
+    if (g.recent.length) notes.push(`<span title="${esc(g.recent.join(", "))}">${g.recent.length} of them got their blinds in the last 14 days</span>`);
+    return `<div class="ovtile"><div class="tl" title="${tip}">${title}</div>
+     <div class="big2">${g.posting}<span class="sub2"> of ${g.creators} posted</span></div>
+     <div class="sub2"><b>${n(g.avg)}</b> videos per creator, <b>${n(g.avg_posting)}</b> per creator who posted</div>
+     <div class="sub2"><b>${n(g.pct)}%</b> of their capacity used (${n(g.used)} of ${n(g.cap)} videos)</div>
+     ${notes.map(x => `<div class="sub2">${x}</div>`).join("")}</div>`;
+  };
+  const row = (v, label) => v ? `<tr title="${v.creators} creators, ${v.videos} videos. Biggest creator: ${esc(v.top)}"><td>${label}</td><td><b>${n(v.avg)}</b></td><td>${n(v.median)}</td><td>${n(v.avg_wo_top)}</td></tr>` : `<tr><td>${label}</td><td colspan="3">no videos yet</td></tr>`;
+  $("#acgrid").innerHTML = `
+   <div class="ovtile"><div class="tl" title="Videos posted out of the videos agreed with every creator who has their blinds. Agreed videos are counted only for the days since the blinds arrived. Videos above a creator's own agreed number are left out.">Capacity used · all creators</div>
+     <div class="big2">${n(a.all.pct)}%<span class="sub2"> · ${n(a.all.used)} of ${n(a.all.cap)} agreed videos</span></div>
+     <div class="sub2"><b>${a.all.posting}</b> of ${a.all.creators} creators with blinds posted</div>
+     <div class="sub2">${a.waiting} more signed, waiting for blinds (not counted)</div>
+     <div class="ovbars">${bars}</div><div class="ovbl"><span>${d(W[0].d)}</span><span>by week</span><span>${d(W[W.length - 1].d)}</span></div></div>`
+   + group(a.new, `New creators · blinds under ${a.new_days} days`, "Creators whose blinds arrived fewer than 90 days ago")
+   + group(a.old, `Established creators · ${a.new_days}+ days`, "Creators whose blinds arrived 90 or more days ago")
+   + `<div class="ovtile"><div class="tl" title="Videos posted ${d(a.vpv.from)} to ${d(a.vpv.to)}, so each had at least 7 days to collect views. One video's views = the bigger of Instagram and Facebook, plus TikTok.">Views per video</div>
+     <table class="vpv"><tr><th></th><th>average</th><th title="Half of the videos got more than this, half got less">median</th><th title="Average with the biggest creator left out">w/o top creator</th></tr>
+     ${row(a.vpv.new, "New")}${row(a.vpv.old, "Established")}</table>
+     <div class="sub2">posted ${d(a.vpv.from)} to ${d(a.vpv.to)}</div></div>`;
+  $("#acsub").textContent = `${d(a.from)} to ${d(a.to)}, unaffected by the range picker`;
+}
 function renderOverview(ov) {
+  if (ov) renderActivity(ov.activity);
   if (!ov || !ov.monthly || !ov.monthly.length) return;
   const el = $("#overview");
   el.hidden = false;
@@ -845,7 +891,6 @@ function renderOverview(ov) {
   const u = ov.under500k, uNow = u[u.length - 1], uPrev = u[Math.max(0, u.length - 5)];
   const umx = Math.max(...u.map(x => x.under), 1);
   const bars2 = u.map(x => `<div class="b" style="height:${Math.max(5, x.under / umx * 100)}%" title="wk of ${x.d}: ${x.under} creators under 500k"></div>`).join("");
-  const p = ov.posting, pDelta = p.active14 - p.prev_active14;
   const pay = ov.pay, ls = Math.round((pay.longtail_share || 0) * 1000) / 10;
   const ltBad = (pay.longtail_share || 0) > ov.targets.longtail_max_share;
   // view concentration: weekly samples of the rolling-7d effective-creators series
@@ -877,10 +922,6 @@ function renderOverview(ov) {
      <div class="big2 ${uNow.under > uPrev.under ? "bad" : ""}">${uNow.under}<span class="sub2"> of ${ov.active}</span></div>
      <div class="sub2">${uNow.under < uPrev.under ? "improving" : uNow.under > uPrev.under ? "worsening" : "flat"} vs 4 wks ago (${uPrev.under}) · lower is better</div>
      <div class="ovbars">${bars2}</div></div>
-   <div class="ovtile"><div class="tl">Posting Guard content · last 14d</div>
-     <div class="big2">${p.active14}<span class="sub2"> of ${ov.active} posted</span></div>
-     <div class="sub2" title="${p.dark_names.join(", ")}">${p.dark14} dark ≥14d (${p.dark30} of them ≥30d) — hover for names</div>
-     <div class="sub2 ${pDelta >= 0 ? "ok" : "bad"}">${pDelta >= 0 ? "▲" : "▼"}${Math.abs(pDelta)} vs 4 wks ago</div></div>
    <div class="ovtile"><div class="tl">${pay.label} payouts · long-tail share</div>
      <div class="big2 ${ltBad ? "bad" : "ok"}">${ls}%</div>
      <div class="sub2">of $${(pay.total / 1000).toFixed(1)}k went to creators under $500 commissions</div>

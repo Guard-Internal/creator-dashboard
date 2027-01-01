@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script>(function(){var B="20270101182200";function c(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){if(!document.hidden)c()})})()</script>
+<head><script>(function(){var B="20270101204859";function c(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){if(!document.hidden)c()})})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
@@ -156,6 +156,17 @@ body.embed .cpanel { margin-top: 10px; }
 .its td small { color: var(--muted); font-size: 11px; } .its td[style] { padding-left: 8px; } .its tr.dim td { opacity: .5; }
 .itag { font: 600 10px system-ui; color: #7c4dd6; margin-top: 2px; line-height: 1.2; }
 @media (max-width: 760px) { .why .cols { grid-template-columns: 1fr; } }
+/* sales per angle */
+.sell { background: var(--card); border: 1px solid var(--ring); border-radius: 12px; margin: 0 0 16px; padding: 14px 18px; }
+.sell h2 { margin: 0 0 2px; font-size: 16px; } .sell p { margin: 0 0 8px; font-size: 12px; color: var(--muted); max-width: 980px; }
+.sell .tw { overflow-x: auto; } .sell table { border-collapse: collapse; font-size: 13px; width: 100%; min-width: 760px; }
+.sell th { font: 600 11px system-ui; color: var(--muted); text-align: right; padding: 4px 12px 6px 0; white-space: nowrap; vertical-align: bottom; }
+.sell td { padding: 6px 12px 6px 0; border-top: 1px solid var(--grid); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sell th:first-child, .sell td:first-child, .sell th:last-child, .sell td:last-child { text-align: left; } .sell td:first-child { font-weight: 600; }
+.sell td small { color: var(--muted); font-size: 11.5px; }
+.slab { display: inline-block; font: 700 11.5px system-ui; padding: 2px 9px; border-radius: 999px; background: var(--card2); color: var(--ink2); }
+.slab.more { background: var(--up-bg); color: var(--up); } .slab.enough { background: #f7d0d0; color: #9e2424; } .slab.early { background: transparent; color: var(--muted); padding-left: 0; font-weight: 500; }
+body.embed .sell { display: none; }
 </style>
 </head>
 <body>
@@ -165,7 +176,7 @@ body.embed .cpanel { margin-top: 10px; }
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2027-01-01 20:20</div></header>
+<header><h1>Idea Comparison</h1><div id="status">loading…</div><div class="sub">build 2027-01-01 22:47</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -196,18 +207,20 @@ body.embed .cpanel { margin-top: 10px; }
   <button class="chip lf" data-l="25000000">25M+</button>
   <button class="chip lf" data-l="50000000">50M+</button>
   <span class="sep"></span>
-  <span class="fld">Sort <select id="isort"><option value="total">Views</option><option value="avg">Views per attempt</option><option value="best">Best attempt</option><option value="creators">Creators</option><option value="attempts">Attempts</option><option value="recent">Newest first posted</option><option value="introduced">Newest introduced</option></select></span>
+  <span class="fld">Sort <select id="isort"><option value="total">Views</option><option value="sales">Est. sales</option><option value="avg">Views per attempt</option><option value="best">Best attempt</option><option value="creators">Creators</option><option value="attempts">Attempts</option><option value="recent">Newest first posted</option><option value="introduced">Newest introduced</option></select></span>
   <span class="fld">Creator <select id="icreator"><option value="">Everyone</option></select></span>
   <span class="fld">Show <select id="ibrief"><option value="all">All ideas</option><option value="briefed">Briefed by us</option><option value="untried">Briefed, never tried</option><option value="organic">Not briefed</option></select></span>
   <span class="fld">Search <input id="q" placeholder="idea, hook, creator" size="16"></span>
   <label class="tog"><input type="checkbox" id="active" checked> Active creators only</label>
 </div>
 <div id="cpanel"></div>
+<div id="sell"></div>
 <div class="note" id="rnote"></div>
 <button class="expall" id="expall">Expand all</button>
 <div id="list"></div>
 <div class="empty" id="empty" style="display:none">No ideas match these filters.</div>
 </div>
+<script src="sales.js?v=2027-01-01 22:47"></script>
 <script>
 const $ = s => document.querySelector(s);
 let VMODE = "gain";
@@ -351,10 +364,23 @@ function groupRows(atts) {
   return [...by.entries()].map(([ci, list]) => ({ ci, list: list.sort((a, b) => b.views - a.views), best: Math.max(...list.map(a => a.views)), total: list.reduce((s, a) => s + a.views, 0) }))
     .sort((a, b) => b.best - a.best);
 }
+// which angles sell: videos posted in the selected dates against the link sales they made so far
+function renderSell(okCreator) {
+  const el = $("#sell"); if (CREATOR !== null || EMBED || !SALES.units.length) { el.innerHTML = ""; return; }
+  const T = SALES.table(START, END, okCreator), C = CORE.creators, x = n => n == null ? "–" : n.toFixed(1) + "x", pc = n => Math.round(n * 100) + "%";
+  if (!T.rows.length) { el.innerHTML = ""; return; }
+  const cls = { "Make more": "more", "Enough": "enough", "Too early": "early", "Keep": "" };
+  const why = r => r.label === "Too early" ? "Fewer than 30 videos or 5 creators in these dates" : r.label === "Make more" ? "Sells at least 25% more than the same creators' average video, also without the top creator and over 120 days, and we post too little of it"
+    : r.label === "Enough" ? "Sells at least 20% less than the same creators' average video, also without the top creator and over 120 days" : "Not clearly better or worse. Over 120 days: " + (r.long ? x(r.long.x) + ", without the top creator " + x(r.long.x2) : "no data");
+  el.innerHTML = `<div class="sell"><h2>What sells</h2><p>Videos posted ${esc(START)} → ${esc(END)} and the link sales they made so far${SALES.through() ? " (sales up to " + esc(SALES.through()) + ")" : ""}. Estimates: links track the creator, not the video. Newer videos still get more sales.</p>
+    <div class="tw"><table><tr><th>Angle</th><th>Videos</th><th>Views</th><th>Est. sales</th><th>Per video</th><th title="1.0x = the same creators' average video in the same month">Against the<br>creators' average</th><th title="The same number without the creator who made most of the sales">Without the<br>top creator</th><th>What to do</th></tr>
+    ${T.rows.map(r => `<tr><td>${esc(r.name)}</td><td>${r.n} <small>${pc(r.nShare)}</small></td><td>${fmt(r.views)}</td><td>${SALES.usd(r.sales)} <small>${pc(r.sShare)}</small></td><td>${SALES.usd(r.each)}</td><td>${x(r.x)}</td><td title="${esc(C[r.top].name)} made ${pc(r.topShare)} of these sales">${x(r.x2)}</td><td><span class="slab ${cls[r.label]}" title="${esc(why(r))}">${r.label}</span></td></tr>`).join("")}</table></div></div>`;
+}
 function render() {
   renderCreator();
   const C = CORE.creators, act = $("#active").checked, q = $("#q").value.trim().toLowerCase();
   const okCreator = ci => (!act || !C[ci].term) && LIFE[ci] >= MINLIFE && C[ci].key !== "guard_brand";
+  renderSell(okCreator);
   const cards = [];
   // "gain" mode: every analysed video that gained views in the dates, valued at the views it gained (IG/FB cross-posts: the larger of the two, plus TikTok)
   const GAIN = VMODE === "gain" && RANGE !== "all";
@@ -365,6 +391,8 @@ function render() {
     Object.values(IDEAS.attempts).forEach(a => { const s3 = [0, 0, 0]; a.videos.forEach(v => { const i = LINKIDX.get(v.l); if (i != null) s3[v.p] += G.get(i) || 0; });
       const g = Math.max(s3[0], s3[1]) + s3[2]; if (g >= 1) WIN.set(a.id, Object.assign({}, a, { views: Math.round(g), gained: 1 })); });
   }
+  // the same dates as the views: sales made in the dates, or all sales so far of the videos posted in them
+  const salesOf = l => GAIN ? SALES.ofLinks(l.flatMap(a => a.videos.map(v => v.l)), START, END) : SALES.ofLinks(l.flatMap(a => a.videos.map(v => v.l)));
   const pick = id => { const a = IDEAS.attempts[id]; if (!a) return null; return GAIN ? WIN.get(id) || null : (a.u >= START && a.u <= END ? a : null); };
   IDEAS.ideas.forEach((idea, k) => {
     const atts = idea.members.map(pick).filter(a => a && okCreator(a.c));
@@ -379,7 +407,7 @@ function render() {
     const text = (idea.name + " " + idea.summary + " " + (br ? br.how : "") + " " + rows.map(r => C[r.ci].name).join(" ") + " " + atts.map(a => (a.fp && a.fp.hook_text) || "").join(" ")).toLowerCase();
     if (q && !text.includes(q)) return;
     const total = atts.reduce((s, a) => s + a.views, 0);
-    cards.push({ k, idea, rows, atts, origin: all[0], total, avg: atts.length ? total / atts.length : 0, best: rows.length ? rows[0].best : 0, creators: rows.length, attempts: atts.length, recent: all.length ? all[0].u : "", introduced: br ? br.introduced : "" });
+    cards.push({ k, idea, rows, atts, origin: all[0], total, sales: salesOf(atts), avg: atts.length ? total / atts.length : 0, best: rows.length ? rows[0].best : 0, creators: rows.length, attempts: atts.length, recent: all.length ? all[0].u : "", introduced: br ? br.introduced : "" });
   });
   const sk = $("#isort").value; SORTKEY = sk;
   cards.sort((a, b) => (sk === "recent" || sk === "introduced") ? b[sk].localeCompare(a[sk]) || b.total - a.total : (b[sk] - a[sk]) || (b.total - a.total));
@@ -463,7 +491,7 @@ function render() {
           ${bestHook ? `<dt>Hook</dt><dd>"${esc(bestHook)}"</dd>` : ""}
           ${cap ? `<dt>Typical caption</dt><dd>${esc(cap.length > 220 ? cap.slice(0, 220) + "…" : cap)}</dd>` : ""}
         </dl></div>
-        <div class="istats">${[["total", fmt(total), "views"], ["creators", rows.length, "creators"], ["attempts", atts.length, "attempts"], ["avg", fmt(atts.length ? total / atts.length : 0), "per attempt"], ["best", fmt(rows.length ? rows[0].best : 0), "best"]].map(([key, val, lab]) => `<div class="istat${key === SORTKEY ? " on" : ""}"><b>${val}</b><span>${lab}</span></div>`).join("")}</div>
+        <div class="istats">${[["total", fmt(total), "views"], ["sales", SALES.usdShort(salesOf(atts)), "est. sales"], ["creators", rows.length, "creators"], ["attempts", atts.length, "attempts"], ["avg", fmt(atts.length ? total / atts.length : 0), "per attempt"], ["best", fmt(rows.length ? rows[0].best : 0), "best"]].map(([key, val, lab]) => `<div class="istat${key === SORTKEY ? " on" : ""}"><b>${val}</b><span>${lab}</span></div>`).join("")}</div>
         <span class="chev">▶</span></summary>
       ${whyHtml}${itHtml}${rowHtml || (F == null ? "" : '<div class="empty" style="padding:14px 18px;text-align:left">No videos of this iteration in the selected dates.</div>')}${rows.length > 8 ? `<button class="toggle" data-k="${k}">${showAll ? "Show fewer" : "Show all " + rows.length + " creators"}</button>` : ""}
       <div class="nottried"><b>Not tried yet (${notTried.length}):</b> ${notTried.join(" ") || "everyone in this filter has tried it"}</div></details>`;
@@ -477,7 +505,7 @@ function recompute() {
 }
 $("#rangebar").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; CARD_TOTAL = null; RANGE = b.dataset.r; document.querySelectorAll("[data-r]").forEach(x => x.classList.toggle("active", x === b)); recompute(); });
 ["#from", "#to"].forEach(s => $(s).addEventListener("change", () => { if (!$("#from").value || !$("#to").value) return; CARD_TOTAL = null; RANGE = "custom"; document.querySelectorAll("[data-r]").forEach(x => x.classList.remove("active")); recompute(); }));
-$("#lifebar").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; MINLIFE = Number(b.dataset.l); document.querySelectorAll(".lf").forEach(x => x.classList.toggle("active", x === b)); render(); });
+$("#lifebar").addEventListener("click", e => { const b = e.target.closest(".lf"); if (!b) return; MINLIFE = Number(b.dataset.l); document.querySelectorAll(".lf").forEach(x => x.classList.toggle("active", x === b)); render(); });
 $("#vmode").addEventListener("click", e => { const b = e.target.closest(".vm"); if (!b) return; VMODE = b.dataset.v; document.querySelectorAll(".vm").forEach(x => x.classList.toggle("active", x === b)); render(); });
 $("#active").addEventListener("change", render); $("#isort").addEventListener("change", render); $("#ibrief").addEventListener("change", render);
 $("#cpanel").addEventListener("click", e => { const b = e.target.closest(".cmode"); if (!b) return; CMODE = b.dataset.m; CARD_TOTAL = null; render(); });
@@ -551,7 +579,7 @@ async function unlock(pw) {
   CORE = BUNDLE.core; LIFE = lifetimes();
   $("#status").textContent = "loading ideas…";
   PW = pw;
-  try { const d = await decryptFile("ideas.enc", pw); IDEAS = d.ideas; THUMBS = d.thumbs || {};  remapCreators(IDEAS, CORE); }
+  try { const d = await decryptFile("ideas.enc", pw); IDEAS = d.ideas; THUMBS = d.thumbs || {};  remapCreators(IDEAS, CORE); SALES.init(CORE, IDEAS); }
   catch (e) { $("#status").textContent = "ideas not built yet"; return true; }
   $("#status").textContent = "data as of " + BUNDLE.generated_at + " · ideas analysed " + IDEAS.start + " → " + IDEAS.end;
   initCreators();

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script>(function(){var B="20270101182200";function c(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){if(!document.hidden)c()})})()</script>
+<head><script>(function(){var B="20270101204859";function c(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){if(!document.hidden)c()})})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
@@ -61,6 +61,7 @@ label.tog { display: flex; gap: 6px; align-items: center; font: 600 12.5px syste
 .big { font: 700 16px system-ui; font-variant-numeric: tabular-nums; }
 .gain { font: 600 11.5px system-ui; color: var(--up); background: var(--up-bg); border-radius: 999px; padding: 1px 7px; }
 .cap { font-size: 11.5px; color: var(--ink2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sale { font: 600 11.5px system-ui; color: var(--ink2); } .sale small { font-weight: 400; color: var(--muted); }
 .term { font-size: 10.5px; color: var(--down); font-weight: 600; }
 .seg { display: inline-flex; gap: 4px; }
 .note { font-size: 12px; color: var(--muted); margin: -6px 0 14px; }
@@ -84,7 +85,7 @@ label.tog { display: flex; gap: 6px; align-items: center; font: 600 12.5px syste
 <div id="gateErr"></div><button id="gateGo">Unlock</button></div></div>
 
 <div class="wrap">
-<header><h1>Top Videos</h1><div id="status">loading…</div><div class="sub">build 2027-01-01 20:20</div></header>
+<header><h1>Top Videos</h1><div id="status">loading…</div><div class="sub">build 2027-01-01 22:47</div></header>
 <nav class="tabs">
   <a href="./">Creator Performance</a>
   <a href="partnership.html">Partnership Ads</a>
@@ -115,7 +116,7 @@ label.tog { display: flex; gap: 6px; align-items: center; font: 600 12.5px syste
   <button class="chip pf" data-p="1">Facebook</button>
   <button class="chip pf" data-p="2">TikTok</button>
   <span class="sep"></span>
-  <span class="fld">Sort <select id="sort"><option value="top">Most views</option><option value="new">Newest</option></select></span>
+  <span class="fld">Sort <select id="sort"><option value="top">Most views</option><option value="sales">Est. sales</option><option value="new">Newest</option></select></span>
   <span class="fld">Creator <select id="creator"><option value="-1">All</option></select></span>
   <span class="fld">Search <input id="q" placeholder="caption" size="12"></span>
   <label class="tog"><input type="checkbox" id="active" checked> Active creators only</label>
@@ -126,10 +127,11 @@ label.tog { display: flex; gap: 6px; align-items: center; font: 600 12.5px syste
 <button id="more">Show more</button>
 </div>
 
+<script src="sales.js?v=2027-01-01 22:47"></script>
 <script>
 const $ = s => document.querySelector(s);
 let BUNDLE = null, CORE = null, THUMBS = {}, RANGE = "last7", MODE = "all", PLAT = -1, SHOWN = 60;
-let START = null, END = null, VALS = null, NOTE = "";
+let START = null, END = null, VALS = null, NOTE = "", SREADY = false;
 const PN = ["Instagram", "Facebook", "TikTok"];
 
 function fmt(n) {
@@ -239,8 +241,20 @@ function rows() {
     }
     flush(bucket);
   });
+  // copies whose captions differ per platform are one video too (the idea data knows the text on screen)
+  if (SREADY) {
+    const one = new Map(), out = [];
+    cards.forEach(cd => { const u = SALES.unit(CORE.videos[cd.vids[0]].l), h = u && one.get(u.id);
+      if (!h) { if (u) one.set(u.id, cd); out.push(cd); return; }
+      h.vids = h.vids.concat(cd.vids).sort((a, b) => CORE.videos[b].v - CORE.videos[a].v); [0, 1, 2].forEach(p => { h.pv[p] += cd.pv[p]; h.pt[p] += cd.pt[p]; });
+      h.val = Math.max(h.pv[0], h.pv[1]) + h.pv[2]; h.tot = Math.max(h.pt[0], h.pt[1]) + h.pt[2]; h.t = CORE.videos[h.vids[0]].t; if (cd.u < h.u) h.u = cd.u; });
+    cards.splice(0, cards.length, ...out);
+  }
   const r = cards.filter(cd => (PLAT < 0 || cd.vids.some(i => CORE.videos[i].p === PLAT)) && (!q || (cd.t || "").toLowerCase().includes(q)));
-  if ($("#sort").value === "new") r.sort((a, b) => (b.u || "").localeCompare(a.u || "") || b.val - a.val);
+  // est. link sales: made in the dates ("All videos"), or so far ("Posted in period" and all time)
+  if (SREADY) r.forEach(cd => { const l = cd.vids.map(i => CORE.videos[i].l); cd.sales = START && MODE !== "new" ? SALES.ofLinks(l, START, END) : SALES.ofLinks(l); });
+  if ($("#sort").value === "sales" && SREADY) r.sort((a, b) => b.sales - a.sales || b.val - a.val);
+  else if ($("#sort").value === "new") r.sort((a, b) => (b.u || "").localeCompare(a.u || "") || b.val - a.val);
   else r.sort((a, b) => b.val - a.val);
   return r;
 }
@@ -248,7 +262,7 @@ function rows() {
 function render() {
   const r = rows(), C = CORE.creators;
   const lbl = !START ? "" : MODE === "new" ? "views to date" : "gained in period";
-  $("#rnote").textContent = NOTE + "  ·  " + r.length.toLocaleString() + " videos (IG/FB/TikTok copies merged: max(IG, FB) + TikTok, since Instagram's count already includes the Facebook cross-post)";
+  $("#rnote").textContent = NOTE + "  ·  " + r.length.toLocaleString() + " videos (IG/FB/TikTok copies merged: max(IG, FB) + TikTok, since Instagram's count already includes the Facebook cross-post)" + (SREADY ? " · sales are estimates, because links track the creator, not the video" : $("#sort").value === "sales" ? " · loading sales…" : "");
   $("#grid").innerHTML = r.slice(0, SHOWN).map((cd, k) => {
     const c = C[cd.c], v0 = CORE.videos[cd.vids[0]], img = cd.vids.map(i => THUMBS[CORE.videos[i].l]).find(Boolean);
     const plats = [...new Set(cd.vids.map(i => CORE.videos[i].p))].sort();
@@ -266,7 +280,7 @@ function render() {
       </a>
       <div class="meta">
         <div class="who"><span>${esc(c.name)}</span><span class="d">${esc(cd.u)}</span></div>
-        <div class="nums">${big}</div>${per}
+        <div class="nums">${big}</div>${cd.sales == null ? "" : `<div class="sale" title="Estimate: links track the creator, not the video">${SALES.usd(cd.sales)} <small>est. sales${START && MODE !== "new" ? " in period" : " so far"}</small></div>`}${per}
         ${c.term ? `<span class="term">terminated</span>` : ""}
         <div class="cap">${esc(cd.t)}</div>
       </div></div>`;
@@ -321,6 +335,9 @@ async function unlock(pw) {
   try { THUMBS = await decryptFile("thumbs.enc", pw); } catch (e) { THUMBS = {}; }
   $("#status").textContent = "data as of " + BUNDLE.generated_at + " · auto-refreshes every 4h";
   render();
+  // angles come from the idea data (5 MB), so the sales numbers appear last
+  let ideas = null; try { ideas = (await decryptFile("ideas.enc", pw)).ideas; } catch (e) {}
+  try { SALES.init(CORE, ideas); SREADY = true; render(); } catch (e) { console.error("sales", e); }
   return true;
 }
 async function boot() {

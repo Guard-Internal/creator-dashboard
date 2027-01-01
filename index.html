@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><script>(function(){var B="20270101095608";function c(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){if(!document.hidden)c()})})()</script>
+<head><script>(function(){var B="20270101095820";function c(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j.v||j.v===B)return;var u=new URL(location.href);if(u.searchParams.get("v")===j.v)return;u.searchParams.set("v",j.v);location.replace(u.toString())}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){if(!document.hidden)c()})})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
@@ -265,7 +265,7 @@ nav.tabs a.on { background: var(--card); border-color: var(--ring); border-botto
     <button class="chip active" data-tier="all">All</button>
     <button class="chip" data-tier="ic" title="Inner Circle: 10M+ lifetime views (gold cards)"><span class="tsw swic"></span>Inner Circle</button>
     <button class="chip" data-tier="fresh" title="New creators, under 60 days (green cards)"><span class="tsw swfresh"></span>New</button>
-    <button class="chip" data-tier="plan" title="On the Next-30 plan (purple cards)"><span class="tsw"></span>Next-30</button>
+    <button class="chip" id="planTier" style="display:none" data-tier="plan" title="On the Next-30 plan (purple cards)"><span class="tsw"></span>Next-30</button>
     <button class="chip" data-tier="regular" title="Everyone else (grey cards)"><span class="tsw swreg"></span>Regular</button></span>
   <span class="tsep"></span>
   <button class="chip active" id="hideTerm" title="Terminated status synced from the Notion roster on every refresh">Hide terminated</button>
@@ -277,7 +277,7 @@ nav.tabs a.on { background: var(--card); border-color: var(--ring); border-botto
 </div>
 </div>
 <div class="legendrow">
-  <span class="legend"><span class="sw"></span>on the Next-30 plan</span>
+  <span class="legend" id="planLegend" style="display:none"><span class="sw"></span>on the Next-30 plan</span>
   <span class="legend"><span class="sw swic"></span>Inner Circle (10M+ views)</span>
   <span class="legend"><span class="sw swfresh"></span>new creator (first 30 videos)</span>
 </div>
@@ -347,6 +347,9 @@ function spark(days, w, h) {
 function render() {
   if (!DATA || !DATA.cards) { $("#grid").innerHTML = `<div class="empty">${DATA && DATA.error || "no data"}</div>`; return; }
   let cards = [...DATA.cards];
+  // the Next-30 filter and legend only show while someone is on that plan
+  const anyPlan = cards.some(c => c.plan && !c.term);
+  ["#planTier", "#planLegend"].forEach(q => { $(q).style.display = anyPlan ? "" : "none"; });
   if (hideTerm) cards = cards.filter(c => !c.term);
   if (commMin > 0) cards = cards.filter(c => c.paid_detail && c.paid_detail.commission >= commMin);
   if (viewsMin > 0) cards = cards.filter(c => c.total >= viewsMin);
